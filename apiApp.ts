@@ -69,6 +69,9 @@ export interface StoredSubscription {
   createdAt: string;
   updatedAt: string;
   trialUsed?: boolean;
+  isTrialExpired?: boolean;
+  daysRemaining?: number;
+  serverNow?: string;
 }
 
 export interface PlanLimits {
@@ -224,7 +227,10 @@ function rowToSupportTicket(row: Record<string, unknown>): StoredSupportTicket {
   };
 }
 
-function rowToSubscription(row: Record<string, unknown>): StoredSubscription {
+function rowToSubscription(
+  row: Record<string, unknown>,
+  now: Date = new Date()
+): StoredSubscription {
   const rawStatus = String(row.status ?? '');
   let status: SubscriptionStatus = 'active';
   if (
@@ -235,21 +241,41 @@ function rowToSubscription(row: Record<string, unknown>): StoredSubscription {
   ) {
     status = rawStatus;
   }
+  const plan = (row.plan === 'pro' || row.plan === 'business' ? row.plan : 'free') as SubscriptionPlan;
+  const startedAt = new Date(String(row.started_at)).toISOString();
+  const expiresAt = row.expires_at ? new Date(String(row.expires_at)).toISOString() : null;
+  const nowMs = now.getTime();
+  const expireMs = expiresAt ? new Date(expiresAt).getTime() : null;
+
+  const isExpiredByTime =
+    expireMs !== null &&
+    expireMs <= nowMs &&
+    (plan === 'free' || status === 'active' || status === 'trialing');
+
+  const isTrialExpired =
+    status === 'past_due' || status === 'canceled' || isExpiredByTime;
+
+  const daysRemaining =
+    expireMs !== null ? Math.max(0, Math.ceil((expireMs - nowMs) / (1000 * 60 * 60 * 24))) : 0;
+
   return {
     id: String(row.id),
     userId: String(row.user_id),
-    plan: (row.plan === 'pro' || row.plan === 'business' ? row.plan : 'free') as SubscriptionPlan,
-    status,
+    plan,
+    status: isExpiredByTime && status !== 'past_due' ? 'past_due' : status,
     billingCycle: row.billing_cycle === 'yearly' ? 'yearly' : 'monthly',
     currency: row.currency === 'USD' ? 'USD' : 'MZN',
     pricePaid: Number(row.price_paid ?? 0),
     paymentMethod: String(row.payment_method ?? 'free'),
     paymentPhone: String(row.payment_phone ?? ''),
     paymentReference: String(row.payment_reference ?? ''),
-    startedAt: new Date(String(row.started_at)).toISOString(),
-    expiresAt: row.expires_at ? new Date(String(row.expires_at)).toISOString() : null,
+    startedAt,
+    expiresAt,
     createdAt: new Date(String(row.created_at)).toISOString(),
     updatedAt: new Date(String(row.updated_at)).toISOString(),
+    isTrialExpired,
+    daysRemaining,
+    serverNow: now.toISOString(),
   };
 }
 
@@ -262,15 +288,61 @@ async function ensureSubscription(userId: string): Promise<StoredSubscription> {
   // 1. Check if subscription already exists for this user
   const existingRes = await pool.query(`SELECT * FROM subscriptions WHERE user_id = $1`, [userId]);
   if (existingRes.rows[0]) {
-    const sub = rowToSubscription(existingRes.rows[0]);
-    // Check if 7-day trial has expired
-    if (sub.plan === 'free' && sub.status === 'trialing' && sub.expiresAt && new Date(sub.expiresAt) < now) {
+    const sub = rowToSubscription(existingRes.rows[0], now);
+
+    // Enforce strict 7-day ceiling on free plan using server clock
+    if (sub.plan === 'free') {
+      const startedMs = new Date(sub.startedAt).getTime();
+      const maxTrialEnd = new Date(startedMs + 7 * 24 * 60 * 60 * 1000);
+      const currentExpireMs = sub.expiresAt ? new Date(sub.expiresAt).getTime() : null;
+
+      if (currentExpireMs === null || currentExpireMs > maxTrialEnd.getTime()) {
+        const clampedIso = maxTrialEnd.toISOString();
+        const nextStatus: SubscriptionStatus =
+          maxTrialEnd.getTime() <= now.getTime() ? 'past_due' : 'trialing';
+        await pool.query(
+          `UPDATE subscriptions SET expires_at = $1, status = $2, updated_at = NOW() WHERE id = $3`,
+          [clampedIso, nextStatus, sub.id]
+        );
+        sub.expiresAt = clampedIso;
+        sub.status = nextStatus;
+        sub.isTrialExpired = nextStatus === 'past_due';
+        sub.daysRemaining = Math.max(
+          0,
+          Math.ceil((maxTrialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+        );
+      } else if (
+        (sub.status === 'trialing' || sub.status === 'active') &&
+        currentExpireMs <= now.getTime()
+      ) {
+        await pool.query(
+          `UPDATE subscriptions SET status = 'past_due', updated_at = NOW() WHERE id = $1`,
+          [sub.id]
+        );
+        sub.status = 'past_due';
+        sub.isTrialExpired = true;
+        sub.daysRemaining = 0;
+      } else if (sub.status === 'active' && currentExpireMs > now.getTime()) {
+        await pool.query(
+          `UPDATE subscriptions SET status = 'trialing', updated_at = NOW() WHERE id = $1`,
+          [sub.id]
+        );
+        sub.status = 'trialing';
+      }
+    } else if (
+      sub.status === 'active' &&
+      sub.expiresAt &&
+      new Date(sub.expiresAt).getTime() <= now.getTime()
+    ) {
       await pool.query(
         `UPDATE subscriptions SET status = 'past_due', updated_at = NOW() WHERE id = $1`,
         [sub.id]
       );
       sub.status = 'past_due';
+      sub.isTrialExpired = true;
+      sub.daysRemaining = 0;
     }
+
     return sub;
   }
 
@@ -558,8 +630,8 @@ const requireAdmin = asyncHandler(async (req, res, next) => {
     (adminPhone && user.phoneNormalized === adminPhone) ||
     (adminEmail && user.emailNormalized === adminEmail);
 
-  // If user is explicitly flagged as admin or matches admin env or is a local developer/demo admin
-  if (!user.isAdmin && !isEnvAdmin && !user.isDemo) {
+  // Only real admins or configured env admins may access admin routes
+  if (!user.isAdmin && !isEnvAdmin) {
     res.status(403).json({
       error: 'Acesso negado. Apenas administradores do FinTrack SaaS podem aceder a esta área.',
     });
@@ -1052,6 +1124,15 @@ export function createApiApp(): express.Express {
     requireAuth,
     asyncHandler(async (req, res) => {
       const user = req.authUser!;
+      if (!user.isAdmin) {
+        const sub = await ensureSubscription(user.id);
+        if (sub.isTrialExpired || sub.status === 'past_due' || sub.status === 'canceled') {
+          res.status(403).json({
+            error: 'O seu período de teste de 7 dias expirou. Ative um plano pago para continuar.',
+          });
+          return;
+        }
+      }
       const body = req.body as Record<string, unknown>;
 
       const existing = await ensureWorkspace(user.id);
@@ -1500,13 +1581,32 @@ export function createApiApp(): express.Express {
       }
 
       await ensureSubscription(targetId);
-      const updateRes = await pool.query(
-        `UPDATE subscriptions
-         SET plan = $1, status = 'active', updated_at = NOW()
-         WHERE user_id = $2
-         RETURNING *`,
-        [nextPlan, targetId]
-      );
+      let updateRes;
+      if (nextPlan === 'free') {
+        const userRow = await pool.query(`SELECT trial_used FROM users WHERE id = $1`, [targetId]);
+        const trialUsed = Boolean(userRow.rows[0]?.trial_used);
+        const now = new Date();
+        const freeStatus = trialUsed ? 'past_due' : 'trialing';
+        const freeExpires = trialUsed
+          ? now.toISOString()
+          : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+        updateRes = await pool.query(
+          `UPDATE subscriptions
+           SET plan = 'free', status = $1, expires_at = $2, updated_at = NOW()
+           WHERE user_id = $3
+           RETURNING *`,
+          [freeStatus, freeExpires, targetId]
+        );
+      } else {
+        const paidExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        updateRes = await pool.query(
+          `UPDATE subscriptions
+           SET plan = $1, status = 'active', expires_at = $2, updated_at = NOW()
+           WHERE user_id = $3
+           RETURNING *`,
+          [nextPlan, paidExpires, targetId]
+        );
+      }
 
       res.json({
         ok: true,

@@ -132,6 +132,7 @@ export default function App() {
 
   // SaaS Subscription State
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
 
   // Manual & Contextual Tips State
@@ -321,6 +322,11 @@ export default function App() {
         .getSubscription(authToken)
         .then((res) => {
           if (!cancelled && res.ok) {
+            if (res.subscription?.serverNow) {
+              setServerClockOffsetMs(
+                new Date(res.subscription.serverNow).getTime() - Date.now()
+              );
+            }
             setSubscription((prev) => {
               if (prev && prev.status === 'trialing' && res.subscription.status === 'active') {
                 showToast(`🎉 Parabéns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
@@ -614,13 +620,14 @@ export default function App() {
   const isTrialExpired = useMemo(() => {
     if (!currentUser || currentUser.isAdmin) return false;
     if (!subscription) return false;
-    if (subscription.status === 'past_due') return true;
+    if (subscription.status === 'past_due' || subscription.status === 'canceled') return true;
     if (subscription.isTrialExpired) return true;
     if (subscription.plan === 'free' && subscription.expiresAt) {
-      return new Date(subscription.expiresAt).getTime() < Date.now();
+      const estimatedServerNow = Date.now() + serverClockOffsetMs;
+      return new Date(subscription.expiresAt).getTime() <= estimatedServerNow;
     }
     return false;
-  }, [currentUser, subscription]);
+  }, [currentUser, subscription, serverClockOffsetMs, nowTick]);
 
   const requireActiveSubscription = useCallback(() => {
     if (isTrialExpired) {
@@ -970,7 +977,7 @@ export default function App() {
           authToken={authToken}
           currency={currency}
           currentSubscription={subscription}
-          hasUsedTrial={isTrialExpired || Boolean(currentUser?.trialUsed)}
+          hasUsedTrial={isTrialExpired}
           isOpen={pricingModalOpen}
           onClose={() => setPricingModalOpen(false)}
           onNotify={showToast}
@@ -1552,7 +1559,7 @@ export default function App() {
           authToken={authToken}
           currentSubscription={subscription}
           currency={currency}
-          hasUsedTrial={isTrialExpired || Boolean(currentUser?.trialUsed)}
+          hasUsedTrial={isTrialExpired}
           isOpen={pricingModalOpen}
           onClose={() => setPricingModalOpen(false)}
           onNotify={showToast}

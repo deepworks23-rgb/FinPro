@@ -161,6 +161,7 @@ export interface UserSubscription {
   trialUsed?: boolean;
   isTrialExpired?: boolean;
   daysRemaining?: number;
+  serverNow?: string;
 }
 
 export interface PlanLimits {

@@ -44,14 +44,23 @@ export function PricingModal({
   if (!isOpen) return null;
 
   const currentPlan = currentSubscription?.plan ?? 'free';
+  const serverNowMs = currentSubscription?.serverNow
+    ? new Date(currentSubscription.serverNow).getTime()
+    : Date.now();
   const isTrialExpired =
     Boolean(hasUsedTrial) ||
-    Boolean(currentSubscription?.trialUsed) ||
     currentSubscription?.status === 'past_due' ||
+    currentSubscription?.status === 'canceled' ||
     Boolean(currentSubscription?.isTrialExpired) ||
     (currentSubscription?.plan === 'free' &&
       Boolean(currentSubscription.expiresAt) &&
-      new Date(currentSubscription.expiresAt!).getTime() < Date.now());
+      new Date(currentSubscription.expiresAt!).getTime() <= serverNowMs);
+  const daysRemaining =
+    typeof currentSubscription?.daysRemaining === 'number'
+      ? currentSubscription.daysRemaining
+      : currentSubscription?.expiresAt
+        ? Math.max(0, Math.ceil((new Date(currentSubscription.expiresAt).getTime() - serverNowMs) / (1000 * 60 * 60 * 24)))
+        : 0;
 
   const handleSelectPlan = (plan: SubscriptionPlan) => {
     setSelectedPlan(plan);
@@ -259,7 +268,9 @@ export function PricingModal({
                     {isTrialExpired
                       ? 'Período de Teste Esgotado'
                       : currentPlan === 'free'
-                        ? 'Plano Ativo (7 Dias)'
+                        ? daysRemaining === 1
+                          ? 'Plano Ativo (Resta 1 dia)'
+                          : `Plano Ativo (Restam ${daysRemaining} dias)`
                         : 'Plano Básico'}
                   </button>
                   {isTrialExpired && (

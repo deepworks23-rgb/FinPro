@@ -48,16 +48,21 @@ export function TrialCountdownBanner({
     );
   }
 
-  // Calculate days remaining
-  const now = Date.now();
+  // Calculate days remaining strictly from server clock when available
+  const serverNowMs = subscription.serverNow
+    ? new Date(subscription.serverNow).getTime()
+    : Date.now();
   const expireTime = subscription.expiresAt ? new Date(subscription.expiresAt).getTime() : 0;
   const isExpired =
     subscription.status === 'past_due' ||
+    subscription.status === 'canceled' ||
     Boolean(subscription.isTrialExpired) ||
-    (subscription.plan === 'free' && expireTime > 0 && expireTime < now);
+    (subscription.plan === 'free' && expireTime > 0 && expireTime <= serverNowMs);
 
-  const diffMs = expireTime - now;
-  const daysLeft = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  const daysLeft =
+    typeof subscription.daysRemaining === 'number'
+      ? Math.max(0, subscription.daysRemaining)
+      : Math.max(0, Math.ceil((expireTime - serverNowMs) / (1000 * 60 * 60 * 24)));
 
   // 2. Expired Trial Banner
   if (isExpired) {
