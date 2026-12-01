@@ -31,6 +31,7 @@ const SCREEN_TITLES: Record<AppScreen, string> = {
   relatorios: 'Relatórios Financeiros',
   perfil: 'Meu Perfil',
   admin: 'Painel Administrativo SaaS',
+  manual: 'Manual de Uso',
 };
 
 export function Header({

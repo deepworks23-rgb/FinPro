@@ -18,6 +18,13 @@ import { TransactionModal } from './components/TransactionModal';
 import { TransactionsScreen } from './components/TransactionsScreen';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
 import { WalletSyncModal } from './components/WalletSyncModal';
+import { ManualScreen } from './components/ManualScreen';
+import {
+  ContextualTipCard,
+  DISMISSED_TIPS_KEY,
+  readDismissedTips,
+  resetAllTips,
+} from './components/ContextualTipCard';
 import { DEFAULT_ALERT_SETTINGS } from './data/seed';
 import { adminApi, authApi, subscriptionApi, type AuthResponse } from './services/api';
 import type {
@@ -126,6 +133,10 @@ export default function App() {
   // SaaS Subscription State
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
+
+  // Manual & Contextual Tips State
+  const [manualSectionId, setManualSectionId] = useState<string | null>(null);
+  const [dismissedTipIds, setDismissedTipIds] = useState<string[]>(() => readDismissedTips());
 
   // Real-time clock tick (every 30s)
   useEffect(() => {
@@ -236,7 +247,12 @@ export default function App() {
 
     if (!savedToken) {
       setIsRestoringSession(false);
-      if (initialScreen === 'landing' || initialScreen === 'login' || initialScreen === 'admin') {
+      if (
+        initialScreen === 'landing' ||
+        initialScreen === 'login' ||
+        initialScreen === 'admin' ||
+        initialScreen === 'manual'
+      ) {
         setScreen(initialScreen);
         syncBrowserPath(initialScreen, true);
       } else {
@@ -883,6 +899,54 @@ export default function App() {
     );
   }
 
+  const handleDismissTip = useCallback((tipId: string) => {
+    setDismissedTipIds((prev) => {
+      if (prev.includes(tipId)) return prev;
+      const next = [...prev, tipId];
+      try {
+        window.localStorage.setItem(DISMISSED_TIPS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleResetTips = useCallback(() => {
+    resetAllTips();
+    setDismissedTipIds([]);
+    showToast('Dicas contextuais reativadas em todos os ecrãs!');
+  }, [showToast]);
+
+  const handleOpenManualSection = useCallback(
+    (sectionId: string) => {
+      setManualSectionId(sectionId);
+      navigateTo('manual');
+    },
+    [navigateTo]
+  );
+
+  // 1. ÁREA PÚBLICA: Manual Interativo Navegável (/manual)
+  if (activeScreen === 'manual') {
+    return (
+      <>
+        <ManualScreen
+          initialSectionId={manualSectionId}
+          isAuthenticated={isAuthenticated}
+          onBackToApp={() => navigateTo('dashboard-inicio')}
+          onGoToLogin={() => navigateTo('login')}
+          onNotify={showToast}
+        />
+        {toastMsg && (
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-xl shadow-lg text-[13px] font-medium flex items-center gap-2 animate-fade-in pointer-events-none">
+            <AppIcon name="info" className="text-[17px] text-primary" />
+            <span>{toastMsg}</span>
+          </div>
+        )}
+      </>
+    );
+  }
+
   // 1. ÁREA PÚBLICA: Landing Page de Marketing & Vendas
   if (activeScreen === 'landing') {
     return (
@@ -891,6 +955,7 @@ export default function App() {
           isAuthenticated={isAuthenticated}
           onGoToDashboard={() => navigateTo('dashboard-inicio')}
           onGoToLogin={() => navigateTo('login')}
+          onGoToManual={() => navigateTo('manual')}
           onGoToRegister={() => navigateTo('login')}
           onSelectPlan={() => {
             if (isAuthenticated) {
@@ -1332,6 +1397,16 @@ export default function App() {
             />
           )}
 
+          {/* Dicas Contextuais (Tips) */}
+          {isAuthenticated && (
+            <ContextualTipCard
+              dismissedTipIds={dismissedTipIds}
+              onDismissTip={handleDismissTip}
+              onOpenManualSection={handleOpenManualSection}
+              screen={activeScreen}
+            />
+          )}
+
           {isAuthenticated && activeScreen === 'dashboard-inicio' && (
             <DashboardScreen
               alertSettings={alertSettings}
@@ -1408,6 +1483,7 @@ export default function App() {
               onNotify={showToast}
               onOpenPricing={() => setPricingModalOpen(true)}
               onRequestConfirm={requestConfirm}
+              onResetTips={handleResetTips}
               onUpdateProfile={handleUpdateProfile}
               subscription={subscription}
               user={currentUser}

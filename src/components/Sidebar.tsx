@@ -126,6 +126,15 @@ export function Sidebar({
             </button>
           );
         })}
+
+        <button
+          className="w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+          onClick={() => onNavigate('manual')}
+          type="button"
+        >
+          <AppIcon name="menu_book" className="text-[20px] shrink-0 text-primary" />
+          <span className="truncate flex-1">Manual de Uso</span>
+        </button>
       </nav>
 
       {/* 4. Bottom Controls: Currency, Notifications & User */}

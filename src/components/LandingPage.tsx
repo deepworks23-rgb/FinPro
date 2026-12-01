@@ -6,6 +6,7 @@ import { publicApi } from '../services/api';
 interface LandingPageProps {
   onGoToLogin: () => void;
   onGoToRegister: () => void;
+  onGoToManual?: () => void;
   onSelectPlan?: (plan: SubscriptionPlan) => void;
   isAuthenticated?: boolean;
   onGoToDashboard?: () => void;
@@ -14,6 +15,7 @@ interface LandingPageProps {
 export function LandingPage({
   onGoToLogin,
   onGoToRegister,
+  onGoToManual,
   onSelectPlan,
   isAuthenticated = false,
   onGoToDashboard,
@@ -88,6 +90,16 @@ export function LandingPage({
             <a className="hover:text-primary transition-colors cursor-pointer" href="#faq">
               Perguntas Frequentes
             </a>
+            {onGoToManual && (
+              <button
+                className="hover:text-primary transition-colors cursor-pointer flex items-center gap-1"
+                onClick={onGoToManual}
+                type="button"
+              >
+                <AppIcon name="menu_book" className="text-[16px] text-primary" />
+                <span>Manual</span>
+              </button>
+            )}
           </nav>
 
           <div className="flex items-center gap-2.5">

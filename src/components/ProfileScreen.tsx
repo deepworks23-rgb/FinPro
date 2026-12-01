@@ -35,6 +35,7 @@ interface ProfileScreenProps {
   subscription?: UserSubscription | null;
   onOpenPricing?: () => void;
   onNavigate?: (screen: AppScreen) => void;
+  onResetTips?: () => void;
 }
 
 async function compressImageToDataUrl(file: File): Promise<string> {
@@ -79,6 +80,7 @@ export function ProfileScreen({
   onRequestConfirm,
   onNotify,
   onNavigate,
+  onResetTips,
 }: ProfileScreenProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -708,6 +710,26 @@ export function ProfileScreen({
             >
               <AppIcon name="admin_panel_settings" className="text-[19px]" />
               <span>Painel Admin SaaS</span>
+            </button>
+          )}
+
+          <button
+            className="w-full h-11 px-3 rounded-xl bg-primary-fixed/40 hover:bg-primary-fixed text-primary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            onClick={() => onNavigate?.('manual')}
+            type="button"
+          >
+            <AppIcon name="menu_book" className="text-[19px]" />
+            <span>Abrir Manual de Uso Interativo</span>
+          </button>
+
+          {onResetTips && (
+            <button
+              className="w-full h-10 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              onClick={onResetTips}
+              type="button"
+            >
+              <AppIcon name="lightbulb" className="text-[18px] text-primary" />
+              <span>Reativar Dicas Contextuais (Tips)</span>
             </button>
           )}
 

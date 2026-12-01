@@ -12,7 +12,8 @@ export type AppScreen =
   | 'perfil'
   | 'admin'
   | 'landing'
-  | 'login';
+  | 'login'
+  | 'manual';
 
 export type ReportPeriod = 'mes' | 'trimestre' | 'ano' | 'custom';
 

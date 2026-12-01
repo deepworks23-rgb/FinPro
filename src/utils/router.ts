@@ -19,6 +19,9 @@ export function pathToScreen(pathname: string): AppScreen {
   if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {
     return 'admin';
   }
+  if (cleanPath === '/manual' || cleanPath === '/guia' || cleanPath === '/ajuda') {
+    return 'manual';
+  }
   if (cleanPath === '/app/transacoes' || cleanPath === '/app/extrato') {
     return 'transacoes';
   }
@@ -60,6 +63,8 @@ export function screenToPath(screen: AppScreen): string {
       return '/app/relatorios';
     case 'perfil':
       return '/app/perfil';
+    case 'manual':
+      return '/manual';
     default:
       return '/app';
   }

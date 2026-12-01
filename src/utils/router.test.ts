@@ -26,6 +26,11 @@ test('router maps paths to screens correctly', () => {
   assert.equal(pathToScreen('/app/relatorios'), 'relatorios');
   assert.equal(pathToScreen('/app/perfil'), 'perfil');
 
+  // Public Manual / Guide paths
+  assert.equal(pathToScreen('/manual'), 'manual');
+  assert.equal(pathToScreen('/guia/'), 'manual');
+  assert.equal(pathToScreen('/ajuda'), 'manual');
+
   // Unknown paths default to landing
   assert.equal(pathToScreen('/unknown-slug'), 'landing');
 });
@@ -34,6 +39,7 @@ test('router maps screens to clean browser paths correctly', () => {
   assert.equal(screenToPath('landing'), '/');
   assert.equal(screenToPath('login'), '/login');
   assert.equal(screenToPath('admin'), '/admin');
+  assert.equal(screenToPath('manual'), '/manual');
   assert.equal(screenToPath('dashboard-inicio'), '/app');
   assert.equal(screenToPath('transacoes'), '/app/extrato');
   assert.equal(screenToPath('orcamentos'), '/app/orcamentos');
