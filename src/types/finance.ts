@@ -31,10 +31,22 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export type MobileWalletProvider = 'M-Pesa' | 'e-Mola' | 'mKesh';
+
+export interface MobileWallet {
+  id: string;
+  provider: MobileWalletProvider;
+  phone: string;
+  balance: number;
+  lastSyncedAt: string | null;
+  lastSmsReference?: string;
+}
+
 export interface UserWorkspacePayload {
   transactions: Transaction[];
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
+  wallets?: MobileWallet[];
   currency: CurrencyCode;
   isBalanceHidden: boolean;
   alertSettings: AlertSettings;

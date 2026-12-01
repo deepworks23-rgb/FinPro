@@ -5,6 +5,7 @@ import type {
   AlertSettings,
   AppScreen,
   CurrencyCode,
+  MobileWallet,
   Transaction,
   TransactionType,
 } from '../types/finance';
@@ -22,12 +23,14 @@ import {
 
 interface DashboardScreenProps {
   transactions: Transaction[];
+  wallets?: MobileWallet[];
   currency: CurrencyCode;
   isBalanceHidden: boolean;
   alertSettings: AlertSettings;
   now?: Date;
   onToggleHideBalance: () => void;
   onOpenNewTransaction: (type: TransactionType) => void;
+  onOpenWalletSync?: () => void;
   onEditTransaction: (tx: Transaction) => void;
   onToggleStatus: (id: string) => void;
   onNavigate: (screen: AppScreen) => void;
@@ -38,12 +41,14 @@ interface DashboardScreenProps {
 
 export function DashboardScreen({
   transactions,
+  wallets = [],
   currency,
   isBalanceHidden,
   alertSettings,
   now = new Date(),
   onToggleHideBalance,
   onOpenNewTransaction,
+  onOpenWalletSync,
   onEditTransaction,
   onToggleStatus,
   onNavigate,
@@ -278,6 +283,77 @@ export function DashboardScreen({
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Carteiras Móveis (M-Pesa / e-Mola) */}
+      <section className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-[8px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+              <AppIcon name="account_balance_wallet" className="text-[16px]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[13.5px] font-bold text-on-surface leading-tight truncate">
+                Carteiras Móveis
+              </h2>
+              <span className="text-[10.5px] text-on-surface-variant block leading-tight">
+                M-Pesa & e-Mola sincronizados por SMS
+              </span>
+            </div>
+          </div>
+          {onOpenWalletSync && (
+            <button
+              className="h-8 px-3 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
+              onClick={onOpenWalletSync}
+              type="button"
+            >
+              <AppIcon name="sms" className="text-[15px]" />
+              <span>Sincronizar SMS</span>
+            </button>
+          )}
+        </div>
+
+        {wallets.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {wallets.map((wallet) => (
+              <button
+                className="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                key={wallet.id}
+                onClick={onOpenWalletSync}
+                type="button"
+              >
+                <div className="min-w-0">
+                  <span
+                    className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mb-1 ${
+                      wallet.provider === 'e-Mola'
+                        ? 'bg-amber-100 text-amber-900'
+                        : wallet.provider === 'mKesh'
+                          ? 'bg-emerald-100 text-emerald-900'
+                          : 'bg-rose-100 text-rose-900'
+                    }`}
+                  >
+                    {wallet.provider}
+                  </span>
+                  <span className="block text-[14px] font-extrabold text-on-surface tabular-nums truncate">
+                    {isBalanceHidden ? '••••••' : formatMoney(wallet.balance, currency)}
+                  </span>
+                </div>
+                <AppIcon name="chevron_right" className="text-[17px] text-on-surface-variant shrink-0" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button
+            className="w-full p-2.5 rounded-xl border border-dashed border-surface-container-high hover:border-primary/40 bg-surface-container-low/50 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            onClick={onOpenWalletSync}
+            type="button"
+          >
+            <span className="text-[11.5px] text-on-surface-variant">
+              Vincule o seu saldo M-Pesa ou e-Mola ou cole um SMS de confirmação para sincronizar automaticamente.
+            </span>
+            <AppIcon name="add_circle" className="text-[18px] text-primary shrink-0" />
+          </button>
+        )}
       </section>
 
       {/* Ações Rápidas */}

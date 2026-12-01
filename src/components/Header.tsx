@@ -223,24 +223,6 @@ export function Header({
 
         {/* Seletor de Moeda + Notificações + Avatar */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* SaaS Plan Pill Mobile */}
-          <button
-            className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold flex items-center gap-1 cursor-pointer shrink-0 ${
-              subscriptionPlan === 'business'
-                ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                : subscriptionPlan === 'pro'
-                  ? 'bg-primary-fixed text-primary'
-                  : 'bg-surface-container-high text-on-surface-variant'
-            }`}
-            onClick={onOpenPricing}
-            type="button"
-          >
-            <AppIcon name="workspace_premium" className="text-[13px]" />
-            <span>
-              {subscriptionPlan === 'business' ? 'EMP' : subscriptionPlan === 'pro' ? 'PRO' : 'FREE'}
-            </span>
-          </button>
-
           <div className="relative">
             <label className="sr-only" htmlFor="currency-selector">
               Selecionar moeda

@@ -124,6 +124,7 @@ interface StoredWorkspace {
   transactions: unknown[];
   budgets: unknown[];
   goals: unknown[];
+  wallets: unknown[];
   currency: 'MZN' | 'USD';
   isBalanceHidden: boolean;
   alertSettings: AlertSettingsShape;
@@ -150,6 +151,7 @@ function createEmptyWorkspace(): StoredWorkspace {
     transactions: [],
     budgets: [],
     goals: [],
+    wallets: [],
     currency: 'MZN',
     isBalanceHidden: false,
     alertSettings: { ...DEFAULT_ALERT_SETTINGS },
@@ -191,6 +193,7 @@ function rowToWorkspace(row: Record<string, unknown>): StoredWorkspace {
     transactions: Array.isArray(row.transactions) ? row.transactions : [],
     budgets: Array.isArray(row.budgets) ? row.budgets : [],
     goals: Array.isArray(row.goals) ? row.goals : [],
+    wallets: Array.isArray(row.wallets) ? row.wallets : [],
     currency: row.currency === 'USD' ? 'USD' : 'MZN',
     isBalanceHidden: Boolean(row.is_balance_hidden),
     alertSettings: {
@@ -370,14 +373,15 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   const empty = createEmptyWorkspace();
   await pool.query(
     `INSERT INTO workspaces (
-      user_id, transactions, budgets, goals, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5, $6, $7::jsonb, $8::jsonb, $9)
+      user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6, $7, $8::jsonb, $9::jsonb, $10)
     ON CONFLICT (user_id) DO NOTHING`,
     [
       userId,
       JSON.stringify(empty.transactions),
       JSON.stringify(empty.budgets),
       JSON.stringify(empty.goals),
+      JSON.stringify(empty.wallets),
       empty.currency,
       empty.isBalanceHidden,
       JSON.stringify(empty.alertSettings),
@@ -387,7 +391,7 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   );
 
   const res = await pool.query(
-    `SELECT user_id, transactions, budgets, goals, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    `SELECT user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
      FROM workspaces
      WHERE user_id = $1`,
     [userId]
@@ -1056,6 +1060,7 @@ export function createApiApp(): express.Express {
         transactions: Array.isArray(body.transactions) ? body.transactions : existing.transactions,
         budgets: Array.isArray(body.budgets) ? body.budgets : existing.budgets,
         goals: Array.isArray(body.goals) ? body.goals : existing.goals,
+        wallets: Array.isArray(body.wallets) ? body.wallets : existing.wallets,
         currency:
           body.currency === 'MZN' || body.currency === 'USD' ? body.currency : existing.currency,
         isBalanceHidden:
@@ -1077,12 +1082,13 @@ export function createApiApp(): express.Express {
 
       await getPool().query(
         `INSERT INTO workspaces (
-          user_id, transactions, budgets, goals, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5, $6, $7::jsonb, $8::jsonb, $9)
+          user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6, $7, $8::jsonb, $9::jsonb, $10)
         ON CONFLICT (user_id) DO UPDATE SET
           transactions = EXCLUDED.transactions,
           budgets = EXCLUDED.budgets,
           goals = EXCLUDED.goals,
+          wallets = EXCLUDED.wallets,
           currency = EXCLUDED.currency,
           is_balance_hidden = EXCLUDED.is_balance_hidden,
           alert_settings = EXCLUDED.alert_settings,
@@ -1093,6 +1099,7 @@ export function createApiApp(): express.Express {
           JSON.stringify(nextWorkspace.transactions),
           JSON.stringify(nextWorkspace.budgets),
           JSON.stringify(nextWorkspace.goals),
+          JSON.stringify(nextWorkspace.wallets),
           nextWorkspace.currency,
           nextWorkspace.isBalanceHidden,
           JSON.stringify(nextWorkspace.alertSettings),

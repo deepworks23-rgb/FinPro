@@ -17,6 +17,7 @@ import { Sidebar } from './components/Sidebar';
 import { TransactionModal } from './components/TransactionModal';
 import { TransactionsScreen } from './components/TransactionsScreen';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
+import { WalletSyncModal } from './components/WalletSyncModal';
 import { DEFAULT_ALERT_SETTINGS } from './data/seed';
 import { adminApi, authApi, subscriptionApi, type AuthResponse } from './services/api';
 import type {
@@ -26,6 +27,7 @@ import type {
   BudgetCategory,
   CurrencyCode,
   FinancialGoal,
+  MobileWallet,
   Transaction,
   TransactionType,
   UserProfile,
@@ -103,6 +105,7 @@ export default function App() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<BudgetCategory[]>([]);
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
+  const [wallets, setWallets] = useState<MobileWallet[]>([]);
   const [currency, setCurrency] = useState<CurrencyCode>('MZN');
   const [isBalanceHidden, setIsBalanceHidden] = useState<boolean>(false);
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(DEFAULT_ALERT_SETTINGS);
@@ -115,6 +118,7 @@ export default function App() {
   const [txModalOpen, setTxModalOpen] = useState(false);
   const [txModalType, setTxModalType] = useState<TransactionType>('expense');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+  const [walletSyncModalOpen, setWalletSyncModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [confirmRequest, setConfirmRequest] = useState<ConfirmDialogRequest | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -144,6 +148,7 @@ export default function App() {
     setTransactions(Array.isArray(ws.transactions) ? ws.transactions : []);
     setBudgets(Array.isArray(ws.budgets) ? ws.budgets : []);
     setGoals(Array.isArray(ws.goals) ? ws.goals : []);
+    setWallets(Array.isArray(ws.wallets) ? ws.wallets : []);
     setCurrency(ws.currency === 'USD' ? 'USD' : 'MZN');
     setIsBalanceHidden(Boolean(ws.isBalanceHidden));
     setAlertSettings({
@@ -168,6 +173,7 @@ export default function App() {
       transactions,
       budgets,
       goals,
+      wallets,
       currency,
       isBalanceHidden,
       alertSettings,
@@ -189,6 +195,7 @@ export default function App() {
     transactions,
     budgets,
     goals,
+    wallets,
     currency,
     isBalanceHidden,
     alertSettings,
@@ -614,6 +621,30 @@ export default function App() {
     setTxModalType(type);
     setTxModalOpen(true);
   }, [requireActiveSubscription]);
+
+  const handleOpenWalletSync = useCallback(() => {
+    if (requireActiveSubscription()) return;
+    setWalletSyncModalOpen(true);
+  }, [requireActiveSubscription]);
+
+  const handleSaveWallets = useCallback(
+    (nextWallets: MobileWallet[]) => {
+      if (requireActiveSubscription()) return;
+      setWallets(nextWallets);
+    },
+    [requireActiveSubscription]
+  );
+
+  const handleSyncWalletTransactions = useCallback(
+    (newTransactions: Transaction[], updatedWallets: MobileWallet[]) => {
+      if (requireActiveSubscription()) return;
+      setNowTick(new Date());
+      setTransactions((prev) => [...newTransactions, ...prev]);
+      setWallets(updatedWallets);
+      showToast(`${newTransactions.length} lançamento(s) sincronizado(s) via SMS!`);
+    },
+    [requireActiveSubscription, showToast]
+  );
 
   const handleEditTransaction = useCallback((tx: Transaction) => {
     if (requireActiveSubscription()) return;
@@ -1313,9 +1344,11 @@ export default function App() {
               onNotify={showToast}
               onOpenNewTransaction={handleOpenNewTransaction}
               onOpenNotifications={() => setNotificationsOpen(true)}
+              onOpenWalletSync={handleOpenWalletSync}
               onToggleHideBalance={() => setIsBalanceHidden((v) => !v)}
               onToggleStatus={handleToggleTransactionStatus}
               transactions={transactions}
+              wallets={wallets}
             />
           )}
 
@@ -1421,6 +1454,18 @@ export default function App() {
               onRequestConfirm={requestConfirm}
               onUpdateAlertSettings={handleUpdateAlertSettings}
               readSignatures={readAlertSignatures}
+            />
+
+            <WalletSyncModal
+              currency={currency}
+              existingTransactions={transactions}
+              isOpen={walletSyncModalOpen}
+              now={nowTick}
+              onClose={() => setWalletSyncModalOpen(false)}
+              onNotify={showToast}
+              onSaveWallets={handleSaveWallets}
+              onSyncTransactions={handleSyncWalletTransactions}
+              wallets={wallets}
             />
           </>
         )}
