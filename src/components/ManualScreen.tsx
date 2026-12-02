@@ -688,12 +688,10 @@ export function ManualScreen({
         <div
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
-          onClick={() => setZoomedImage(null)}
           role="dialog"
         >
           <div
             className="max-w-5xl w-full bg-surface-container-lowest rounded-[10px] overflow-hidden shadow-2xl border border-surface-container"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-surface-container flex items-center justify-between gap-3">
               <span className="text-[13px] font-bold text-on-surface truncate">
