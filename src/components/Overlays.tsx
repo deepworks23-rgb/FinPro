@@ -137,9 +137,6 @@ export function NotificationsModal({
       aria-labelledby="notifTitle"
       aria-modal="true"
       className="fixed inset-0 z-[60] bg-inverse-surface/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
       role="dialog"
     >
       <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
@@ -440,12 +437,31 @@ export function NotificationsModal({
               ))}
             </div>
 
-            <button
-              className="w-full h-10 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary-container transition-colors cursor-pointer"
-              type="submit"
-            >
-              Guardar Configurações de Alerta
-            </button>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                className="h-10 px-3.5 rounded-[10px] bg-surface-container hover:bg-error-container text-on-surface hover:text-tertiary text-[12.5px] font-semibold transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
+                onClick={() => {
+                  onUpdateAlertSettings({
+                    ...alertSettings,
+                    enableLowBalanceAlerts: false,
+                    enableGoalAlerts: false,
+                    enableBudgetAlerts: false,
+                    enablePendingAlerts: false,
+                  });
+                  onMarkAllRead();
+                }}
+                type="button"
+              >
+                <AppIcon name="notifications_off" className="text-[16px]" />
+                <span>Limpar Alertas</span>
+              </button>
+              <button
+                className="flex-1 h-10 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary-container transition-colors cursor-pointer"
+                type="submit"
+              >
+                Guardar Configurações de Alerta
+              </button>
+            </div>
           </form>
         )}
       </div>

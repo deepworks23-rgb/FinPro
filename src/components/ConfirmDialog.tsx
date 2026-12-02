@@ -59,9 +59,6 @@ export function ConfirmDialog({ request, onClose }: ConfirmDialogProps) {
       aria-labelledby="globalConfirmTitle"
       aria-modal="true"
       className="fixed inset-0 z-[80] bg-inverse-surface/50 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
       role="dialog"
     >
       <div className="bg-surface-container-lowest rounded-[10px] p-4 max-w-xs w-full shadow-2xl flex flex-col items-center text-center gap-3">

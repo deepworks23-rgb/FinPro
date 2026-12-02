@@ -289,12 +289,12 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Segurança (Alterar Senha) & Alertas Personalizados',
         detail:
-          '• Alterar Senha: ao definir uma nova senha, todas as outras sessões antigas noutros dispositivos são revogadas automaticamente para sua proteção.\n• Alertas de Saldo: defina o valor mínimo para o aviso de "Saldo Baixo" e o limite negativo para o "Alerta Crítico".',
+          '• Alterar Senha: ao definir uma nova senha, todas as outras sessões antigas noutros dispositivos são revogadas automaticamente para sua proteção.\n• Alertas de Saldo: na Central de Alertas (Sino), defina o valor mínimo para o aviso de "Saldo Baixo" e o limite negativo para o "Alerta Crítico", ou clique em "Limpar Alertas" para desativar e limpar os avisos ativos.',
       },
       {
-        title: 'Suporte FinTrack, Backups (Pro), Dicas & Instalar App',
+        title: 'Suporte FinTrack, Backups (Pro), Zerar Dados, Dicas & Instalar App',
         detail:
-          '• Backups de Dados (Exclusivo FinPro Pessoal): crie snapshots na nuvem com 1 clique, descarregue cópias locais em .json e restaure a sua conta a qualquer momento.\n• Contactar Suporte: envie um chamado escolhendo categoria, assunto e canal (WhatsApp ou E-mail).\n• Instalar App no Telemóvel: botão rápido para instalar o aplicativo PWA.\n• Reativar Dicas Contextuais (Tips): volta a mostrar os popups discretos de ajuda em todos os ecrãs.\n• Gestão de Sessão: botão para terminar a sessão com segurança.',
+          '• Backups de Dados (Exclusivo FinPro Pessoal): crie snapshots na nuvem com 1 clique, descarregue cópias locais em .json e restaure a sua conta a qualquer momento.\n• Zerar Todos os Dados (Gratuito e Pro): permite limpar todas as transações, orçamentos, metas e carteiras mediante confirmação com a sua senha atual.\n• Contactar Suporte: envie um chamado escolhendo categoria, assunto e canal (WhatsApp ou E-mail).\n• Instalar App no Telemóvel: botão rápido para instalar o aplicativo PWA.\n• Reativar Dicas Contextuais (Tips): volta a mostrar os popups discretos de ajuda em todos os ecrãs.\n• Gestão de Sessão: botão para terminar a sessão com segurança.',
       },
     ],
     screenshot: {

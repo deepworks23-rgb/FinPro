@@ -324,9 +324,6 @@ export function TransactionModal({
       aria-labelledby="modalTitle"
       aria-modal="true"
       className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
       role="dialog"
     >
       <div className="w-full max-w-md md:max-w-4xl bg-surface-container-lowest rounded-t-[10px] md:rounded-[10px] p-5 md:p-6 shadow-2xl flex flex-col max-h-[92dvh] md:max-h-[85vh]">

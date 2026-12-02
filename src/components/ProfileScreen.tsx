@@ -114,6 +114,35 @@ export function ProfileScreen({
   const [loadingBackups, setLoadingBackups] = useState(false);
   const [creatingBackup, setCreatingBackup] = useState(false);
 
+  // Reset All Data Modal State (Free & Pro, password required)
+  const [resetDataModalOpen, setResetDataModalOpen] = useState(false);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetDataError, setResetDataError] = useState<string | null>(null);
+  const [resettingData, setResettingData] = useState(false);
+
+  const handleResetWorkspaceSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setResetDataError(null);
+    if (!resetPassword.trim()) {
+      setResetDataError('Informe a sua senha atual para confirmar.');
+      return;
+    }
+    setResettingData(true);
+    try {
+      const res = await authApi.resetWorkspace(authToken, resetPassword);
+      onWorkspaceRestored?.(res.workspace);
+      setResetDataModalOpen(false);
+      setResetPassword('');
+      onNotify(res.message || 'Todos os dados foram zerados com sucesso.');
+    } catch (err) {
+      setResetDataError(
+        err instanceof Error ? err.message : 'Senha incorreta ou erro ao zerar os dados.'
+      );
+    } finally {
+      setResettingData(false);
+    }
+  };
+
   useEffect(() => {
     if (!canUseBackups || !authToken) return;
     let active = true;
@@ -901,36 +930,50 @@ export function ProfileScreen({
       </section>
 
       {/* Sessão & Manutenção */}
-      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2 flex flex-col justify-between">
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2.5 flex flex-col justify-between">
         <div>
           <h3 className="text-[14.5px] font-bold text-on-surface leading-tight mb-1">
-            Gestão de Sessão
+            Gestão de Sessão & Dados
           </h3>
           <p className="text-[11.5px] text-on-surface-variant">
-            Termine a sessão atual com segurança no seu navegador.
+            Termine a sessão atual ou zere os seus lançamentos, orçamentos e metas (exige senha).
           </p>
         </div>
-        <button
-          className="w-full h-11 rounded-[10px] bg-error-container/70 text-tertiary text-[13.5px] font-semibold flex items-center justify-center gap-2 hover:bg-error-container transition-colors cursor-pointer"
-          onClick={() =>
-            onRequestConfirm({
-              variant: 'danger',
-              icon: 'logout',
-              title: 'Terminar Sessão?',
-              message: 'Deseja sair da sua conta FinTrack neste dispositivo?',
-              details: `${user.name} · ${user.phone}`,
-              confirmLabel: 'Sim, Sair',
-              cancelLabel: 'Voltar',
-              onConfirm: () => {
-                void onLogout();
-              },
-            })
-          }
-          type="button"
-        >
-          <AppIcon name="logout" className="text-[19px]" />
-          <span>Terminar Sessão (Sair)</span>
-        </button>
+        <div className="space-y-2">
+          <button
+            className="w-full h-10 rounded-[10px] bg-surface-container-low hover:bg-error-container/60 text-on-surface hover:text-tertiary text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-surface-container"
+            onClick={() => {
+              setResetPassword('');
+              setResetDataError(null);
+              setResetDataModalOpen(true);
+            }}
+            type="button"
+          >
+            <AppIcon name="delete_forever" className="text-[18px] text-tertiary" />
+            <span>Zerar Todos os Dados</span>
+          </button>
+          <button
+            className="w-full h-11 rounded-[10px] bg-error-container/70 text-tertiary text-[13.5px] font-semibold flex items-center justify-center gap-2 hover:bg-error-container transition-colors cursor-pointer"
+            onClick={() =>
+              onRequestConfirm({
+                variant: 'danger',
+                icon: 'logout',
+                title: 'Terminar Sessão?',
+                message: 'Deseja sair da sua conta FinTrack neste dispositivo?',
+                details: `${user.name} · ${user.phone}`,
+                confirmLabel: 'Sim, Sair',
+                cancelLabel: 'Voltar',
+                onConfirm: () => {
+                  void onLogout();
+                },
+              })
+            }
+            type="button"
+          >
+            <AppIcon name="logout" className="text-[19px]" />
+            <span>Terminar Sessão (Sair)</span>
+          </button>
+        </div>
       </section>
     </div>
 
@@ -1056,15 +1099,89 @@ export function ProfileScreen({
         )}
       </section>
 
+    {/* Reset All Data Modal (requires password, cannot close by clicking outside) */}
+      {resetDataModalOpen && (
+        <div
+          aria-labelledby="resetDataTitle"
+          aria-modal="true"
+          className="fixed inset-0 z-[70] bg-inverse-surface/50 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+        >
+          <form
+            className="w-full max-w-sm bg-surface-container-lowest rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3"
+            onSubmit={handleResetWorkspaceSubmit}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-[10px] bg-error-container text-tertiary flex items-center justify-center shrink-0">
+                  <AppIcon name="warning" className="text-[20px]" />
+                </div>
+                <h3 className="text-[15px] font-bold text-on-surface" id="resetDataTitle">
+                  Zerar Todos os Dados
+                </h3>
+              </div>
+              <button
+                aria-label="Fechar modal"
+                className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
+                onClick={() => setResetDataModalOpen(false)}
+                type="button"
+              >
+                <AppIcon name="close" className="text-[18px]" />
+              </button>
+            </div>
+
+            <p className="text-[12px] text-on-surface-variant leading-relaxed">
+              Esta ação apaga permanentemente todas as suas <strong>transações, orçamentos, metas, carteiras e categorias personalizadas</strong> no seu painel e no servidor. O seu plano atual e histórico de teste não são alterados.
+            </p>
+
+            {resetDataError && (
+              <div className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[12px] font-medium">
+                {resetDataError}
+              </div>
+            )}
+
+            <div className="space-y-1">
+              <label className="text-[12px] font-semibold text-on-surface" htmlFor="resetWorkspacePwd">
+                Confirme com a sua senha atual
+              </label>
+              <input
+                autoFocus
+                className="w-full h-11 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-tertiary/30"
+                id="resetWorkspacePwd"
+                onChange={(e) => setResetPassword(e.target.value)}
+                placeholder="Digite a sua senha"
+                required
+                type="password"
+                value={resetPassword}
+              />
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                className="flex-1 h-10 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[12.5px] font-semibold cursor-pointer"
+                onClick={() => setResetDataModalOpen(false)}
+                type="button"
+              >
+                Cancelar
+              </button>
+              <button
+                className="flex-1 h-10 rounded-[10px] bg-tertiary text-on-tertiary text-[12.5px] font-bold hover:opacity-90 cursor-pointer disabled:opacity-50"
+                disabled={resettingData}
+                type="submit"
+              >
+                {resettingData ? 'A zerar...' : 'Confirmar e Zerar'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
     {/* Support Modal */}
       {supportOpen && (
         <div
           aria-labelledby="supportModalTitle"
           aria-modal="true"
           className="fixed inset-0 z-[65] bg-inverse-surface/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSupportOpen(false);
-          }}
           role="dialog"
         >
           <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">

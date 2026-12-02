@@ -147,6 +147,16 @@ export const authApi = {
       keepalive: opts?.keepalive,
     }),
 
+  resetWorkspace: (token: string, password: string) =>
+    apiRequest<{ ok: boolean; workspace: UserWorkspacePayload; message: string }>(
+      '/api/workspace/reset',
+      {
+        method: 'POST',
+        token,
+        body: { password },
+      }
+    ),
+
   submitSupportTicket: (token: string, data: CreateSupportTicketRequest) =>
     apiRequest<{ ticket: SupportTicket }>('/api/support', {
       method: 'POST',

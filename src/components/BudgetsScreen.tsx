@@ -590,9 +590,6 @@ export function BudgetsScreen({
           aria-labelledby="budgetModalTitle"
           aria-modal="true"
           className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsBudgetModalOpen(false);
-          }}
           role="dialog"
         >
           <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">
@@ -787,9 +784,6 @@ export function BudgetsScreen({
           aria-labelledby="goalModalTitle"
           aria-modal="true"
           className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsGoalModalOpen(false);
-          }}
           role="dialog"
         >
           <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">
@@ -887,9 +881,6 @@ export function BudgetsScreen({
           aria-labelledby="contributeGoalTitle"
           aria-modal="true"
           className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setContributingGoal(null);
-          }}
           role="dialog"
         >
           <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">

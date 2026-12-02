@@ -468,9 +468,6 @@ export function LoginScreen({
           aria-labelledby="termsModalTitle"
           aria-modal="true"
           className="fixed inset-0 z-[75] bg-inverse-surface/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setTermsModalOpen(false);
-          }}
           role="dialog"
         >
           <div className="w-full max-w-sm bg-surface-container-lowest rounded-[10px] p-4 shadow-2xl space-y-3">

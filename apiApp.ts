@@ -1300,6 +1300,57 @@ export function createApiApp(): express.Express {
     })
   );
 
+  // Reset all financial workspace data (available on Free and Pro, requires password)
+  app.post(
+    '/api/workspace/reset',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      const password = String(req.body?.password ?? '');
+      if (!password || !user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+        res.status(401).json({
+          error: 'Senha incorreta. Informe a sua senha atual para confirmar.',
+        });
+        return;
+      }
+
+      const empty = createEmptyWorkspace();
+      await getPool().query(
+        `UPDATE workspaces
+         SET transactions = $1::jsonb,
+             budgets = $2::jsonb,
+             goals = $3::jsonb,
+             wallets = $4::jsonb,
+             custom_categories = $5::jsonb,
+             currency = $6,
+             is_balance_hidden = $7,
+             alert_settings = $8::jsonb,
+             read_alert_signatures = $9::jsonb,
+             updated_at = $10
+         WHERE user_id = $11`,
+        [
+          JSON.stringify(empty.transactions),
+          JSON.stringify(empty.budgets),
+          JSON.stringify(empty.goals),
+          JSON.stringify(empty.wallets),
+          JSON.stringify(empty.customCategories),
+          empty.currency,
+          empty.isBalanceHidden,
+          JSON.stringify(empty.alertSettings),
+          JSON.stringify(empty.readAlertSignatures),
+          empty.updatedAt,
+          user.id,
+        ]
+      );
+
+      res.json({
+        ok: true,
+        workspace: empty,
+        message: 'Todos os seus dados financeiros foram zerados com sucesso.',
+      });
+    })
+  );
+
   // Submit a real support ticket
   app.post(
     '/api/support',
