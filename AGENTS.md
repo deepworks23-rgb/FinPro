@@ -31,6 +31,8 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 7. **Varredura global em alterações de regras, preços e planos:** Sempre que alterar limites, preços ou textos de planos/regras de negócio, executar busca global (`Select-String` / `rg`) em todo `src/`, `apiApp.ts` e `migrations/` para garantir zero ocorrências antigas antes de concluir.
 8. **Ícones exclusivamente em SVG:** Todos os ícones de UI em todo o sistema devem ser estritamente vetoriais em SVG (via `AppIcon` / `lucide-react` ou `<svg>` inline). Nunca usar imagens rasterizadas (PNG/JPG), fontes de ícones externas ou emojis como ícones de interface.
 9. **Atualização contínua do Manual do Cliente:** Sempre que houver qualquer atualização de funcionalidades, regras de negócio, preços, planos ou interface no sistema, atualizar o [ManualScreen.tsx](src/components/ManualScreen.tsx) na mesma entrega para manter o guia 100% fiel ao app.
+10. **Modais claros, sem fecho acidental e com controlos desbloqueados:** Todo modal segue a paleta clara semântica (`bg-surface-container-lowest` / `bg-surface-container-low`), fecha apenas pelos botões `Cancelar` ou `X` (nunca ao clicar fora no backdrop), não usa `shadow-[0_0_0_9999px_...]` que vaze sobre cabeçalho/rodapé e nunca bloqueia botões de interação em `useEffect` por causa de estado `naturalSize` de imagens locais (`data:` URL) — verificar sempre `img.complete && img.naturalWidth > 0` e manter fallback de dimensões.
+11. **Contraste sólido no chrome mobile e linguagem livre de ambiguidade:** `Header` e `BottomNav` em mobile usam fundo sólido (`bg-surface-container-lowest`) com borda (`border-surface-container`) em vez de `bg-surface/90` translúcido. Rótulos de ciclo orçamental não devem usar termos como `Ativo` ou `Ciclo Mensal` em verde para não se confundirem com planos pagos.
 
 ## Antipadrões Registrados
 
@@ -38,6 +40,7 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 - **Rate limit por e-mail sem IP ou por IPv6 completo:** Permite bloquear terceiros ou contornar o limite girando hosts num `/64` (origem: Lição K27 da Fábrica).
 - **Testes com `new Date()` solto:** Quebram conforme o relógio/fuso da máquina (origem: Lição D1 da Fábrica).
 - **Atualizar textos de planos apenas num ecrã:** Deixa mensagens contraditórias noutras áreas como Perfil ou Admin (ex.: `25 transações/mês` vs `teste único de 7 dias`).
+- **Resetar `naturalSize` para `null` em `useEffect` de `data:` URLs ou bloquear botões com `!naturalSize`:** Em imagens locais (`FileReader`), o `onLoad` pode disparar antes do `useEffect`, congelando todos os botões e o arrasto do modal (origem: correção do `AvatarCropModal`).
 
 ## Definição de Pronto (Definition of Done)
 
