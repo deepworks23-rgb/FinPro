@@ -55,18 +55,19 @@ export function AvatarCropModal({
   if (!imageSrc) return null;
 
   // Base scale so the smaller dimension covers the 240x240 viewport at zoom = 1
-  const baseScale = naturalSize
-    ? Math.max(VIEWPORT_SIZE / naturalSize.width, VIEWPORT_SIZE / naturalSize.height)
-    : 1;
+  const resolvedSize = naturalSize ?? {
+    width: imgRef.current?.naturalWidth || VIEWPORT_SIZE,
+    height: imgRef.current?.naturalHeight || VIEWPORT_SIZE,
+  };
+  const baseScale = Math.max(VIEWPORT_SIZE / resolvedSize.width, VIEWPORT_SIZE / resolvedSize.height);
   const effectiveScale = baseScale * zoom;
 
   const clampOffset = (nextX: number, nextY: number, targetZoom: number) => {
-    if (!naturalSize) return { x: 0, y: 0 };
     const scale = baseScale * targetZoom;
-    const renderedW = naturalSize.width * scale;
-    const renderedH = naturalSize.height * scale;
-    const maxOffsetX = Math.abs(renderedW - VIEWPORT_SIZE) / 2;
-    const maxOffsetY = Math.abs(renderedH - VIEWPORT_SIZE) / 2;
+    const renderedW = resolvedSize.width * scale;
+    const renderedH = resolvedSize.height * scale;
+    const maxOffsetX = Math.max(VIEWPORT_SIZE * 0.45, Math.abs(renderedW - VIEWPORT_SIZE) / 2);
+    const maxOffsetY = Math.max(VIEWPORT_SIZE * 0.45, Math.abs(renderedH - VIEWPORT_SIZE) / 2);
     return {
       x: Math.min(maxOffsetX, Math.max(-maxOffsetX, nextX)),
       y: Math.min(maxOffsetY, Math.max(-maxOffsetY, nextY)),
@@ -80,7 +81,7 @@ export function AvatarCropModal({
   };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!naturalSize || saving) return;
+    if (saving || loadError) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
@@ -106,7 +107,7 @@ export function AvatarCropModal({
   };
 
   const handleWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
-    if (!naturalSize || saving) return;
+    if (saving || loadError) return;
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.1 : -0.1;
     applyZoom(zoom + delta);
