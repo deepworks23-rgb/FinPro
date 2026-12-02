@@ -118,18 +118,18 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'O FinTrack identifica automaticamente o valor, a taxa, a categoria (ex: Telecomunicações, Transferências), a referência da transação (para nunca duplicar se colar o mesmo SMS duas vezes) e o novo saldo real da carteira.',
       },
     ],
-    tip: 'Experimente copiar o exemplo abaixo e colar no modal "Sincronizar SMS" para ver como o sistema reconhece tudo automaticamente:',
-    codeExampleLabel: 'Exemplo real de SMS M-Pesa (pode copiar para testar):',
+    tip: 'Experimente copiar os exemplos oficiais abaixo e colar no modal "Sincronizar SMS" para ver como o sistema reconhece tudo automaticamente:',
+    codeExampleLabel: 'Exemplos oficiais M-Pesa e e-Mola (pode copiar para testar):',
     codeExample:
-      'Confirmado. Transferiste 500,00MT para 849876543 - CARLOS. Taxa: 10,00MT. O teu novo saldo M-Pesa e 2.740,00MT. Ref: DA12ABC345',
+      'Confirmado. Transferiste 500,00MT para 849876543 - CARLOS. Taxa: 10,00MT. O teu novo saldo M-Pesa e 2.740,00MT. Ref: DA12ABC345\n\ne-Mola: Transferiu 350.00 MT para 861122334 (MARIA). Taxa: 0 MT. Saldo actual: 1895.00 MT. ID da transacao: PP250514.1919.a07573',
   },
   {
     id: 'transacoes',
     badge: 'Capítulo 5',
     title: 'Transações & Extrato Completo',
-    subtitle: 'Registe, edite, filtre e acompanhe pagamentos pendentes ou concluídos.',
+    subtitle: 'Registe, edite, filtre por Data, Mês e Ano e acompanhe pagamentos pendentes ou concluídos.',
     icon: 'receipt_long',
-    keywords: ['transacoes', 'extrato', 'receita', 'despesa', 'pendente', 'filtro', 'categoria'],
+    keywords: ['transacoes', 'extrato', 'receita', 'despesa', 'pendente', 'filtro', 'data', 'mes', 'ano'],
     steps: [
       {
         title: 'Novo Lançamento (+ Receita / - Despesa)',
@@ -142,9 +142,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Contas a pagar ou valores a receber podem ser marcados como "Pendente" com data de vencimento. Quando pagar ou receber, clique no estado na lista para marcar como "Concluído" em 1 segundo.',
       },
       {
-        title: 'Pesquisa e Filtros Avançados',
+        title: 'Filtro Unificado (Data · Mês · Ano)',
         detail:
-          'No ecrã de Transações, pesquise por descrição ou referência e filtre por tipo, estado, categoria ou conta.',
+          'No topo do ecrã, selecione um Dia específico (ou Todas as datas), o Mês e o Ano desejados, além de filtrar por conta, categoria ou pesquisar por texto e referência.',
       },
     ],
   },
@@ -152,14 +152,14 @@ const MANUAL_SECTIONS: ManualSection[] = [
     id: 'orcamentos',
     badge: 'Capítulo 6',
     title: 'Orçamentos & Metas Financeiras',
-    subtitle: 'Controle os gastos por categoria e acompanhe os seus objetivos de poupança.',
+    subtitle: 'Controle os gastos por categoria, acompanhe o Ciclo Mensal e defina metas de poupança.',
     icon: 'savings',
-    keywords: ['orcamento', 'limite', 'meta', 'poupanca', 'alerta', 'categoria'],
+    keywords: ['orcamento', 'limite', 'meta', 'poupanca', 'alerta', 'categoria', 'ciclo mensal'],
     steps: [
       {
-        title: 'Orçamentos por Categoria',
+        title: 'Orçamentos por Categoria & Ciclo Mensal',
         detail:
-          'Crie um orçamento (ex: Alimentação = 8.000 MT/mês). Cada despesa concluída nessa categoria soma automaticamente no orçamento. A barra fica verde (seguro), amarela (80%+) ou vermelha (ultrapassado).',
+          'Crie um orçamento (ex: Alimentação = 8.000 MT/mês). Cada despesa concluída nessa categoria soma automaticamente no orçamento. Pode também filtrar o período por Data, Mês e Ano.',
       },
       {
         title: 'Metas de Poupança',
@@ -172,14 +172,14 @@ const MANUAL_SECTIONS: ManualSection[] = [
     id: 'relatorios',
     badge: 'Capítulo 7',
     title: 'Relatórios Profissionais (PDF & CSV)',
-    subtitle: 'Gere extratos organizados para controlo pessoal, sócios ou contabilista.',
+    subtitle: 'Gere extratos organizados por Data, Mês, Ano ou intervalo personalizado.',
     icon: 'bar_chart',
-    keywords: ['relatorio', 'pdf', 'csv', 'excel', 'exportar', 'extrato', 'contabilista'],
+    keywords: ['relatorio', 'pdf', 'csv', 'excel', 'exportar', 'extrato', 'contabilista', 'data'],
     steps: [
       {
-        title: 'Escolha o Período',
+        title: 'Escolha o Período (Data · Mês · Ano ou Personalizado)',
         detail:
-          'Filtre por Mês Atual, Trimestre, Ano ou um intervalo de datas personalizado.',
+          'Filtre exatamente por Dia, Mês e Ano ou selecione Trimestre, Ano completo ou um Intervalo Personalizado entre duas datas.',
       },
       {
         title: 'Exportar PDF ou CSV',
@@ -211,10 +211,10 @@ const MANUAL_SECTIONS: ManualSection[] = [
   {
     id: 'suporte',
     badge: 'Capítulo 9',
-    title: 'Suporte, Segurança & Dicas Extras',
-    subtitle: 'Como contactar a equipa de suporte, gerir alertas e reativar dicas do app.',
+    title: 'Suporte, Segurança & Dicas (Popups)',
+    subtitle: 'Como contactar a equipa de suporte, gerir alertas e usar os popups de dicas do app.',
     icon: 'support_agent',
-    keywords: ['suporte', 'ajuda', 'senha', 'chamado', 'whatsapp', 'dicas', 'tips', 'alerta'],
+    keywords: ['suporte', 'ajuda', 'senha', 'chamado', 'whatsapp', 'dicas', 'tips', 'popup', 'alerta'],
     steps: [
       {
         title: 'Abrir Chamado de Suporte',
@@ -227,9 +227,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Em Perfil, pode configurar a partir de que valor o sistema deve alertar "Saldo Baixo" e alterar a sua senha de acesso com segurança (revogando sessões antigas automaticamente).',
       },
       {
-        title: 'Dicas Contextuais (Tips)',
+        title: 'Popups de Dicas (Tips)',
         detail:
-          'Cada ecrã do FinTrack mostra uma dica rápida no topo. Se clicar em "Entendi", ela desaparece; pode reativar todas as dicas a qualquer momento no seu Perfil.',
+          'Cada ecrã do FinTrack apresenta um popup flutuante discreto no canto com uma dica rápida. Clique em "Ver no Manual" para abrir o capítulo ou em "Entendi" para dispensar. Pode reativar todas as dicas a qualquer momento no seu Perfil.',
       },
     ],
   },

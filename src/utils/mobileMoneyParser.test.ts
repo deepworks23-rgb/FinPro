@@ -51,3 +51,27 @@ e-Mola: Recebeu 1000.00 MT de 869998877. Saldo disponivel: 3245.00 MT. ID: EM241
   assert.equal(parsed[1].amount, 1000);
   assert.equal(parsed[1].walletBalanceAfter, 3245);
 });
+
+test('parseMobileMoneySmsBatch parses official e-Mola dotted PP transaction ID and Credelec M-Pesa SMS', () => {
+  const eMolaOfficial =
+    'e-Mola: Transferiu 350.00 MT para 861122334 (MARIA). Taxa: 0 MT. Saldo actual: 1895.00 MT. ID da transacao: PP250514.1919.a07573';
+  const mPesaCredelec =
+    'Confirmado. Pagaste 300,00MT para EDM Credelec aos 02/12/2026 as 08:15. O teu novo saldo M-Pesa e 1.500,00MT. Ref: CR778899';
+
+  const res1 = parseMobileMoneySmsBatch(eMolaOfficial, FIXED_NOW);
+  assert.equal(res1.length, 1);
+  assert.equal(res1[0].provider, 'e-Mola');
+  assert.equal(res1[0].type, 'expense');
+  assert.equal(res1[0].amount, 350);
+  assert.equal(res1[0].fee, 0);
+  assert.equal(res1[0].walletBalanceAfter, 1895);
+  assert.equal(res1[0].reference, 'PP250514.1919.A07573');
+
+  const res2 = parseMobileMoneySmsBatch(mPesaCredelec, FIXED_NOW);
+  assert.equal(res2.length, 1);
+  assert.equal(res2[0].provider, 'M-Pesa');
+  assert.equal(res2[0].category, 'Contas & Energia');
+  assert.equal(res2[0].amount, 300);
+  assert.equal(res2[0].walletBalanceAfter, 1500);
+  assert.equal(res2[0].reference, 'CR778899');
+});

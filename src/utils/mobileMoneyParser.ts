@@ -60,14 +60,17 @@ function detectProvider(text: string): MobileWalletProvider {
 
 function extractReference(text: string): string {
   const refMatch =
-    /(?:ref(?:er[eê]ncia)?|id|c[oó]d(?:igo)?)\s*[:#-]?\s*([A-Z0-9]{5,20})/i.exec(text) ??
+    /(?:ref(?:er[eê]ncia)?|id(?:\s+da\s+transa[cç][aã]o)?|c[oó]d(?:igo)?)\s*[:#-]?\s*([A-Z0-9][A-Z0-9.-]{4,28})/i.exec(
+      text
+    ) ??
+    /\b(PP\d{6}\.\d{4}\.[A-Z0-9]+)\b/i.exec(text) ??
     /^([A-Z]{2}\d{2}[A-Z0-9]{4,14})\b/i.exec(text.trim());
-  return refMatch ? refMatch[1].toUpperCase() : '';
+  return refMatch ? refMatch[1].replace(/[.,]+$/, '').toUpperCase() : '';
 }
 
 function extractBalanceAfter(text: string): number | null {
   const balMatch =
-    /(?:novo\s+saldo(?:\s+m-?pesa|\s+e-?mola)?|saldo\s+dispon[ií]vel|saldo\s+actual|saldo\s+atual|teu\s+saldo)\s*(?:[ée:]|e)?\s*([\d.,]+)\s*(?:MT|MZN)?/i.exec(
+    /(?:novo\s+saldo(?:\s+m-?pesa|\s+e-?mola)?|saldo\s+dispon[ií]vel|saldo\s+actual|saldo\s+atual|teu\s+saldo(?:\s+actual|\s+atual)?|saldo)\s*(?:m-?pesa|e-?mola)?\s*(?:[ée:]|e)?\s*([\d.,]+)\s*(?:MT|MZN)?/i.exec(
       text
     );
   if (!balMatch) return null;
