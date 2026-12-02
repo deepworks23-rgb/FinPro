@@ -893,19 +893,7 @@ export default function App() {
   const isAuthenticated = Boolean(authToken && currentUser);
   const activeScreen: AppScreen = screen;
 
-  // 0. Loading Screen while restoring session token
-  if (isRestoringSession) {
-    return (
-      <div className="min-h-screen w-full bg-surface flex flex-col items-center justify-center gap-3 p-6 text-center text-on-surface">
-        <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 animate-pulse">
-          <AppIcon name="account_balance_wallet" className="text-[26px]" filled />
-        </div>
-        <div className="w-8 h-8 rounded-full border-3 border-primary/20 border-t-primary animate-spin mt-2" />
-        <p className="text-[13px] font-medium text-on-surface-variant">A carregar o FinTrack...</p>
-      </div>
-    );
-  }
-
+  // IMPORTANT: all hooks must run before any early return (Rules of Hooks)
   const handleDismissTip = useCallback((tipId: string) => {
     setDismissedTipIds((prev) => {
       if (prev.includes(tipId)) return prev;
@@ -932,6 +920,19 @@ export default function App() {
     },
     [navigateTo]
   );
+
+  // 0. Loading Screen while restoring session token
+  if (isRestoringSession) {
+    return (
+      <div className="min-h-screen w-full bg-surface flex flex-col items-center justify-center gap-3 p-6 text-center text-on-surface">
+        <div className="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 animate-pulse">
+          <AppIcon name="account_balance_wallet" className="text-[26px]" filled />
+        </div>
+        <div className="w-8 h-8 rounded-full border-3 border-primary/20 border-t-primary animate-spin mt-2" />
+        <p className="text-[13px] font-medium text-on-surface-variant">A carregar o FinTrack...</p>
+      </div>
+    );
+  }
 
   // 1. ÁREA PÚBLICA: Manual Interativo Navegável (/manual)
   if (activeScreen === 'manual') {
