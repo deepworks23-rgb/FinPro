@@ -151,7 +151,22 @@ export function ProfileScreen({
   const handleDownloadBackup = async (backupId: string) => {
     try {
       const res = await backupsApi.download(authToken, backupId);
-      const blob = new Blob([JSON.stringify(res.export, null, 2)], { type: 'application/json' });
+      const exportPayload =
+        res.export ??
+        (res.snapshot
+          ? {
+              version: 1,
+              app: 'FinTrack',
+              exportedAt: new Date().toISOString(),
+              label: res.backup?.label ?? 'Backup FinTrack',
+              workspace: res.snapshot,
+            }
+          : null);
+      if (!exportPayload || !exportPayload.workspace) {
+        onNotify('Não foi possível gerar o ficheiro de backup.');
+        return;
+      }
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -213,9 +228,19 @@ export function ProfileScreen({
     e.target.value = '';
     if (!file) return;
     try {
-      const text = await file.text();
-      const parsed = JSON.parse(text) as { workspace?: UserWorkspacePayload } & Partial<UserWorkspacePayload>;
-      const wsPayload = parsed.workspace ?? (Array.isArray(parsed.transactions) ? (parsed as UserWorkspacePayload) : null);
+      const text = (await file.text()).trim();
+      if (!text || text === 'undefined') {
+        onNotify('Ficheiro de backup vazio ou corrompido. Descarregue um novo ficheiro .json.');
+        return;
+      }
+      const parsed = JSON.parse(text) as {
+        workspace?: UserWorkspacePayload;
+        snapshot?: UserWorkspacePayload;
+      } & Partial<UserWorkspacePayload>;
+      const wsPayload =
+        parsed.workspace ??
+        parsed.snapshot ??
+        (Array.isArray(parsed.transactions) ? (parsed as UserWorkspacePayload) : null);
       if (!wsPayload || !Array.isArray(wsPayload.transactions)) {
         onNotify('Ficheiro de backup inválido.');
         return;

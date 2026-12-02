@@ -1545,10 +1545,19 @@ export function createApiApp(): express.Express {
         return;
       }
 
+      const row = result.rows[0];
+      const backupMeta = mapBackupRow(row);
       res.json({
         ok: true,
-        backup: mapBackupRow(result.rows[0]),
-        snapshot: result.rows[0].snapshot,
+        backup: backupMeta,
+        snapshot: row.snapshot,
+        export: {
+          version: 1,
+          app: 'FinTrack',
+          exportedAt: new Date().toISOString(),
+          label: backupMeta.label,
+          workspace: row.snapshot,
+        },
       });
     })
   );

@@ -214,7 +214,9 @@ export const backupsApi = {
   download: (token: string, backupId: string) =>
     apiRequest<{
       ok: boolean;
-      export: {
+      backup?: WorkspaceBackupItem;
+      snapshot?: UserWorkspacePayload;
+      export?: {
         version: number;
         app: string;
         exportedAt: string;
