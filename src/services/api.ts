@@ -9,6 +9,7 @@ import type {
   UserProfile,
   UserSubscription,
   UserWorkspacePayload,
+  WorkspaceBackupItem,
 } from '../types/finance';
 
 export interface AuthResponse {
@@ -184,6 +185,61 @@ export const subscriptionApi = {
         body: data,
       }
     ),
+};
+
+export const backupsApi = {
+  list: (token: string) =>
+    apiRequest<{ ok: boolean; backups: WorkspaceBackupItem[] }>('/api/backups', {
+      method: 'GET',
+      token,
+    }),
+
+  create: (token: string, label?: string) =>
+    apiRequest<{ ok: boolean; backup: WorkspaceBackupItem }>('/api/backups', {
+      method: 'POST',
+      token,
+      body: { label },
+    }),
+
+  download: (token: string, backupId: string) =>
+    apiRequest<{
+      ok: boolean;
+      export: {
+        version: number;
+        app: string;
+        exportedAt: string;
+        label: string;
+        workspace: UserWorkspacePayload;
+      };
+    }>(`/api/backups/${encodeURIComponent(backupId)}/download`, {
+      method: 'GET',
+      token,
+    }),
+
+  restoreCloud: (token: string, backupId: string) =>
+    apiRequest<{ ok: boolean; workspace: UserWorkspacePayload; message: string }>(
+      `/api/backups/${encodeURIComponent(backupId)}/restore`,
+      {
+        method: 'POST',
+        token,
+      }
+    ),
+
+  restoreFile: (token: string, workspace: UserWorkspacePayload) =>
+    apiRequest<{ ok: boolean; workspace: UserWorkspacePayload; message: string }>(
+      '/api/backups/restore-file',
+      {
+        method: 'POST',
+        token,
+        body: { workspace },
+      }
+    ),
+
+  remove: (token: string, backupId: string) =>
+    apiRequest<{ ok: boolean }>(`/api/backups/${encodeURIComponent(backupId)}`, {
+      method: 'DELETE',
+      token,
+    }),
 };
 
 export const adminApi = {

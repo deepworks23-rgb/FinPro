@@ -1,14 +1,22 @@
 import { AppIcon } from './AppIcon';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { authApi } from '../services/api';
+import { authApi, backupsApi } from '../services/api';
 import type {
   AppScreen,
   CurrencyCode,
   SupportTicket,
   UserProfile,
   UserSubscription,
+  UserWorkspacePayload,
+  WorkspaceBackupItem,
 } from '../types/finance';
-import { getUserInitials, isValidEmail, isValidPhoneMZ } from '../utils/finance';
+import {
+  getEffectivePlan,
+  getUserInitials,
+  isValidEmail,
+  isValidPhoneMZ,
+  SAAS_PLAN_LIMITS,
+} from '../utils/finance';
 import type { ConfirmDialogRequest } from './ConfirmDialog';
 
 interface ProfileScreenProps {
@@ -37,6 +45,7 @@ interface ProfileScreenProps {
   onInstallApp?: () => void;
   onNavigate?: (screen: AppScreen) => void;
   onResetTips?: () => void;
+  onWorkspaceRestored?: (ws: UserWorkspacePayload) => void;
 }
 
 async function compressImageToDataUrl(file: File): Promise<string> {
@@ -83,8 +92,10 @@ export function ProfileScreen({
   onNotify,
   onNavigate,
   onResetTips,
+  onWorkspaceRestored,
 }: ProfileScreenProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const backupFileInputRef = useRef<HTMLInputElement>(null);
 
   // Profile fields
   const [name, setName] = useState(user.name);
@@ -95,6 +106,124 @@ export function ProfileScreen({
   const [avatarLoadError, setAvatarLoadError] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
+
+  // Pro-Only Backups State
+  const effectivePlan = getEffectivePlan(subscription, Boolean(user.isAdmin));
+  const canUseBackups = Boolean(user.isAdmin || SAAS_PLAN_LIMITS[effectivePlan].canUseBackups);
+  const [backups, setBackups] = useState<WorkspaceBackupItem[]>([]);
+  const [loadingBackups, setLoadingBackups] = useState(false);
+  const [creatingBackup, setCreatingBackup] = useState(false);
+
+  useEffect(() => {
+    if (!canUseBackups || !authToken) return;
+    let active = true;
+    setLoadingBackups(true);
+    backupsApi
+      .list(authToken)
+      .then((res) => {
+        if (active) setBackups(res.backups ?? []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingBackups(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [canUseBackups, authToken]);
+
+  const handleCreateBackup = async () => {
+    setCreatingBackup(true);
+    try {
+      const res = await backupsApi.create(authToken, 'Backup Manual');
+      setBackups((prev) => [res.backup, ...prev].slice(0, 15));
+      onNotify('Backup na nuvem criado com sucesso!');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Erro ao criar backup.');
+    } finally {
+      setCreatingBackup(false);
+    }
+  };
+
+  const handleDownloadBackup = async (backupId: string) => {
+    try {
+      const res = await backupsApi.download(authToken, backupId);
+      const blob = new Blob([JSON.stringify(res.export, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fintrack-backup-${backupId}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      onNotify('Ficheiro de backup (.json) descarregado!');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Erro ao descarregar backup.');
+    }
+  };
+
+  const handleRestoreCloudBackup = (bkp: WorkspaceBackupItem) => {
+    onRequestConfirm({
+      variant: 'warning',
+      icon: 'restore',
+      title: 'Restaurar Backup na Nuvem?',
+      message: 'Os dados atuais serão substituídos exatamente pelo conteúdo deste backup.',
+      details: `${bkp.label} · ${bkp.transactionsCount} transações · ${bkp.budgetsCount} orçamentos`,
+      confirmLabel: 'Sim, Restaurar',
+      cancelLabel: 'Cancelar',
+      onConfirm: async () => {
+        try {
+          const res = await backupsApi.restoreCloud(authToken, bkp.id);
+          onWorkspaceRestored?.(res.workspace);
+          onNotify(res.message || 'Backup restaurado com sucesso!');
+        } catch (err) {
+          onNotify(err instanceof Error ? err.message : 'Erro ao restaurar backup.');
+        }
+      },
+    });
+  };
+
+  const handleDeleteCloudBackup = (bkp: WorkspaceBackupItem) => {
+    onRequestConfirm({
+      variant: 'danger',
+      icon: 'delete_forever',
+      title: 'Apagar Backup?',
+      message: 'Deseja eliminar este snapshot da nuvem?',
+      details: bkp.label,
+      confirmLabel: 'Apagar',
+      cancelLabel: 'Cancelar',
+      onConfirm: async () => {
+        try {
+          await backupsApi.remove(authToken, bkp.id);
+          setBackups((prev) => prev.filter((item) => item.id !== bkp.id));
+          onNotify('Backup removido.');
+        } catch {
+          onNotify('Erro ao remover backup.');
+        }
+      },
+    });
+  };
+
+  const handleImportBackupFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as { workspace?: UserWorkspacePayload } & Partial<UserWorkspacePayload>;
+      const wsPayload = parsed.workspace ?? (Array.isArray(parsed.transactions) ? (parsed as UserWorkspacePayload) : null);
+      if (!wsPayload || !Array.isArray(wsPayload.transactions)) {
+        onNotify('Ficheiro de backup inválido.');
+        return;
+      }
+      const res = await backupsApi.restoreFile(authToken, wsPayload);
+      onWorkspaceRestored?.(res.workspace);
+      onNotify(res.message || 'Backup restaurado a partir do ficheiro!');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Não foi possível ler o ficheiro .json.');
+    }
+  };
 
   // Password fields
   const [currentPassword, setCurrentPassword] = useState('');
@@ -804,6 +933,128 @@ export function ProfileScreen({
         </button>
       </section>
     </div>
+
+      {/* Backups de Dados na Nuvem & JSON (Exclusivo FinPro Pessoal) */}
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3 border border-surface-container/70">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-surface-container pb-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+              <AppIcon name={canUseBackups ? 'cloud_done' : 'lock'} className="text-[20px]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-[14.5px] font-bold text-on-surface leading-tight">
+                  Backups de Dados
+                </h3>
+                <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-[10px] font-bold uppercase">
+                  FinPro Pessoal
+                </span>
+              </div>
+              <p className="text-[11.5px] text-on-surface-variant">
+                Guarde cópias de segurança na nuvem ou em ficheiro .json e restaure em 1 clique.
+              </p>
+            </div>
+          </div>
+
+          {canUseBackups ? (
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              <input
+                accept=".json,application/json"
+                className="hidden"
+                onChange={handleImportBackupFile}
+                ref={backupFileInputRef}
+                type="file"
+              />
+              <button
+                className="h-9 px-3 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-on-surface text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={() => backupFileInputRef.current?.click()}
+                type="button"
+              >
+                <AppIcon name="upload" className="text-[16px] text-primary" />
+                <span>Restaurar Ficheiro</span>
+              </button>
+              <button
+                className="h-9 px-3.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                disabled={creatingBackup}
+                onClick={() => void handleCreateBackup()}
+                type="button"
+              >
+                <AppIcon name="save" className="text-[16px]" />
+                <span>{creatingBackup ? 'A guardar...' : 'Criar Backup Agora'}</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              className="h-9 px-3.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              onClick={onOpenPricing}
+              type="button"
+            >
+              <AppIcon name="stars" className="text-[16px]" />
+              <span>Ir para Planos</span>
+            </button>
+          )}
+        </div>
+
+        {!canUseBackups ? (
+          <div className="p-3 rounded-[10px] bg-surface-container-low/70 text-[12px] text-on-surface-variant flex items-center gap-2.5">
+            <AppIcon name="info" className="text-[18px] text-primary shrink-0" />
+            <span>
+              Os backups automáticos na nuvem e o restauro por ficheiro .json estão disponíveis exclusivamente no plano{' '}
+              <strong className="text-on-surface">FinPro Pessoal</strong>.
+            </span>
+          </div>
+        ) : loadingBackups ? (
+          <p className="text-[12px] text-on-surface-variant py-2">A carregar backups na nuvem...</p>
+        ) : backups.length === 0 ? (
+          <p className="text-[12px] text-on-surface-variant py-2">
+            Ainda não criou nenhum backup na nuvem. Clique em &quot;Criar Backup Agora&quot; para guardar uma cópia segura.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {backups.map((bkp) => (
+              <div
+                className="p-2.5 rounded-[10px] bg-surface-container-low/70 border border-surface-container flex items-center justify-between gap-2"
+                key={bkp.id}
+              >
+                <div className="min-w-0">
+                  <div className="text-[12.5px] font-bold text-on-surface truncate">{bkp.label}</div>
+                  <div className="text-[11px] text-on-surface-variant">
+                    {new Date(bkp.createdAt).toLocaleString('pt-MZ')} · {bkp.transactionsCount} lançamentos · {bkp.budgetsCount} orçamentos
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    aria-label="Descarregar backup JSON"
+                    className="w-8 h-8 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer"
+                    onClick={() => void handleDownloadBackup(bkp.id)}
+                    title="Descarregar .json"
+                    type="button"
+                  >
+                    <AppIcon name="download" className="text-[16px] text-primary" />
+                  </button>
+                  <button
+                    aria-label="Restaurar backup"
+                    className="h-8 px-2.5 rounded-[10px] bg-secondary-container/70 hover:bg-secondary-container text-secondary text-[11px] font-bold cursor-pointer"
+                    onClick={() => handleRestoreCloudBackup(bkp)}
+                    type="button"
+                  >
+                    Restaurar
+                  </button>
+                  <button
+                    aria-label="Apagar backup"
+                    className="w-8 h-8 rounded-[10px] bg-surface-container-lowest hover:bg-error-container text-on-surface-variant hover:text-tertiary flex items-center justify-center cursor-pointer"
+                    onClick={() => handleDeleteCloudBackup(bkp)}
+                    title="Apagar"
+                    type="button"
+                  >
+                    <AppIcon name="delete" className="text-[16px]" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
     {/* Support Modal */}
       {supportOpen && (

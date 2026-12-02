@@ -30,6 +30,7 @@ import {
   isValidPhoneMZ,
   maskCurrencyDigits,
   parseCurrencyInput,
+  SAAS_PLAN_LIMITS,
   syncBudgetsWithTransactions,
   toLocalISODate,
 } from './finance';
@@ -598,4 +599,6 @@ test('getEffectivePlan denies Pro/Business privileges when status is pending_app
   assert.equal(getEffectivePlan({ plan: 'pro', status: 'active', isTrialExpired: false }), 'pro');
   assert.equal(getEffectivePlan({ plan: 'business', status: 'active', isTrialExpired: false }), 'business');
   assert.equal(getEffectivePlan(null, true), 'business');
+  assert.equal(SAAS_PLAN_LIMITS.free.canUseBackups, false);
+  assert.equal(SAAS_PLAN_LIMITS.pro.canUseBackups, true);
 });

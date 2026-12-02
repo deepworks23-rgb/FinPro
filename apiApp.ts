@@ -83,6 +83,7 @@ export interface PlanLimits {
   canExportCsv: boolean;
   multiCurrency: boolean;
   prioritySupport: boolean;
+  canUseBackups: boolean;
 }
 
 export const PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
@@ -94,6 +95,7 @@ export const PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: false,
     prioritySupport: false,
+    canUseBackups: false,
   },
   pro: {
     maxTransactionsPerMonth: 999999,
@@ -103,6 +105,7 @@ export const PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: true,
     prioritySupport: true,
+    canUseBackups: true,
   },
   business: {
     maxTransactionsPerMonth: 999999,
@@ -112,6 +115,7 @@ export const PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: true,
     prioritySupport: true,
+    canUseBackups: true,
   },
 };
 
@@ -1359,6 +1363,311 @@ export function createApiApp(): express.Express {
         [user.id]
       );
       res.json({ tickets: ticketsRes.rows.map(rowToSupportTicket) });
+    })
+  );
+
+  // Helper: enforce FinPro Pessoal (or Admin) for cloud backups & JSON restore
+  async function assertBackupPermission(user: StoredUser): Promise<void> {
+    if (user.isAdmin) return;
+    const sub = await ensureSubscription(user.id);
+    const effective = getEffectiveSubscriptionPlan(sub);
+    if (!PLAN_LIMITS[effective]?.canUseBackups) {
+      const err = new Error(
+        'Os Backups na Nuvem e Restauro estão disponíveis apenas no plano FinPro Pessoal.'
+      ) as Error & { statusCode?: number };
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
+  function mapBackupRow(row: Record<string, unknown>) {
+    return {
+      id: String(row.id),
+      label: String(row.label ?? 'Backup Manual'),
+      transactionsCount: Number(row.transactions_count ?? 0),
+      budgetsCount: Number(row.budgets_count ?? 0),
+      goalsCount: Number(row.goals_count ?? 0),
+      walletsCount: Number(row.wallets_count ?? 0),
+      createdAt: new Date(String(row.created_at)).toISOString(),
+    };
+  }
+
+  // List user's cloud backups (Pro only)
+  app.get(
+    '/api/backups',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const result = await getPool().query(
+        `SELECT id, label, transactions_count, budgets_count, goals_count, wallets_count, created_at
+         FROM workspace_backups
+         WHERE user_id = $1
+         ORDER BY created_at DESC
+         LIMIT 15`,
+        [user.id]
+      );
+
+      res.json({ ok: true, backups: result.rows.map(mapBackupRow) });
+    })
+  );
+
+  // Create a new cloud backup snapshot (Pro only)
+  app.post(
+    '/api/backups',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const ws = await ensureWorkspace(user.id);
+      const rawLabel = String(req.body?.label ?? '').trim();
+      const label = rawLabel ? rawLabel.slice(0, 80) : 'Backup Manual';
+      const id = `bkp_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      const pool = getPool();
+
+      const insertRes = await pool.query(
+        `INSERT INTO workspace_backups (
+          id, user_id, label, transactions_count, budgets_count, goals_count, wallets_count, snapshot, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, NOW())
+        RETURNING id, label, transactions_count, budgets_count, goals_count, wallets_count, created_at`,
+        [
+          id,
+          user.id,
+          label,
+          ws.transactions.length,
+          ws.budgets.length,
+          ws.goals.length,
+          ws.wallets.length,
+          JSON.stringify(ws),
+        ]
+      );
+
+      // Keep only the 15 most recent backups per user
+      await pool.query(
+        `DELETE FROM workspace_backups
+         WHERE user_id = $1
+           AND id NOT IN (
+             SELECT id FROM workspace_backups WHERE user_id = $1 ORDER BY created_at DESC LIMIT 15
+           )`,
+        [user.id]
+      );
+
+      res.status(201).json({ ok: true, backup: mapBackupRow(insertRes.rows[0]) });
+    })
+  );
+
+  // Download a cloud backup snapshot as JSON (Pro only)
+  app.get(
+    '/api/backups/:id/download',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const backupId = String(req.params.id ?? '').trim();
+      const result = await getPool().query(
+        `SELECT id, label, transactions_count, budgets_count, goals_count, wallets_count, snapshot, created_at
+         FROM workspace_backups
+         WHERE id = $1 AND user_id = $2
+         LIMIT 1`,
+        [backupId, user.id]
+      );
+      if (!result.rows[0]) {
+        res.status(404).json({ error: 'Backup não encontrado.' });
+        return;
+      }
+
+      res.json({
+        ok: true,
+        backup: mapBackupRow(result.rows[0]),
+        snapshot: result.rows[0].snapshot,
+      });
+    })
+  );
+
+  // Restore workspace from a cloud backup snapshot (Pro only)
+  app.post(
+    '/api/backups/:id/restore',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const backupId = String(req.params.id ?? '').trim();
+      const pool = getPool();
+      const result = await pool.query(
+        `SELECT snapshot FROM workspace_backups WHERE id = $1 AND user_id = $2 LIMIT 1`,
+        [backupId, user.id]
+      );
+      if (!result.rows[0]) {
+        res.status(404).json({ error: 'Backup não encontrado.' });
+        return;
+      }
+
+      const snap = (result.rows[0].snapshot ?? {}) as Partial<StoredWorkspace>;
+      const restored: StoredWorkspace = {
+        transactions: Array.isArray(snap.transactions) ? snap.transactions : [],
+        budgets: Array.isArray(snap.budgets) ? snap.budgets : [],
+        goals: Array.isArray(snap.goals) ? snap.goals : [],
+        wallets: Array.isArray(snap.wallets) ? snap.wallets : [],
+        customCategories: sanitizeCustomCategories(snap.customCategories),
+        currency: snap.currency === 'USD' ? 'USD' : 'MZN',
+        isBalanceHidden: Boolean(snap.isBalanceHidden),
+        alertSettings: {
+          ...DEFAULT_ALERT_SETTINGS,
+          ...(snap.alertSettings && typeof snap.alertSettings === 'object' ? snap.alertSettings : {}),
+        },
+        readAlertSignatures: Array.isArray(snap.readAlertSignatures)
+          ? snap.readAlertSignatures.filter((x): x is string => typeof x === 'string')
+          : [],
+        updatedAt: new Date().toISOString(),
+      };
+
+      await pool.query(
+        `UPDATE workspaces
+         SET transactions = $2::jsonb,
+             budgets = $3::jsonb,
+             goals = $4::jsonb,
+             wallets = $5::jsonb,
+             custom_categories = $6::jsonb,
+             currency = $7,
+             is_balance_hidden = $8,
+             alert_settings = $9::jsonb,
+             read_alert_signatures = $10::jsonb,
+             updated_at = $11
+         WHERE user_id = $1`,
+        [
+          user.id,
+          JSON.stringify(restored.transactions),
+          JSON.stringify(restored.budgets),
+          JSON.stringify(restored.goals),
+          JSON.stringify(restored.wallets),
+          JSON.stringify(restored.customCategories),
+          restored.currency,
+          restored.isBalanceHidden,
+          JSON.stringify(restored.alertSettings),
+          JSON.stringify(restored.readAlertSignatures),
+          restored.updatedAt,
+        ]
+      );
+
+      res.json({ ok: true, workspace: restored, message: 'Backup restaurado com sucesso!' });
+    })
+  );
+
+  // Restore workspace from an uploaded JSON backup file (Pro only)
+  app.post(
+    '/api/backups/import',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const raw = (req.body?.snapshot ?? req.body ?? {}) as Record<string, unknown>;
+      if (!Array.isArray(raw.transactions) || !Array.isArray(raw.budgets) || !Array.isArray(raw.goals)) {
+        res.status(400).json({ error: 'Ficheiro de backup inválido ou corrompido.' });
+        return;
+      }
+
+      const restored: StoredWorkspace = {
+        transactions: raw.transactions,
+        budgets: raw.budgets,
+        goals: raw.goals,
+        wallets: Array.isArray(raw.wallets) ? raw.wallets : [],
+        customCategories: sanitizeCustomCategories(raw.customCategories),
+        currency: raw.currency === 'USD' ? 'USD' : 'MZN',
+        isBalanceHidden: Boolean(raw.isBalanceHidden),
+        alertSettings: {
+          ...DEFAULT_ALERT_SETTINGS,
+          ...(raw.alertSettings && typeof raw.alertSettings === 'object'
+            ? (raw.alertSettings as Partial<AlertSettingsShape>)
+            : {}),
+        },
+        readAlertSignatures: Array.isArray(raw.readAlertSignatures)
+          ? raw.readAlertSignatures.filter((x): x is string => typeof x === 'string')
+          : [],
+        updatedAt: new Date().toISOString(),
+      };
+
+      await getPool().query(
+        `UPDATE workspaces
+         SET transactions = $2::jsonb,
+             budgets = $3::jsonb,
+             goals = $4::jsonb,
+             wallets = $5::jsonb,
+             custom_categories = $6::jsonb,
+             currency = $7,
+             is_balance_hidden = $8,
+             alert_settings = $9::jsonb,
+             read_alert_signatures = $10::jsonb,
+             updated_at = $11
+         WHERE user_id = $1`,
+        [
+          user.id,
+          JSON.stringify(restored.transactions),
+          JSON.stringify(restored.budgets),
+          JSON.stringify(restored.goals),
+          JSON.stringify(restored.wallets),
+          JSON.stringify(restored.customCategories),
+          restored.currency,
+          restored.isBalanceHidden,
+          JSON.stringify(restored.alertSettings),
+          JSON.stringify(restored.readAlertSignatures),
+          restored.updatedAt,
+        ]
+      );
+
+      res.json({ ok: true, workspace: restored, message: 'Backup importado e restaurado com sucesso!' });
+    })
+  );
+
+  // Delete a cloud backup (Pro only)
+  app.delete(
+    '/api/backups/:id',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      try {
+        await assertBackupPermission(user);
+      } catch (err) {
+        res.status(403).json({ error: (err as Error).message });
+        return;
+      }
+
+      const backupId = String(req.params.id ?? '').trim();
+      await getPool().query(`DELETE FROM workspace_backups WHERE id = $1 AND user_id = $2`, [
+        backupId,
+        user.id,
+      ]);
+
+      res.json({ ok: true });
     })
   );
 

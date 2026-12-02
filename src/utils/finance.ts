@@ -1159,6 +1159,7 @@ export const SAAS_PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: false,
     prioritySupport: false,
+    canUseBackups: false,
   },
   pro: {
     maxTransactionsPerMonth: 999999,
@@ -1168,6 +1169,7 @@ export const SAAS_PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: true,
     prioritySupport: true,
+    canUseBackups: true,
   },
   business: {
     maxTransactionsPerMonth: 999999,
@@ -1177,6 +1179,7 @@ export const SAAS_PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     canExportCsv: true,
     multiCurrency: true,
     prioritySupport: true,
+    canUseBackups: true,
   },
 };
 

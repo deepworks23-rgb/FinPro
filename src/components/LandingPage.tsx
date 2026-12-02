@@ -420,6 +420,7 @@ export function LandingPage({
                       'Orçamentos e Metas ilimitados',
                       'Multimoeda em tempo real (MZN & USD)',
                       'Relatórios PDF/CSV com carimbo profissional',
+                      'Backups na nuvem e restauro (.json)',
                       'Acesso Web e App instalável no Android',
                       'Suporte prioritário via WhatsApp',
                     ],

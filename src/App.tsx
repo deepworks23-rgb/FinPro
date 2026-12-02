@@ -1662,6 +1662,7 @@ export default function App() {
               onRequestConfirm={requestConfirm}
               onResetTips={handleResetTips}
               onUpdateProfile={handleUpdateProfile}
+              onWorkspaceRestored={applyWorkspace}
               subscription={subscription}
               user={currentUser}
             />

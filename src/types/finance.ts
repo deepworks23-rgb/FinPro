@@ -179,6 +179,17 @@ export interface PlanLimits {
   canExportCsv: boolean;
   multiCurrency: boolean;
   prioritySupport: boolean;
+  canUseBackups: boolean;
+}
+
+export interface WorkspaceBackupItem {
+  id: string;
+  label: string;
+  transactionsCount: number;
+  budgetsCount: number;
+  goalsCount: number;
+  walletsCount: number;
+  createdAt: string;
 }
 
 export interface SubscriptionResponse {

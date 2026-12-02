@@ -254,7 +254,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Planos Disponíveis no MVP',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador/telemóvel, até 25 lançamentos, 3 orçamentos, 2 metas e moeda MZN.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano com -10% OFF): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, Multimoeda em tempo real (MZN & USD), relatórios PDF/CSV, Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial em preparação, com lançamento previsto após atingirmos 100 utilizadores ativos recorrentes.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador/telemóvel, até 25 lançamentos, 3 orçamentos, 2 metas e moeda MZN.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano com -10% OFF): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, Multimoeda em tempo real (MZN & USD), relatórios PDF/CSV, Backups na nuvem e restauro em 1 clique (.json), Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial em preparação, com lançamento previsto após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
         title: 'Multimoeda (MZN & USD)',
@@ -292,9 +292,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
           '• Alterar Senha: ao definir uma nova senha, todas as outras sessões antigas noutros dispositivos são revogadas automaticamente para sua proteção.\n• Alertas de Saldo: defina o valor mínimo para o aviso de "Saldo Baixo" e o limite negativo para o "Alerta Crítico".',
       },
       {
-        title: 'Suporte FinTrack, Dicas (Tips) & Instalar App',
+        title: 'Suporte FinTrack, Backups (Pro), Dicas & Instalar App',
         detail:
-          '• Contactar Suporte: envie um chamado escolhendo categoria, assunto e canal (WhatsApp ou E-mail).\n• Instalar App no Telemóvel: botão rápido para instalar o aplicativo PWA.\n• Reativar Dicas Contextuais (Tips): volta a mostrar os popups discretos de ajuda em todos os ecrãs.\n• Gestão de Sessão: botão para terminar a sessão com segurança.',
+          '• Backups de Dados (Exclusivo FinPro Pessoal): crie snapshots na nuvem com 1 clique, descarregue cópias locais em .json e restaure a sua conta a qualquer momento.\n• Contactar Suporte: envie um chamado escolhendo categoria, assunto e canal (WhatsApp ou E-mail).\n• Instalar App no Telemóvel: botão rápido para instalar o aplicativo PWA.\n• Reativar Dicas Contextuais (Tips): volta a mostrar os popups discretos de ajuda em todos os ecrãs.\n• Gestão de Sessão: botão para terminar a sessão com segurança.',
       },
     ],
     screenshot: {
