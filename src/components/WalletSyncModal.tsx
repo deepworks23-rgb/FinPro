@@ -88,7 +88,7 @@ export function WalletSyncModal({
   const handleConfirmSmsSync = () => {
     const fresh = itemsWithStatus.filter((i) => !i.isDuplicate);
     if (fresh.length === 0) {
-      onNotify('Nenhum SMS novo vÃƒÂ¡lido encontrado para sincronizar.');
+      onNotify('Nenhum SMS novo válido encontrado para sincronizar.');
       return;
     }
 
@@ -110,7 +110,7 @@ export function WalletSyncModal({
           : `Sincronizado via SMS ${item.provider}`,
     }));
 
-    // Atualizar ou criar carteiras mÃƒÂ³veis com base nos SMS importados
+    // Atualizar ou criar carteiras móveis com base nos SMS importados
     const nextWallets = [...wallets];
     const nowIso = now.toISOString();
 
@@ -153,7 +153,7 @@ export function WalletSyncModal({
     e.preventDefault();
     const numericBalance = Number.parseFloat(balanceInput.replace(',', '.'));
     if (!Number.isFinite(numericBalance) || numericBalance < 0) {
-      onNotify('Informe um saldo inicial vÃƒÂ¡lido (ex: 2500.00).');
+      onNotify('Informe um saldo inicial válido (ex: 2500.00).');
       return;
     }
 
@@ -202,7 +202,7 @@ export function WalletSyncModal({
         <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[10.5px] font-bold uppercase tracking-wider mb-1">
-              <AppIcon name="account_balance_wallet" className="text-[13px]" /> Carteiras MÃƒÂ³veis
+              <AppIcon name="account_balance_wallet" className="text-[13px]" /> Carteiras Móveis
             </div>
             <h2
               className="text-[18px] sm:text-[20px] font-bold text-on-surface tracking-tight"
@@ -211,7 +211,7 @@ export function WalletSyncModal({
               Sincronizar M-Pesa & e-Mola
             </h2>
             <p className="text-[12px] text-on-surface-variant mt-0.5">
-              Cole os SMS de confirmaÃƒÂ§ÃƒÂ£o recebidos para atualizar o saldo real e registar transaÃƒÂ§ÃƒÂµes automaticamente.
+              Cole os SMS de confirmação recebidos para atualizar o saldo real e registar transações automaticamente.
             </p>
           </div>
           <button
@@ -273,10 +273,10 @@ export function WalletSyncModal({
             {itemsWithStatus.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11.5px] font-bold text-on-surface-variant">
-                  <span>PrÃƒÂ©-visualizaÃƒÂ§ÃƒÂ£o ({newItemsCount} novos)</span>
+                  <span>Pré-visualização ({newItemsCount} novos)</span>
                   {itemsWithStatus.some((i) => i.isDuplicate) && (
                     <span className="text-amber-700">
-                      Duplicados por referÃƒÂªncia serÃƒÂ£o ignorados
+                      Duplicados por referência serão ignorados
                     </span>
                   )}
                 </div>
@@ -306,7 +306,7 @@ export function WalletSyncModal({
                           </span>
                           {item.isDuplicate && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">
-                              JÃƒÂ¡ registado
+                              Já registado
                             </span>
                           )}
                         </div>
@@ -406,11 +406,11 @@ export function WalletSyncModal({
               </div>
             ) : (
               <div className="p-4 rounded-[10px] bg-surface-container-low text-center text-[12px] text-on-surface-variant">
-                Nenhuma carteira mÃƒÂ³vel vinculada ainda. Adicione abaixo ou importe um SMS.
+                Nenhuma carteira móvel vinculada ainda. Adicione abaixo ou importe um SMS.
               </div>
             )}
 
-            {/* FormulÃƒÂ¡rio para vincular / atualizar saldo */}
+            {/* Formulário para vincular / atualizar saldo */}
             <form
               className="p-3.5 rounded-[10px] bg-surface-container-low/70 border border-surface-container space-y-3"
               onSubmit={handleSaveWalletSubmit}
@@ -437,7 +437,7 @@ export function WalletSyncModal({
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                    NÃ‚Âº TelemÃƒÂ³vel (opcional)
+                    Nº Telemóvel (opcional)
                   </label>
                   <input
                     className="w-full h-10 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-on-surface text-[12.5px] focus:outline-none focus:ring-2 focus:ring-primary/25"

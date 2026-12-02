@@ -30,10 +30,10 @@ export function TrialCountdownBanner({
             <AppIcon name="pending_actions" className="text-[18px]" />
           </div>
           <div className="min-w-0 text-[12.5px] sm:text-[13px]">
-            <span className="font-bold block sm:inline">AprovaÃ§Ã£o em AnÃ¡lise: </span>
+            <span className="font-bold block sm:inline">Aprovação em Análise: </span>
             <span className="text-amber-900">
-              O seu pedido de ativaÃ§Ã£o ({subscription.paymentMethod.toUpperCase()} Ref:{' '}
-              <strong className="font-mono text-amber-950">{subscription.paymentReference}</strong>) estÃ¡ a aguardar validaÃ§Ã£o do administrador.
+              O seu pedido de ativação ({subscription.paymentMethod.toUpperCase()} Ref:{' '}
+              <strong className="font-mono text-amber-950">{subscription.paymentReference}</strong>) está a aguardar validação do administrador.
             </span>
           </div>
         </div>
@@ -75,10 +75,10 @@ export function TrialCountdownBanner({
           <div className="min-w-0 text-[12.5px] sm:text-[13px] leading-snug">
             <div className="flex items-center gap-1.5 font-black uppercase text-[11px] tracking-wider text-rose-700">
               <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse" />
-              PerÃ­odo de Teste de 7 Dias Expirado
+              Período de Teste de 7 Dias Expirado
             </div>
             <p className="mt-0.5 opacity-90">
-              O seu perÃ­odo gratuito terminou e as aÃ§Ãµes do sistema foram bloqueadas. Ative o <strong>Plano Pro</strong> para continuar utilizando.
+              O seu período gratuito terminou e as ações do sistema foram bloqueadas. Ative o <strong>Plano Pro</strong> para continuar utilizando.
             </p>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function TrialCountdownBanner({
           <AppIcon name="timer" className="text-[16px]" />
         </div>
         <div className="min-w-0 text-[12px] sm:text-[12.5px] leading-tight">
-          <span className="font-bold text-primary">Teste GrÃ¡tis: </span>
+          <span className="font-bold text-primary">Teste Grátis: </span>
           <span className="opacity-90">
             {daysLeft === 1 ? 'Resta 1 dia de teste gratuito.' : `Restam ${daysLeft} dias de teste gratuito.`}
           </span>

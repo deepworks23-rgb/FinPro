@@ -42,10 +42,10 @@ interface ProfileScreenProps {
 async function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('NÃ£o foi possÃ­vel ler o ficheiro selecionado.'));
+    reader.onerror = () => reject(new Error('Não foi possível ler o ficheiro selecionado.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('O ficheiro selecionado nÃ£o Ã© uma imagem vÃ¡lida.'));
+      img.onerror = () => reject(new Error('O ficheiro selecionado não é uma imagem válida.'));
       img.onload = () => {
         const size = 256;
         const canvas = document.createElement('canvas');
@@ -173,7 +173,7 @@ export function ProfileScreen({
       variant: 'warning',
       icon: 'no_photography',
       title: 'Remover Foto de Perfil?',
-      message: 'A foto atual serÃ¡ removida e substituÃ­da pelas suas iniciais.',
+      message: 'A foto atual será removida e substituída pelas suas iniciais.',
       confirmLabel: 'Sim, Remover',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -196,19 +196,19 @@ export function ProfileScreen({
     const trimmedAddress = address.trim();
 
     if (trimmedName.length < 2) {
-      setProfileError('Informe o seu nome completo (mÃ­nimo 2 caracteres).');
+      setProfileError('Informe o seu nome completo (mínimo 2 caracteres).');
       return;
     }
     if (!isValidPhoneMZ(trimmedPhone)) {
-      setProfileError('Informe um nÃºmero de telemÃ³vel vÃ¡lido (mÃ­nimo 9 dÃ­gitos).');
+      setProfileError('Informe um número de telemóvel válido (mínimo 9 dígitos).');
       return;
     }
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
-      setProfileError('O e-mail informado nÃ£o Ã© vÃ¡lido.');
+      setProfileError('O e-mail informado não é válido.');
       return;
     }
     if (trimmedAddress.length < 3) {
-      setProfileError('Informe o seu endereÃ§o (mÃ­nimo 3 caracteres).');
+      setProfileError('Informe o seu endereço (mínimo 3 caracteres).');
       return;
     }
 
@@ -217,8 +217,8 @@ export function ProfileScreen({
       variant: 'primary',
       icon: 'person',
       title: 'Guardar Dados do Perfil?',
-      message: 'Deseja atualizar as suas informaÃ§Ãµes pessoais e preferÃªncias?',
-      details: `${trimmedName} Â· ${trimmedPhone}`,
+      message: 'Deseja atualizar as suas informações pessoais e preferências?',
+      details: `${trimmedName} · ${trimmedPhone}`,
       confirmLabel: 'Sim, Guardar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -252,7 +252,7 @@ export function ProfileScreen({
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('A nova senha e a confirmaÃ§Ã£o nÃ£o coincidem.');
+      setPasswordError('A nova senha e a confirmação não coincidem.');
       return;
     }
 
@@ -261,7 +261,7 @@ export function ProfileScreen({
       variant: 'warning',
       icon: 'lock_reset',
       title: 'Alterar Senha de Acesso?',
-      message: 'PassarÃ¡ a utilizar a nova senha nos prÃ³ximos inÃ­cios de sessÃ£o.',
+      message: 'Passará a utilizar a nova senha nos próximos inícios de sessão.',
       confirmLabel: 'Sim, Alterar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -301,8 +301,8 @@ export function ProfileScreen({
       variant: 'primary',
       icon: 'support_agent',
       title: 'Enviar Pedido ao Suporte?',
-      message: 'A nossa equipa de MoÃ§ambique receberÃ¡ a sua solicitaÃ§Ã£o.',
-      details: `${supportCategory} Â· Via ${supportChannel}`,
+      message: 'A nossa equipa de Moçambique receberá a sua solicitação.',
+      details: `${supportCategory} · Via ${supportChannel}`,
       confirmLabel: 'Sim, Enviar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -365,7 +365,7 @@ export function ProfileScreen({
             </h2>
             <p className="text-[12px] text-on-surface-variant break-words">
               {user.phone}
-              {user.email ? ` Â· ${user.email}` : ''}
+              {user.email ? ` · ${user.email}` : ''}
             </p>
             <p className="text-[11px] text-primary font-semibold">
               Conta Pessoal Verificada
@@ -416,7 +416,7 @@ export function ProfileScreen({
               <span className="text-[14.5px] font-bold text-on-surface">
                 Plano{' '}
                 {subscription?.status === 'active' && subscription.plan === 'business'
-                  ? 'FinPro NegÃ³cios'
+                  ? 'FinPro Negócios'
                   : subscription?.status === 'active' && subscription.plan === 'pro'
                     ? 'FinPro Pessoal'
                     : 'Gratuito'}
@@ -437,7 +437,7 @@ export function ProfileScreen({
                 {subscription?.status === 'past_due' || subscription?.isTrialExpired
                   ? 'Expirado'
                   : subscription?.status === 'pending_approval'
-                    ? 'Em AnÃ¡lise'
+                    ? 'Em Análise'
                     : subscription?.status === 'active' && (subscription.plan === 'pro' || subscription.plan === 'business')
                       ? 'Ativo'
                       : 'Teste 7 Dias'}
@@ -447,14 +447,14 @@ export function ProfileScreen({
               {subscription?.status === 'pending_approval'
                 ? `Pedido para ${
                     (subscription.pendingPlan ?? subscription.plan) === 'business'
-                      ? 'FinPro NegÃ³cios'
+                      ? 'FinPro Negócios'
                       : 'FinPro Pessoal'
-                  } (${subscription.paymentMethod?.toUpperCase()} Ref: ${subscription.paymentReference}) aguarda aprovaÃ§Ã£o do administrador.`
+                  } (${subscription.paymentMethod?.toUpperCase()} Ref: ${subscription.paymentReference}) aguarda aprovação do administrador.`
                 : subscription?.status === 'past_due' || subscription?.isTrialExpired
-                  ? 'PerÃ­odo de teste de 7 dias expirado. Ative um plano pago para continuar.'
+                  ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
                   : subscription?.status !== 'active' || subscription?.plan === 'free'
-                    ? 'PerÃ­odo de teste Ãºnico de 7 dias (atÃ© 25 lanÃ§amentos). FaÃ§a upgrade para lanÃ§amentos ilimitados.'
-                    : `CobranÃ§a ${subscription?.billingCycle === 'yearly' ? 'Anual (-10% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
+                    ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
+                    : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-10% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
             </p>
           </div>
         </div>
@@ -469,9 +469,9 @@ export function ProfileScreen({
         </button>
       </section>
 
-      {/* Linha Responsiva: Dados do Perfil & SeguranÃ§a */}
+      {/* Linha Responsiva: Dados do Perfil & Segurança */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Dados Pessoais & ConfiguraÃ§Ãµes */}
+        {/* Dados Pessoais & Configurações */}
         <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="manage_accounts" className="text-primary text-[20px]" />
@@ -505,7 +505,7 @@ export function ProfileScreen({
 
           <div className="space-y-1">
             <label className="text-[12px] font-semibold text-on-surface-variant block" htmlFor="pfPhone">
-              NÃºmero de TelemÃ³vel *
+              Número de Telemóvel *
             </label>
             <input
               className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -540,7 +540,7 @@ export function ProfileScreen({
               className="text-[12px] font-semibold text-on-surface-variant block"
               htmlFor="pfAddress"
             >
-              EndereÃ§o *
+              Endereço *
             </label>
             <input
               className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -557,7 +557,7 @@ export function ProfileScreen({
               className="text-[12px] font-semibold text-on-surface-variant block"
               htmlFor="pfCurrency"
             >
-              Moeda PadrÃ£o
+              Moeda Padrão
             </label>
             <select
               className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
@@ -565,8 +565,8 @@ export function ProfileScreen({
               onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
               value={currency}
             >
-              <option value="MZN">MZN â€” Metical MoÃ§ambicano</option>
-              <option value="USD">USD â€” DÃ³lar Americano</option>
+              <option value="MZN">MZN — Metical Moçambicano</option>
+              <option value="USD">USD — Dólar Americano</option>
             </select>
           </div>
 
@@ -581,11 +581,11 @@ export function ProfileScreen({
         </form>
       </section>
 
-      {/* SeguranÃ§a & AlteraÃ§Ã£o de Senha */}
+      {/* Segurança & Alteração de Senha */}
       <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="lock" className="text-primary text-[20px]" />
-          <h3 className="text-[14.5px] font-bold text-on-surface">SeguranÃ§a e Senha</h3>
+          <h3 className="text-[14.5px] font-bold text-on-surface">Segurança e Senha</h3>
         </div>
 
         {passwordError && (
@@ -643,7 +643,7 @@ export function ProfileScreen({
                   className="w-full h-10 pl-3 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
                   id="pfNewPassword"
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="MÃ­n. 6 caracteres"
+                  placeholder="Mín. 6 caracteres"
                   type={showNewPwd ? 'text' : 'password'}
                   value={newPassword}
                 />
@@ -689,7 +689,7 @@ export function ProfileScreen({
       </section>
     </div>
 
-    {/* Linha Responsiva: Suporte & SessÃ£o */}
+    {/* Linha Responsiva: Suporte & Sessão */}
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {/* Suporte ao Cliente */}
       <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2.5 flex flex-col justify-between">
@@ -719,11 +719,11 @@ export function ProfileScreen({
         </button>
       </section>
 
-      {/* Atalhos RÃ¡pidos & AdministraÃ§Ã£o do SaaS */}
+      {/* Atalhos Rápidos & Administração do SaaS */}
       <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="settings_suggest" className="text-primary text-[20px]" />
-          <h3 className="text-[14.5px] font-bold text-on-surface">Plataforma & NavegaÃ§Ã£o</h3>
+          <h3 className="text-[14.5px] font-bold text-on-surface">Plataforma & Navegação</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -754,7 +754,7 @@ export function ProfileScreen({
               type="button"
             >
               <AppIcon name="download" className="text-[19px]" />
-              <span>Instalar App no TelemÃ³vel</span>
+              <span>Instalar App no Telemóvel</span>
             </button>
           )}
 
@@ -775,19 +775,19 @@ export function ProfileScreen({
             type="button"
           >
             <AppIcon name="public" className="text-[19px] text-primary" />
-            <span>Ver PÃ¡gina PÃºblica (Landing)</span>
+            <span>Ver Página Pública (Landing)</span>
           </button>
         </div>
       </section>
 
-      {/* SessÃ£o & ManutenÃ§Ã£o */}
+      {/* Sessão & Manutenção */}
       <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2 flex flex-col justify-between">
         <div>
           <h3 className="text-[14.5px] font-bold text-on-surface leading-tight mb-1">
-            GestÃ£o de SessÃ£o
+            Gestão de Sessão
           </h3>
           <p className="text-[11.5px] text-on-surface-variant">
-            Termine a sessÃ£o atual com seguranÃ§a no seu navegador.
+            Termine a sessão atual com segurança no seu navegador.
           </p>
         </div>
         <button
@@ -796,9 +796,9 @@ export function ProfileScreen({
             onRequestConfirm({
               variant: 'danger',
               icon: 'logout',
-              title: 'Terminar SessÃ£o?',
+              title: 'Terminar Sessão?',
               message: 'Deseja sair da sua conta FinTrack neste dispositivo?',
-              details: `${user.name} Â· ${user.phone}`,
+              details: `${user.name} · ${user.phone}`,
               confirmLabel: 'Sim, Sair',
               cancelLabel: 'Voltar',
               onConfirm: () => {
@@ -809,7 +809,7 @@ export function ProfileScreen({
           type="button"
         >
           <AppIcon name="logout" className="text-[19px]" />
-          <span>Terminar SessÃ£o (Sair)</span>
+          <span>Terminar Sessão (Sair)</span>
         </button>
       </section>
     </div>
@@ -836,7 +836,7 @@ export function ProfileScreen({
                     Atendimento ao Cliente
                   </h3>
                   <p className="text-[11px] text-on-surface-variant">
-                    Maputo Â· Segâ€“Sex, 08:00â€“17:00 CAT
+                    Maputo · Seg–Sex, 08:00–17:00 CAT
                   </p>
                 </div>
               </div>
@@ -887,9 +887,9 @@ export function ProfileScreen({
                       value={supportCategory}
                     >
                       <option value="Conta e Acesso">Conta e Acesso</option>
-                      <option value="TransaÃ§Ãµes & M-Pesa">TransaÃ§Ãµes & M-Pesa</option>
-                      <option value="RelatÃ³rios PDF/CSV">RelatÃ³rios PDF/CSV</option>
-                      <option value="SugestÃ£o ou Erro">SugestÃ£o ou Erro</option>
+                      <option value="Transações & M-Pesa">Transações & M-Pesa</option>
+                      <option value="Relatórios PDF/CSV">Relatórios PDF/CSV</option>
+                      <option value="Sugestão ou Erro">Sugestão ou Erro</option>
                     </select>
                   </div>
                   <div className="space-y-1">
@@ -906,7 +906,7 @@ export function ProfileScreen({
                       value={supportChannel}
                     >
                       <option value="WhatsApp">WhatsApp</option>
-                      <option value="Chamada TelefÃ³nica">Chamada</option>
+                      <option value="Chamada Telefónica">Chamada</option>
                       <option value="E-mail">E-mail</option>
                     </select>
                   </div>
@@ -923,7 +923,7 @@ export function ProfileScreen({
                     className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30"
                     id="supSubject"
                     onChange={(e) => setSupportSubject(e.target.value)}
-                    placeholder="Ex: DÃºvida sobre sincronizaÃ§Ã£o de saldo"
+                    placeholder="Ex: Dúvida sobre sincronização de saldo"
                     required
                     type="text"
                     value={supportSubject}

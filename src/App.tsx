@@ -190,9 +190,9 @@ export default function App() {
     setConfirmRequest({
       title: 'Instalar App FinTrack',
       message:
-        'Para instalar o aplicativo no seu telemÃƒÂ³vel ou computador sem precisar da loja:',
+        'Para instalar o aplicativo no seu telemóvel ou computador sem precisar da loja:',
       details:
-        'Android (Chrome): toque no menu (Ã¢â€¹Â®) e escolha "Instalar aplicativo". iPhone (Safari): toque em Partilhar e "EcrÃƒÂ£ principal".',
+        'Android (Chrome): toque no menu (⋮) e escolha "Instalar aplicativo". iPhone (Safari): toque em Partilhar e "Ecrã principal".',
       variant: 'primary',
       icon: 'download',
       confirmLabel: 'Entendido',
@@ -243,7 +243,7 @@ export default function App() {
     const timer = window.setTimeout(() => {
       pendingWorkspaceFlushRef.current = null;
       void authApi.saveWorkspace(authToken, payload).catch(() => {
-        showToast('Erro ao guardar dados no servidor. Verifique a ligaÃƒÂ§ÃƒÂ£o.');
+        showToast('Erro ao guardar dados no servidor. Verifique a ligação.');
       });
     }, 250);
 
@@ -382,7 +382,7 @@ export default function App() {
             }
             setSubscription((prev) => {
               if (prev && prev.status === 'trialing' && res.subscription.status === 'active') {
-                showToast(`ParabÃƒÂ©ns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
+                showToast(`Parabéns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
               }
               return res.subscription;
             });
@@ -467,7 +467,7 @@ export default function App() {
   const [adminLoginPassword, setAdminLoginPassword] = useState('');
   const [isSubmittingAdminLogin, setIsSubmittingAdminLogin] = useState(false);
 
-  // Verifica o estado de setup ao aceder ao ecrÃƒÂ£ de admin se nÃƒÂ£o autenticado como admin
+  // Verifica o estado de setup ao aceder ao ecrã de admin se não autenticado como admin
   useEffect(() => {
     if (screen === 'admin' && (!authToken || !currentUser?.isAdmin)) {
       setAdminSetupLoading(true);
@@ -488,11 +488,11 @@ export default function App() {
   const handleAdminSetupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!setupName.trim() || !setupPhone.trim() || !setupPassword) {
-      showToast('Por favor, preencha todos os campos obrigatÃƒÂ³rios.');
+      showToast('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
     if (setupPassword !== setupConfirmPassword) {
-      showToast('A senha e a confirmaÃƒÂ§ÃƒÂ£o de senha nÃƒÂ£o coincidem.');
+      showToast('A senha e a confirmação de senha não coincidem.');
       return;
     }
     if (setupPassword.length < 6) {
@@ -510,7 +510,7 @@ export default function App() {
       });
       handleAuthenticated(res, 'register');
       setAdminNeedsSetup(false);
-      showToast('Administrador padrÃƒÂ£o configurado com sucesso!');
+      showToast('Administrador padrão configurado com sucesso!');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Erro ao configurar administrador.');
     } finally {
@@ -521,18 +521,18 @@ export default function App() {
   const handleAdminDirectLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminLoginPhone.trim() || !adminLoginPassword) {
-      showToast('Informe o seu nÃƒÂºmero de telefone e senha.');
+      showToast('Informe o seu número de telefone e senha.');
       return;
     }
     setIsSubmittingAdminLogin(true);
     try {
       const res = await authApi.login(adminLoginPhone.trim(), adminLoginPassword);
       if (!res.user.isAdmin) {
-        showToast('Acesso negado: esta conta nÃƒÂ£o possui privilÃƒÂ©gios de administrador.');
+        showToast('Acesso negado: esta conta não possui privilégios de administrador.');
         return;
       }
       handleAuthenticated(res, 'login');
-      showToast('Bem-vindo ao Painel de AdministraÃƒÂ§ÃƒÂ£o SaaS!');
+      showToast('Bem-vindo ao Painel de Administração SaaS!');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Falha ao autenticar administrador.');
     } finally {
@@ -564,9 +564,9 @@ export default function App() {
       if (mode === 'register') {
         showToast(`Bem-vindo(a), ${auth.user.name.split(' ')[0]}!`);
       } else if (auth.user.isAdmin) {
-        showToast('Bem-vindo ao Painel de AdministraÃƒÂ§ÃƒÂ£o SaaS!');
+        showToast('Bem-vindo ao Painel de Administração SaaS!');
       } else {
-        showToast('SessÃƒÂ£o iniciada com sucesso!');
+        showToast('Sessão iniciada com sucesso!');
       }
     },
     [applyWorkspace, showToast]
@@ -598,7 +598,7 @@ export default function App() {
     setScreen('login');
     syncBrowserPath('login', true);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    showToast('SessÃƒÂ£o terminada.');
+    showToast('Sessão terminada.');
   }, [authToken, showToast]);
 
   const handleUpdateProfile = useCallback(
@@ -656,7 +656,7 @@ export default function App() {
 
   const navigateTo = useCallback(
     (next: AppScreen, replace = false) => {
-      // Isolamento total do admin: admin sÃƒÂ³ acessa /admin, /landing ou /login
+      // Isolamento total do admin: admin só acessa /admin, /landing ou /login
       const target =
         currentUser?.isAdmin && next !== 'admin' && next !== 'landing' && next !== 'login'
           ? 'admin'
@@ -691,7 +691,7 @@ export default function App() {
   const requireActiveSubscription = useCallback(() => {
     if (isTrialExpired) {
       setPricingModalOpen(true);
-      showToast('O seu perÃƒÂ­odo de teste de 7 dias terminou. Ative o Plano Pro para continuar.');
+      showToast('O seu período de teste de 7 dias terminou. Ative o Plano Pro para continuar.');
       return true;
     }
     return false;
@@ -714,8 +714,8 @@ export default function App() {
       if (next === 'USD' && !currentUser?.isAdmin && !SAAS_PLAN_LIMITS[currentPlan].multiCurrency) {
         setConfirmRequest({
           title: 'Recurso do FinPro Pessoal',
-          message: 'A funÃƒÂ§ÃƒÂ£o Multimoeda (USD) estÃƒÂ¡ disponÃƒÂ­vel apenas no plano FinPro Pessoal.',
-          details: 'Atualize para o FinPro Pessoal para usar Meticais (MZN) e DÃƒÂ³lares (USD) em tempo real.',
+          message: 'A função Multimoeda (USD) está disponível apenas no plano FinPro Pessoal.',
+          details: 'Atualize para o FinPro Pessoal para usar Meticais (MZN) e Dólares (USD) em tempo real.',
           variant: 'primary',
           icon: 'currency_exchange',
           confirmLabel: 'Ir para Planos',
@@ -739,7 +739,7 @@ export default function App() {
         if (!canAddTransactionUnderPlan(transactions.length + incomingCount - 1, 'free')) {
           setPricingModalOpen(true);
           showToast(
-            `Limite de ${limit} lanÃƒÂ§amentos do perÃƒÂ­odo de teste atingido. Ative o FinPro Pessoal ou NegÃƒÂ³cios para continuar.`
+            `Limite de ${limit} lançamentos do período de teste atingido. Ative o FinPro Pessoal ou Negócios para continuar.`
           );
           return true;
         }
@@ -775,7 +775,7 @@ export default function App() {
       setNowTick(new Date());
       setTransactions((prev) => [...newTransactions, ...prev]);
       setWallets(updatedWallets);
-      showToast(`${newTransactions.length} lanÃƒÂ§amento(s) sincronizado(s) via SMS!`);
+      showToast(`${newTransactions.length} lançamento(s) sincronizado(s) via SMS!`);
     },
     [requireTransactionQuota, showToast]
   );
@@ -799,14 +799,14 @@ export default function App() {
         setTransactions((prev) =>
           prev.map((t) => (t.id === payload.id ? { ...payload, id: payload.id } : t))
         );
-        showToast('TransaÃƒÂ§ÃƒÂ£o atualizada em tempo real!');
+        showToast('Transação atualizada em tempo real!');
       } else {
         const newTx: Transaction = {
           ...payload,
           id: makeEntityId('tx'),
         };
         setTransactions((prev) => [newTx, ...prev]);
-        showToast('TransaÃƒÂ§ÃƒÂ£o registada com sucesso!');
+        showToast('Transação registada com sucesso!');
       }
     },
     [requireActiveSubscription, requireTransactionQuota, showToast]
@@ -840,8 +840,8 @@ export default function App() {
         variant: 'primary',
         icon: nextStatus === 'completed' ? 'check_circle' : 'schedule',
         title: `Marcar como ${nextLabel}?`,
-        message: `Deseja alterar o estado desta transaÃƒÂ§ÃƒÂ£o para "${nextLabel}"?`,
-        details: `${target.description} Ã‚Â· ${target.type === 'income' ? '+' : '-'}${formatMoney(target.amount, currency)}`,
+        message: `Deseja alterar o estado desta transação para "${nextLabel}"?`,
+        details: `${target.description} · ${target.type === 'income' ? '+' : '-'}${formatMoney(target.amount, currency)}`,
         confirmLabel: `Sim, ${nextLabel}`,
         cancelLabel: 'Voltar',
         onConfirm: () => {
@@ -861,7 +861,7 @@ export default function App() {
       if (requireActiveSubscription()) return;
       setNowTick(new Date());
       setTransactions((prev) => prev.filter((t) => t.id !== id));
-      showToast('TransaÃƒÂ§ÃƒÂ£o excluÃƒÂ­da.');
+      showToast('Transação excluída.');
     },
     [requireActiveSubscription, showToast]
   );
@@ -872,7 +872,7 @@ export default function App() {
       if (!currentUser?.isAdmin && !canAddBudgetUnderPlan(budgets.length, currentPlan)) {
         setPricingModalOpen(true);
         showToast(
-          `Limite de ${SAAS_PLAN_LIMITS.free.maxBudgets} categorias de orÃƒÂ§amento do teste atingido. Ative um plano pago para continuar.`
+          `Limite de ${SAAS_PLAN_LIMITS.free.maxBudgets} categorias de orçamento do teste atingido. Ative um plano pago para continuar.`
         );
         return;
       }
@@ -904,7 +904,7 @@ export default function App() {
           };
         })
       );
-      showToast('OrÃƒÂ§amento atualizado!');
+      showToast('Orçamento atualizado!');
     },
     [requireActiveSubscription, transactions, nowTick, showToast]
   );
@@ -913,7 +913,7 @@ export default function App() {
     (id: string) => {
       if (requireActiveSubscription()) return;
       setBudgets((prev) => prev.filter((b) => b.id !== id));
-      showToast('OrÃƒÂ§amento removido.');
+      showToast('Orçamento removido.');
     },
     [requireActiveSubscription, showToast]
   );
@@ -943,7 +943,7 @@ export default function App() {
       setGoals((prev) =>
         prev.map((g) => (g.id === id ? { ...g, current: Math.max(0, g.current + addedAmountBase) } : g))
       );
-      showToast('ReforÃƒÂ§o registado na meta!');
+      showToast('Reforço registado na meta!');
     },
     [requireActiveSubscription, showToast]
   );
@@ -1048,7 +1048,7 @@ export default function App() {
   const handleResetTips = useCallback(() => {
     resetAllTips();
     setDismissedTipIds([]);
-    showToast('Dicas contextuais reativadas em todos os ecrÃƒÂ£s!');
+    showToast('Dicas contextuais reativadas em todos os ecrãs!');
   }, [showToast]);
 
   const handleOpenManualSection = useCallback(
@@ -1072,7 +1072,7 @@ export default function App() {
     );
   }
 
-  // 1. ÃƒÂREA PÃƒÅ¡BLICA: Manual Interativo NavegÃƒÂ¡vel (/manual)
+  // 1. ÁREA PÚBLICA: Manual Interativo Navegável (/manual)
   if (activeScreen === 'manual') {
     return (
       <>
@@ -1093,7 +1093,7 @@ export default function App() {
     );
   }
 
-  // 1. ÃƒÂREA PÃƒÅ¡BLICA: Landing Page de Marketing & Vendas
+  // 1. ÁREA PÚBLICA: Landing Page de Marketing & Vendas
   if (activeScreen === 'landing') {
     return (
       <>
@@ -1131,7 +1131,7 @@ export default function App() {
     );
   }
 
-  // 2. ÃƒÂREA DE AUTENTICAÃƒâ€¡ÃƒÆ’O: Login & Cadastro
+  // 2. ÁREA DE AUTENTICAÇÃO: Login & Cadastro
   if (activeScreen === 'login') {
     if (isAuthenticated) {
       navigateTo('dashboard-inicio', true);
@@ -1154,7 +1154,7 @@ export default function App() {
     );
   }
 
-  // 3. ÃƒÂREA ADMINISTRATIVA: Painel Backoffice SaaS
+  // 3. ÁREA ADMINISTRATIVA: Painel Backoffice SaaS
   if (activeScreen === 'admin') {
     // 3.1. Estado de carregamento do setup
     if (adminSetupLoading && adminNeedsSetup === null) {
@@ -1165,14 +1165,14 @@ export default function App() {
               <AppIcon name="admin_panel_settings" className="text-[28px]" />
             </div>
             <p className="text-[13px] text-on-surface-variant font-medium">
-              A verificar configuraÃƒÂ§ÃƒÂ£o do sistema...
+              A verificar configuração do sistema...
             </p>
           </div>
         </div>
       );
     }
 
-    // 3.2. Primeiro Arranque: Nenhum administrador existe -> FormulÃƒÂ¡rio de Setup
+    // 3.2. Primeiro Arranque: Nenhum administrador existe -> Formulário de Setup
     if (adminNeedsSetup === true) {
       return (
         <div className="min-h-screen w-full bg-surface-container-low/40 flex items-center justify-center p-4 text-on-surface">
@@ -1182,13 +1182,13 @@ export default function App() {
                 <AppIcon name="admin_panel_settings" className="text-[32px]" />
               </div>
               <span className="inline-block px-3 py-1 rounded-full bg-primary-fixed text-primary font-bold text-[10.5px] uppercase tracking-wider">
-                Primeiro Arranque Ã‚Â· ConfiguraÃƒÂ§ÃƒÂ£o Inicial
+                Primeiro Arranque · Configuração Inicial
               </span>
               <h2 className="text-[20px] font-black text-on-surface tracking-tight">
-                Criar Administrador PadrÃƒÂ£o
+                Criar Administrador Padrão
               </h2>
               <p className="text-[12px] text-on-surface-variant leading-relaxed">
-                Nenhum administrador detectado na base de dados. Crie a conta principal com acesso total ao painel de gestÃƒÂ£o do FinTrack.
+                Nenhum administrador detectado na base de dados. Crie a conta principal com acesso total ao painel de gestão do FinTrack.
               </p>
             </div>
 
@@ -1223,7 +1223,7 @@ export default function App() {
 
               <div>
                 <label className="text-[11px] font-bold text-on-surface block mb-1">
-                  NÃƒÂºmero de Telefone (MoÃƒÂ§ambique)
+                  Número de Telefone (Moçambique)
                 </label>
                 <input
                   className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/40"
@@ -1237,13 +1237,13 @@ export default function App() {
 
               <div>
                 <label className="text-[11px] font-bold text-on-surface block mb-1">
-                  Senha (mÃƒÂ­nimo 6 caracteres)
+                  Senha (mínimo 6 caracteres)
                 </label>
                 <input
                   className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/40"
                   minLength={6}
                   onChange={(e) => setSetupPassword(e.target.value)}
-                  placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢"
+                  placeholder="••••••••"
                   required
                   type="password"
                   value={setupPassword}
@@ -1258,7 +1258,7 @@ export default function App() {
                   className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/40"
                   minLength={6}
                   onChange={(e) => setSetupConfirmPassword(e.target.value)}
-                  placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢"
+                  placeholder="••••••••"
                   required
                   type="password"
                   value={setupConfirmPassword}
@@ -1280,7 +1280,7 @@ export default function App() {
                   type="button"
                 >
                   <AppIcon name="public" className="text-[16px] text-primary" />
-                  <span>Voltar ÃƒÂ  PÃƒÂ¡gina PÃƒÂºblica</span>
+                  <span>Voltar à Página Pública</span>
                 </button>
               </div>
             </form>
@@ -1289,7 +1289,7 @@ export default function App() {
       );
     }
 
-    // 3.3. NÃƒÂ£o autenticado como Administrador -> FormulÃƒÂ¡rio Direto de Login com NÃƒÂºmero e Senha
+    // 3.3. Não autenticado como Administrador -> Formulário Direto de Login com Número e Senha
     if (!isAuthenticated || !authToken || !currentUser) {
       return (
         <div className="min-h-screen w-full bg-surface-container-low/40 flex items-center justify-center p-4 text-on-surface">
@@ -1302,17 +1302,17 @@ export default function App() {
                 Painel Administrativo SaaS
               </span>
               <h2 className="text-[20px] font-black text-on-surface tracking-tight">
-                Iniciar SessÃƒÂ£o Admin
+                Iniciar Sessão Admin
               </h2>
               <p className="text-[12px] text-on-surface-variant leading-relaxed">
-                Inicie sessÃƒÂ£o com o seu nÃƒÂºmero de telefone e senha para aceder ÃƒÂ  gestÃƒÂ£o do FinTrack.
+                Inicie sessão com o seu número de telefone e senha para aceder à gestão do FinTrack.
               </p>
             </div>
 
             <form onSubmit={handleAdminDirectLogin} className="space-y-3 pt-1 text-left">
               <div>
                 <label className="text-[11px] font-bold text-on-surface block mb-1">
-                  NÃƒÂºmero de Telefone (MoÃƒÂ§ambique)
+                  Número de Telefone (Moçambique)
                 </label>
                 <input
                   className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/40"
@@ -1331,7 +1331,7 @@ export default function App() {
                 <input
                   className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/40"
                   onChange={(e) => setAdminLoginPassword(e.target.value)}
-                  placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢"
+                  placeholder="••••••••"
                   required
                   type="password"
                   value={adminLoginPassword}
@@ -1353,7 +1353,7 @@ export default function App() {
                   type="button"
                 >
                   <AppIcon name="public" className="text-[16px] text-primary" />
-                  <span>Voltar ÃƒÂ  PÃƒÂ¡gina PÃƒÂºblica</span>
+                  <span>Voltar à Página Pública</span>
                 </button>
               </div>
             </form>
@@ -1372,12 +1372,12 @@ export default function App() {
             </div>
             <div className="space-y-1">
               <span className="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-mono text-[11px] font-bold">
-                Erro 403 Ã‚Â· Acesso NÃƒÂ£o Autorizado
+                Erro 403 · Acesso Não Autorizado
               </span>
-              <h2 className="text-[19px] font-bold text-on-surface pt-2">ÃƒÂrea Administrativa Restrita</h2>
+              <h2 className="text-[19px] font-bold text-on-surface pt-2">Área Administrativa Restrita</h2>
             </div>
             <p className="text-[13px] text-on-surface-variant leading-relaxed">
-              A sua conta ({currentUser?.email || currentUser?.phone}) nÃƒÂ£o possui permissÃƒÂµes administrativas na plataforma FinTrack.
+              A sua conta ({currentUser?.email || currentUser?.phone}) não possui permissões administrativas na plataforma FinTrack.
             </p>
             <div className="space-y-2 pt-2">
               <button
@@ -1394,7 +1394,7 @@ export default function App() {
                 type="button"
               >
                 <AppIcon name="logout" className="text-[17px] text-error" />
-                <span>Terminar SessÃƒÂ£o e Trocar de Conta</span>
+                <span>Terminar Sessão e Trocar de Conta</span>
               </button>
               <button
                 className="w-full h-9 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface font-semibold text-[12px] flex items-center justify-center gap-1.5 cursor-pointer"
@@ -1402,7 +1402,7 @@ export default function App() {
                 type="button"
               >
                 <AppIcon name="public" className="text-[16px] text-primary" />
-                <span>Voltar ÃƒÂ  PÃƒÂ¡gina PÃƒÂºblica</span>
+                <span>Voltar à Página Pública</span>
               </button>
             </div>
           </div>
@@ -1430,7 +1430,7 @@ export default function App() {
     );
   }
 
-  // 4. ÃƒÂREA DO APLICATIVO DO CLIENTE (/app/*): Requer Login e Utilizador NÃƒÂ£o-Admin
+  // 4. ÁREA DO APLICATIVO DO CLIENTE (/app/*): Requer Login e Utilizador Não-Admin
   if (currentUser?.isAdmin) {
     navigateTo('admin', true);
     return null;
@@ -1515,7 +1515,7 @@ export default function App() {
         )}
 
         <main className="flex-1 w-full max-w-[440px] md:max-w-none mx-auto md:mx-0 flex flex-col md:overflow-y-auto pt-18 md:pt-6 px-3 md:px-6 lg:px-8 pb-24 md:pb-8">
-          {/* PerÃƒÂ­odo de Teste de 7 Dias & Alerta de ExpiraÃƒÂ§ÃƒÂ£o */}
+          {/* Período de Teste de 7 Dias & Alerta de Expiração */}
           {isAuthenticated && (
             <TrialCountdownBanner
               subscription={subscription}

@@ -70,10 +70,10 @@ export function DateFilterBar({
         />
       </div>
 
-      {/* MÃªs */}
+      {/* Mês */}
       <div className="relative flex-1 min-w-[120px]">
         <label className="sr-only" htmlFor="filterMonthSelect">
-          Selecionar mÃªs
+          Selecionar mês
         </label>
         <AppIcon
           name="calendar_month"

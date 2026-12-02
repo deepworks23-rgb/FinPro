@@ -69,7 +69,7 @@ export function ReportsScreen({
   }, [transactions, cycleInfo.year]);
 
   const periodChips: Array<{ id: ReportPeriod; label: string }> = [
-    { id: 'mes', label: 'Por Data / MÃªs / Ano' },
+    { id: 'mes', label: 'Por Data / Mês / Ano' },
     { id: 'trimestre', label: 'Trimestre' },
     { id: 'ano', label: `Ano ${cycleInfo.year}` },
     { id: 'custom', label: 'Intervalo Personalizado' },
@@ -204,7 +204,7 @@ export function ReportsScreen({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    onNotify?.('RelatÃ³rio PDF estilizado exportado!');
+    onNotify?.('Relatório PDF estilizado exportado!');
   };
 
   const handleExportCSV = () => {
@@ -224,7 +224,7 @@ export function ReportsScreen({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    onNotify?.('RelatÃ³rio CSV estruturado exportado!');
+    onNotify?.('Relatório CSV estruturado exportado!');
   };
 
   return (
@@ -234,10 +234,10 @@ export function ReportsScreen({
         <div className="flex flex-col gap-2">
           <div>
             <h1 className="text-[16px] leading-snug font-bold text-on-surface">
-              RelatÃ³rios de Desempenho
+              Relatórios de Desempenho
             </h1>
             <span className="text-[12px] text-on-surface-variant block">
-              AnÃ¡lise contÃ¡bil com tabela estruturada e exportaÃ§Ã£o
+              Análise contábil com tabela estruturada e exportação
             </span>
           </div>
 
@@ -265,7 +265,7 @@ export function ReportsScreen({
         <div className="flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[148px]">
             <label className="sr-only" htmlFor="reportPeriodSelect">
-              Selecionar perÃ­odo
+              Selecionar período
             </label>
             <select
               className="w-full h-9 pl-3 pr-7 rounded-[10px] bg-primary text-on-primary text-[12px] font-semibold shadow-sm appearance-none focus:outline-none cursor-pointer"
@@ -324,7 +324,7 @@ export function ReportsScreen({
           </div>
         </div>
 
-        {/* Filtro Unificado Data Â· MÃªs Â· Ano */}
+        {/* Filtro Unificado Data · Mês · Ano */}
         {period === 'mes' && (
           <div className="p-2.5 rounded-[10px] bg-surface-container-lowest shadow-sm">
             <DateFilterBar
@@ -372,7 +372,7 @@ export function ReportsScreen({
                 className="text-[11px] font-semibold text-on-surface-variant"
                 htmlFor="reportCustomEnd"
               >
-                AtÃ©
+                Até
               </label>
               <input
                 className="w-full h-9 px-2 rounded-[10px] bg-surface-container-low text-on-surface text-[12px] focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -402,11 +402,11 @@ export function ReportsScreen({
             <div className="flex items-start justify-between gap-2.5">
               <div className="space-y-0.5 min-w-0 flex-1">
                 <span className="text-[12px] text-on-surface-variant font-medium block">
-                  Economia Total LÃ­quida
+                  Economia Total Líquida
                 </span>
                 <div className="text-[24px] leading-[30px] sm:text-[28px] font-bold text-on-surface flex items-baseline gap-1.5 tabular-nums break-words flex-wrap">
                   {isBalanceHidden ? (
-                    <span>â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢</span>
+                    <span>••••••••</span>
                   ) : (
                     <>
                       {convertedSavings < 0 && <span>-</span>}
@@ -426,7 +426,7 @@ export function ReportsScreen({
               </div>
             </div>
             <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between gap-2 text-on-surface-variant text-[11.5px]">
-              <span>Taxa mÃ©dia de poupanÃ§a</span>
+              <span>Taxa média de poupança</span>
               <span className="text-secondary font-bold tabular-nums whitespace-nowrap">
                 {metrics.savingsRate}
               </span>
@@ -448,7 +448,7 @@ export function ReportsScreen({
                   {metrics.topExpenseTitle}
                 </span>
                 <span className="text-[14.5px] leading-snug text-tertiary font-bold tabular-nums block break-words">
-                  {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(metrics.topExpenseAmount, currency)}
+                  {isBalanceHidden ? '••••' : formatMoney(metrics.topExpenseAmount, currency)}
                 </span>
                 <span className="text-[10.5px] text-on-surface-variant block mt-0.5 leading-tight">
                   {metrics.topExpenseShare}
@@ -459,7 +459,7 @@ export function ReportsScreen({
             <div className="flex-1 min-w-0 p-3 rounded-[10px] bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-1.5">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[11px] text-on-surface-variant font-medium leading-tight">
-                  MÃ©dia DiÃ¡ria
+                  Média Diária
                 </span>
                 <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
                   <AppIcon name="calendar_today" className="text-[15px]" />
@@ -467,10 +467,10 @@ export function ReportsScreen({
               </div>
               <div className="min-w-0">
                 <span className="text-[12.5px] font-semibold text-on-surface block break-words leading-snug">
-                  SaÃ­da por Dia
+                  Saída por Dia
                 </span>
                 <span className="text-[14.5px] leading-snug text-on-surface font-bold tabular-nums block break-words">
-                  {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(metrics.dailyAvg, currency)}
+                  {isBalanceHidden ? '••••' : formatMoney(metrics.dailyAvg, currency)}
                 </span>
                 <span className="text-[10.5px] text-secondary font-medium block mt-0.5 leading-tight">
                   {metrics.dailyDelta}
@@ -486,10 +486,10 @@ export function ReportsScreen({
         <div className="p-3 flex items-center justify-between gap-2 border-b border-surface-container">
           <div className="min-w-0">
             <h2 className="text-[15px] font-bold text-on-surface leading-tight">
-              Tabela do RelatÃ³rio
+              Tabela do Relatório
             </h2>
             <p className="text-[11.5px] text-on-surface-variant">
-              {activePeriodLabel} Â· {scopedTransactions.length} movimento
+              {activePeriodLabel} · {scopedTransactions.length} movimento
               {scopedTransactions.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -507,7 +507,7 @@ export function ReportsScreen({
             <thead>
               <tr className="bg-primary text-on-primary text-[10.5px] font-semibold">
                 <th className="py-2 px-2 whitespace-nowrap">Data</th>
-                <th className="py-2 px-1.5">DescriÃ§Ã£o & Conta</th>
+                <th className="py-2 px-1.5">Descrição & Conta</th>
                 <th className="py-2 px-1 text-center whitespace-nowrap">Estado</th>
                 <th className="py-2 px-2 text-right whitespace-nowrap">Valor</th>
               </tr>
@@ -538,7 +538,7 @@ export function ReportsScreen({
                           {tx.description}
                         </span>
                         <span className="text-[10px] text-on-surface-variant block leading-tight">
-                          {tx.category} Â· {tx.account}
+                          {tx.category} · {tx.account}
                         </span>
                       </td>
                       <td className="py-2 px-1 align-top text-center whitespace-nowrap">
@@ -556,7 +556,7 @@ export function ReportsScreen({
                         }`}
                       >
                         {isBalanceHidden
-                          ? `${isIncome ? '+' : '-'}â€¢â€¢â€¢â€¢`
+                          ? `${isIncome ? '+' : '-'}••••`
                           : `${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
                       </td>
                     </tr>
@@ -567,7 +567,7 @@ export function ReportsScreen({
             <tfoot>
               <tr className="bg-surface-container text-[11px] font-bold text-on-surface border-t border-surface-container-highest">
                 <td className="py-2 px-2" colSpan={2}>
-                  Saldo LÃ­quido do PerÃ­odo
+                  Saldo Líquido do Período
                 </td>
                 <td className="py-2 px-1 text-center text-[10px] text-primary whitespace-nowrap">
                   {tableSummary.savingRate}%
@@ -578,7 +578,7 @@ export function ReportsScreen({
                   }`}
                 >
                   {isBalanceHidden
-                    ? 'â€¢â€¢â€¢â€¢'
+                    ? '••••'
                     : `${tableSummary.netBalance < 0 ? '-' : ''}${formatMoney(Math.abs(tableSummary.netBalance), currency)}`}
                 </td>
               </tr>
@@ -591,7 +591,7 @@ export function ReportsScreen({
       <section className="p-3 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2.5">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[16px] font-bold text-on-surface">EvoluÃ§Ã£o Mensal</span>
+            <span className="text-[16px] font-bold text-on-surface">Evolução Mensal</span>
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="flex items-center gap-1 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
@@ -599,18 +599,18 @@ export function ReportsScreen({
               </div>
               <div className="flex items-center gap-1 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-tertiary-container shrink-0" />
-                <span className="text-[11px] font-semibold text-on-surface-variant">SaÃ­da</span>
+                <span className="text-[11px] font-semibold text-on-surface-variant">Saída</span>
               </div>
             </div>
           </div>
           <span className="text-[11.5px] text-on-surface-variant">
-            Toque num mÃªs para ver os detalhes (Ãšltimos 6 meses)
+            Toque num mês para ver os detalhes (Últimos 6 meses)
           </span>
         </div>
 
         <div className="relative w-full">
           <svg
-            aria-label="EvoluÃ§Ã£o mensal receitas e despesas"
+            aria-label="Evolução mensal receitas e despesas"
             className="w-full h-40 overflow-visible"
             viewBox="0 0 320 155"
           >
@@ -693,10 +693,10 @@ export function ReportsScreen({
             </div>
             <div className="flex items-center gap-2 flex-wrap text-[11.5px] tabular-nums">
               <span className="text-secondary font-bold">
-                {isBalanceHidden ? '+â€¢â€¢â€¢â€¢' : `+${formatMoney(activeSeriesItem.income, currency)}`}
+                {isBalanceHidden ? '+••••' : `+${formatMoney(activeSeriesItem.income, currency)}`}
               </span>
               <span className="text-tertiary font-bold">
-                {isBalanceHidden ? '-â€¢â€¢â€¢â€¢' : `-${formatMoney(activeSeriesItem.expense, currency)}`}
+                {isBalanceHidden ? '-••••' : `-${formatMoney(activeSeriesItem.expense, currency)}`}
               </span>
               <span className="px-1.5 py-0.5 rounded bg-surface-container-lowest font-bold text-primary">
                 {activeSeriesItem.savePct}
@@ -717,7 +717,7 @@ export function ReportsScreen({
         <div className="p-3 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2.5">
           {expenseCategories.length === 0 ? (
             <p className="text-[12px] text-on-surface-variant text-center py-4">
-              Nenhuma despesa registrada no perÃ­odo selecionado.
+              Nenhuma despesa registrada no período selecionado.
             </p>
           ) : (
             expenseCategories.map((cat) => {
@@ -736,13 +736,13 @@ export function ReportsScreen({
                           {cat.name}
                         </span>
                         <span className="text-[11px] text-on-surface-variant font-medium">
-                          {cat.percentage}% do perÃ­odo
+                          {cat.percentage}% do período
                         </span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <span className="text-[14px] font-bold text-on-surface tabular-nums block leading-tight whitespace-nowrap">
-                        {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(cat.amount, currency)}
+                        {isBalanceHidden ? '••••' : formatMoney(cat.amount, currency)}
                       </span>
                       <span className="text-[11px] text-on-surface-variant font-medium tabular-nums">
                         {cat.percentage}% do total
@@ -767,14 +767,14 @@ export function ReportsScreen({
         <div className="flex items-center justify-between gap-2">
           <span className="text-[16px] font-bold text-on-surface">Fontes de Receita</span>
           <span className="text-[12px] text-secondary font-bold tabular-nums whitespace-nowrap shrink-0">
-            {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(metrics.incomeTotal, currency)} Total
+            {isBalanceHidden ? '••••' : formatMoney(metrics.incomeTotal, currency)} Total
           </span>
         </div>
 
         {incomeSources.length === 0 ? (
           <div className="p-4 rounded-[10px] bg-surface-container-lowest shadow-sm text-center">
             <p className="text-[12px] text-on-surface-variant">
-              Nenhuma receita registrada no perÃ­odo selecionado.
+              Nenhuma receita registrada no período selecionado.
             </p>
           </div>
         ) : (
@@ -796,7 +796,7 @@ export function ReportsScreen({
                 </div>
                 <div className="min-w-0">
                   <span className="text-[14.5px] leading-snug text-on-surface font-bold tabular-nums block break-words">
-                    {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(src.amount, currency)}
+                    {isBalanceHidden ? '••••' : formatMoney(src.amount, currency)}
                   </span>
                   <span className="text-[10.5px] text-on-surface-variant block leading-tight">
                     {src.share}

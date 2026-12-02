@@ -41,7 +41,7 @@ export function LoginScreen({
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!identifier.trim() || !loginPassword) {
-      setErrorMsg('Informe o nÃºmero de telemÃ³vel ou e-mail e a sua senha.');
+      setErrorMsg('Informe o número de telemóvel ou e-mail e a sua senha.');
       return;
     }
 
@@ -51,7 +51,7 @@ export function LoginScreen({
       const auth = await authApi.login(identifier.trim(), loginPassword);
       onAuthenticated(auth, 'login');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Falha ao iniciar sessÃ£o.');
+      setErrorMsg(err instanceof Error ? err.message : 'Falha ao iniciar sessão.');
       setLoadingMode('idle');
     }
   };
@@ -64,19 +64,19 @@ export function LoginScreen({
     const trimmedAddress = address.trim();
 
     if (trimmedName.length < 2) {
-      setErrorMsg('Informe o seu nome completo (mÃ­nimo 2 caracteres).');
+      setErrorMsg('Informe o seu nome completo (mínimo 2 caracteres).');
       return;
     }
     if (!isValidPhoneMZ(trimmedPhone)) {
-      setErrorMsg('Informe um nÃºmero de telemÃ³vel vÃ¡lido (mÃ­nimo 9 dÃ­gitos, ex: +258 84 123 4567).');
+      setErrorMsg('Informe um número de telemóvel válido (mínimo 9 dígitos, ex: +258 84 123 4567).');
       return;
     }
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
-      setErrorMsg('O e-mail informado nÃ£o tem um formato vÃ¡lido.');
+      setErrorMsg('O e-mail informado não tem um formato válido.');
       return;
     }
     if (trimmedAddress.length < 3) {
-      setErrorMsg('Informe o seu endereÃ§o (ex: Bairro, Cidade).');
+      setErrorMsg('Informe o seu endereço (ex: Bairro, Cidade).');
       return;
     }
     if (password.length < 6) {
@@ -84,11 +84,11 @@ export function LoginScreen({
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg('A senha e a confirmaÃ§Ã£o de senha nÃ£o coincidem.');
+      setErrorMsg('A senha e a confirmação de senha não coincidem.');
       return;
     }
     if (!acceptedTerms) {
-      setErrorMsg('Ã‰ obrigatÃ³rio concordar com os Termos de Uso e PolÃ­tica de Privacidade.');
+      setErrorMsg('É obrigatório concordar com os Termos de Uso e Política de Privacidade.');
       return;
     }
 
@@ -106,7 +106,7 @@ export function LoginScreen({
       });
       onAuthenticated(auth, 'register');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'NÃ£o foi possÃ­vel concluir o cadastro.');
+      setErrorMsg(err instanceof Error ? err.message : 'Não foi possível concluir o cadastro.');
       setLoadingMode('idle');
     }
   };
@@ -125,7 +125,7 @@ export function LoginScreen({
           type="button"
         >
           <AppIcon name="arrow_back" className="text-[16px]" />
-          <span>Voltar Ã  PÃ¡gina Inicial</span>
+          <span>Voltar à Página Inicial</span>
         </button>
       )}
       <div className="w-full max-w-[420px] m-auto flex flex-col items-center sm:bg-surface-container-lowest sm:p-7 sm:rounded-[10px] sm:shadow-lg sm:border sm:border-surface-container/60">
@@ -135,12 +135,12 @@ export function LoginScreen({
             <AppIcon name="account_balance_wallet" className="text-[28px]" filled />
           </div>
           <h1 className="text-[22px] leading-tight text-on-surface font-bold tracking-tight">
-            {mode === 'login' ? 'Aceder Ã  sua conta' : 'Criar Conta FinTrack'}
+            {mode === 'login' ? 'Aceder à sua conta' : 'Criar Conta FinTrack'}
           </h1>
           <p className="text-[12.5px] text-on-surface-variant mt-1 max-w-xs leading-snug">
             {mode === 'login'
-              ? 'Entre com o seu nÃºmero de telemÃ³vel ou e-mail e senha.'
-              : 'Registe os seus dados para gerir finanÃ§as em Meticais (MT) ou USD.'}
+              ? 'Entre com o seu número de telemóvel ou e-mail e senha.'
+              : 'Registe os seus dados para gerir finanças em Meticais (MT) ou USD.'}
           </p>
         </div>
 
@@ -189,7 +189,7 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="loginIdentifier"
                 >
-                  NÃºmero de TelemÃ³vel ou E-mail
+                  Número de Telemóvel ou E-mail
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="person" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
@@ -274,7 +274,7 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="regPhone"
                 >
-                  NÃºmero de TelemÃ³vel *
+                  Número de Telemóvel *
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="call" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
@@ -318,7 +318,7 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="regAddress"
                 >
-                  EndereÃ§o *
+                  Endereço *
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="location_on" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
@@ -350,7 +350,7 @@ export function LoginScreen({
                       className="w-full h-11 pl-9 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                       id="regPassword"
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="MÃ­n. 6 caracteres"
+                      placeholder="Mín. 6 caracteres"
                       required
                       type={showRegPassword ? 'text' : 'password'}
                       value={password}
@@ -386,7 +386,7 @@ export function LoginScreen({
                       value={confirmPassword}
                     />
                     <button
-                      aria-label="Mostrar confirmaÃ§Ã£o de senha"
+                      aria-label="Mostrar confirmação de senha"
                       className="absolute right-1 w-8 h-8 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                       onClick={() => setShowRegConfirm((v) => !v)}
                       type="button"
@@ -399,7 +399,7 @@ export function LoginScreen({
 
               {confirmPassword.length > 0 && password !== confirmPassword && (
                 <p className="text-[11px] font-semibold text-tertiary">
-                  As senhas ainda nÃ£o coincidem.
+                  As senhas ainda não coincidem.
                 </p>
               )}
 
@@ -423,9 +423,9 @@ export function LoginScreen({
                       }}
                       type="button"
                     >
-                      Termos de Uso e PolÃ­tica de Privacidade
+                      Termos de Uso e Política de Privacidade
                     </button>{' '}
-                    (obrigatÃ³rio)
+                    (obrigatório)
                   </span>
                 </label>
               </div>
@@ -444,7 +444,7 @@ export function LoginScreen({
 
         <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-on-surface-variant text-center">
           <AppIcon name="verified_user" className="text-[15px] text-secondary shrink-0" />
-          <span>AutenticaÃ§Ã£o protegida com encriptaÃ§Ã£o de senha no servidor</span>
+          <span>Autenticação protegida com encriptação de senha no servidor</span>
         </div>
 
         {/* SaaS Banner / Plans Link */}
@@ -455,7 +455,7 @@ export function LoginScreen({
             type="button"
           >
             <AppIcon name="workspace_premium" className="text-[16px]" />
-            <span>ConheÃ§a os Planos SaaS (a partir de 0 MT)</span>
+            <span>Conheça os Planos SaaS (a partir de 0 MT)</span>
           </button>
         </div>
       </div>
@@ -487,22 +487,22 @@ export function LoginScreen({
             </div>
             <div className="text-[12px] text-on-surface-variant space-y-2 max-h-60 overflow-y-auto leading-relaxed pr-1">
               <p>
-                <strong>1. Uso da Plataforma:</strong> O FinTrack MoÃ§ambique Ã© uma ferramenta de
-                gestÃ£o financeira pessoal em Meticais (MT) e DÃ³lares (USD) para registo voluntÃ¡rio de
-                receitas, despesas, orÃ§amentos e metas.
+                <strong>1. Uso da Plataforma:</strong> O FinTrack Moçambique é uma ferramenta de
+                gestão financeira pessoal em Meticais (MT) e Dólares (USD) para registo voluntário de
+                receitas, despesas, orçamentos e metas.
               </p>
               <p>
                 <strong>2. Privacidade e Dados:</strong> Os seus dados de perfil (nome, telefone,
-                e-mail opcional, endereÃ§o e foto) e movimentos financeiros sÃ£o mantidos de forma
-                privada e associados exclusivamente Ã  sua conta autenticada.
+                e-mail opcional, endereço e foto) e movimentos financeiros são mantidos de forma
+                privada e associados exclusivamente à sua conta autenticada.
               </p>
               <p>
-                <strong>3. SeguranÃ§a da Senha:</strong> A sua senha Ã© protegida com hash criptogrÃ¡fico
-                seguro no servidor e nunca Ã© exibida em texto simples.
+                <strong>3. Segurança da Senha:</strong> A sua senha é protegida com hash criptográfico
+                seguro no servidor e nunca é exibida em texto simples.
               </p>
               <p>
-                <strong>4. Suporte:</strong> Em caso de dÃºvidas ou recuperaÃ§Ã£o de acesso, utilize o
-                canal oficial de suporte disponÃ­vel na pÃ¡gina de Perfil.
+                <strong>4. Suporte:</strong> Em caso de dúvidas ou recuperação de acesso, utilize o
+                canal oficial de suporte disponível na página de Perfil.
               </p>
             </div>
             <div className="flex gap-2 pt-1">

@@ -23,7 +23,7 @@ interface NotificationsModalProps {
 }
 
 function maskCurrencyInText(text: string): string {
-  return text.replace(/-?\d[\d.,]*\s*MT|-?\$\s*\d[\d.,]*/g, 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢');
+  return text.replace(/-?\d[\d.,]*\s*MT|-?\$\s*\d[\d.,]*/g, '••••');
 }
 
 const SEVERITY_STYLES: Record<
@@ -35,14 +35,14 @@ const SEVERITY_STYLES: Record<
     iconBg: 'bg-error-container',
     iconColor: 'text-tertiary',
     badgeBg: 'bg-tertiary-container text-on-tertiary',
-    badgeLabel: 'CrÃƒÂ­tico',
+    badgeLabel: 'Crítico',
   },
   warning: {
     bg: 'bg-amber-50 ring-1 ring-amber-300/60',
     iconBg: 'bg-amber-100',
     iconColor: 'text-amber-800',
     badgeBg: 'bg-amber-200 text-amber-950',
-    badgeLabel: 'AtenÃƒÂ§ÃƒÂ£o',
+    badgeLabel: 'Atenção',
   },
   info: {
     bg: 'bg-surface-container-low',
@@ -56,7 +56,7 @@ const SEVERITY_STYLES: Record<
     iconBg: 'bg-secondary-container/70',
     iconColor: 'text-secondary',
     badgeBg: 'bg-secondary-container text-on-secondary-container',
-    badgeLabel: 'ConcluÃƒÂ­da',
+    badgeLabel: 'Concluída',
   },
 };
 
@@ -117,7 +117,7 @@ export function NotificationsModal({
       icon: 'tune',
       title: 'Guardar Limites de Alerta?',
       message: 'Deseja aplicar estes limites para os alertas em tempo real?',
-      details: `Saldo a esgotar: ${formatMoney(nextLowBase, currency)} Ã‚Â· Negativo: ${negFormatted}`,
+      details: `Saldo a esgotar: ${formatMoney(nextLowBase, currency)} · Negativo: ${negFormatted}`,
       confirmLabel: 'Sim, Guardar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -156,13 +156,13 @@ export function NotificationsModal({
               <p className="text-[11.5px] text-on-surface-variant">
                 Saldo atual:{' '}
                 <strong className="text-on-surface tabular-nums">
-                  {isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : signedNetText}
+                  {isBalanceHidden ? '••••••••' : signedNetText}
                 </strong>
               </p>
             </div>
           </div>
           <button
-            aria-label="Fechar notificaÃƒÂ§ÃƒÂµes"
+            aria-label="Fechar notificações"
             className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
             onClick={onClose}
             type="button"
@@ -204,7 +204,7 @@ export function NotificationsModal({
             {alerts.length > 0 && unreadCount > 0 && (
               <div className="flex items-center justify-between px-1 text-[11.5px] shrink-0">
                 <span className="text-on-surface-variant font-medium">
-                  {unreadCount} alerta{unreadCount === 1 ? '' : 's'} nÃƒÂ£o lido{unreadCount === 1 ? '' : 's'}
+                  {unreadCount} alerta{unreadCount === 1 ? '' : 's'} não lido{unreadCount === 1 ? '' : 's'}
                 </span>
                 <button
                   className="text-primary font-semibold hover:underline cursor-pointer flex items-center gap-1"
@@ -243,7 +243,7 @@ export function NotificationsModal({
                                 : 'bg-blue-100 text-blue-800'
                           }`}
                         >
-                          {ann.severity === 'critical' ? 'Urgente' : ann.severity === 'warning' ? 'AtenÃƒÂ§ÃƒÂ£o' : 'Aviso'}
+                          {ann.severity === 'critical' ? 'Urgente' : ann.severity === 'warning' ? 'Atenção' : 'Aviso'}
                         </span>
                       </div>
                       <p className="text-[12px] text-on-surface-variant leading-relaxed whitespace-pre-line">
@@ -271,7 +271,7 @@ export function NotificationsModal({
                     Tudo sob controlo em tempo real!
                   </p>
                   <p className="text-[12px] text-on-surface-variant">
-                    Nenhum alerta de saldo, meta, orÃƒÂ§amento ou conta pendente no momento.
+                    Nenhum alerta de saldo, meta, orçamento ou conta pendente no momento.
                   </p>
                 </div>
               ) : (
@@ -364,7 +364,7 @@ export function NotificationsModal({
                 >
                   Limite de Valor Negativo ({cfg.symbol})
                 </label>
-                <span className="text-[10.5px] text-tertiary font-semibold">Alerta crÃƒÂ­tico</span>
+                <span className="text-[10.5px] text-tertiary font-semibold">Alerta crítico</span>
               </div>
               <input
                 className="w-full h-10 px-3 rounded-[10px] bg-surface-container-lowest text-on-surface text-[14px] font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-error/30"
@@ -376,7 +376,7 @@ export function NotificationsModal({
                 value={negativeLimitInput}
               />
               <p className="text-[11px] text-on-surface-variant leading-snug">
-                Dispara alerta crÃƒÂ­tico quando o saldo atingir ou ficar abaixo de{' '}
+                Dispara alerta crítico quando o saldo atingir ou ficar abaixo de{' '}
                 <strong className="text-tertiary">{signedNegPreview}</strong> (pode usar valores
                 negativos como -1.000 ou -5.000).
               </p>
@@ -413,7 +413,7 @@ export function NotificationsModal({
                 },
                 {
                   key: 'enableBudgetAlerts' as const,
-                  label: 'Limites de orÃƒÂ§amento (>= 75%)',
+                  label: 'Limites de orçamento (>= 75%)',
                 },
                 {
                   key: 'enablePendingAlerts' as const,
@@ -444,7 +444,7 @@ export function NotificationsModal({
               className="w-full h-10 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary-container transition-colors cursor-pointer"
               type="submit"
             >
-              Guardar ConfiguraÃƒÂ§ÃƒÂµes de Alerta
+              Guardar Configurações de Alerta
             </button>
           </form>
         )}

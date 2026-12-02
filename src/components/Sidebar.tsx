@@ -44,9 +44,9 @@ export function Sidebar({
     icon: string;
   }> = [
     { screen: 'dashboard-inicio', label: 'Painel Geral', icon: 'dashboard' },
-    { screen: 'transacoes', label: 'Extrato & TransaÃ§Ãµes', icon: 'receipt_long' },
-    { screen: 'orcamentos', label: 'Metas & OrÃ§amentos', icon: 'pie_chart' },
-    { screen: 'relatorios', label: 'RelatÃ³rios & AnÃ¡lise', icon: 'analytics' },
+    { screen: 'transacoes', label: 'Extrato & Transações', icon: 'receipt_long' },
+    { screen: 'orcamentos', label: 'Metas & Orçamentos', icon: 'pie_chart' },
+    { screen: 'relatorios', label: 'Relatórios & Análise', icon: 'analytics' },
     { screen: 'perfil', label: 'Meu Perfil & Conta', icon: 'person' },
   ];
 
@@ -60,7 +60,7 @@ export function Sidebar({
 
   navItems.push({
     screen: 'landing',
-    label: 'PÃ¡gina PÃºblica (Site)',
+    label: 'Página Pública (Site)',
     icon: 'public',
   });
 
@@ -81,12 +81,12 @@ export function Sidebar({
             FinTrack
           </span>
           <span className="text-[11px] font-medium text-on-surface-variant block leading-tight">
-            GestÃ£o Financeira
+            Gestão Financeira
           </span>
         </div>
       </div>
 
-      {/* 2. Primary CTA: Nova TransaÃ§Ã£o */}
+      {/* 2. Primary CTA: Nova Transação */}
       <div className="p-4 pb-2 shrink-0">
         <button
           className="w-full h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
@@ -94,7 +94,7 @@ export function Sidebar({
           type="button"
         >
           <AppIcon name="add" className="text-[20px]" />
-          <span>Nova TransaÃ§Ã£o</span>
+          <span>Nova Transação</span>
         </button>
       </div>
 
@@ -170,7 +170,7 @@ export function Sidebar({
           </div>
 
           <button
-            aria-label="Abrir NotificaÃ§Ãµes"
+            aria-label="Abrir Notificações"
             className={`relative w-9 h-9 rounded-[10px] flex items-center justify-center transition-colors cursor-pointer border border-surface-container/80 ${
               hasCriticalAlert
                 ? 'bg-error-container text-tertiary'
@@ -193,7 +193,7 @@ export function Sidebar({
           <div className="p-2.5 rounded-[10px] bg-primary-fixed/30 border border-primary/20 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider block">
-                PrivilÃ©gio
+                Privilégio
               </span>
               <span className="text-[12px] font-black text-primary flex items-center gap-1 uppercase tracking-wide">
                 <AppIcon name="verified_user" className="text-[14px]" />
@@ -273,7 +273,7 @@ export function Sidebar({
           </button>
 
           <button
-            aria-label="Terminar SessÃ£o"
+            aria-label="Terminar Sessão"
             className="w-8 h-8 rounded-[10px] text-on-surface-variant hover:text-tertiary hover:bg-error-container/40 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             onClick={onLogout}
             title="Sair da conta"

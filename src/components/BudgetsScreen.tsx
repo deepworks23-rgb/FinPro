@@ -27,13 +27,13 @@ interface BudgetsScreenProps {
 }
 
 const CUSTOM_CATEGORY_OPTIONS = [
-  { value: 'EducaÃ§Ã£o', label: 'EducaÃ§Ã£o e Cursos', icon: 'school' },
-  { value: 'Energia & Ãgua', label: 'Energia & Ãgua (EDM/FIPAG)', icon: 'bolt' },
-  { value: 'ComunicaÃ§Ã£o', label: 'ComunicaÃ§Ã£o & Dados', icon: 'wifi' },
-  { value: 'VestuÃ¡rio', label: 'VestuÃ¡rio e Compras', icon: 'checkroom' },
+  { value: 'Educação', label: 'Educação e Cursos', icon: 'school' },
+  { value: 'Energia & Água', label: 'Energia & Água (EDM/FIPAG)', icon: 'bolt' },
+  { value: 'Comunicação', label: 'Comunicação & Dados', icon: 'wifi' },
+  { value: 'Vestuário', label: 'Vestuário e Compras', icon: 'checkroom' },
   { value: 'Assinaturas', label: 'Assinaturas e Streaming', icon: 'subscriptions' },
   { value: 'Pets', label: 'Cuidados com Pets', icon: 'pets' },
-  { value: 'AlimentaÃ§Ã£o', label: 'AlimentaÃ§Ã£o', icon: 'restaurant' },
+  { value: 'Alimentação', label: 'Alimentação', icon: 'restaurant' },
   { value: 'Transporte', label: 'Transporte', icon: 'directions_car' },
 ];
 
@@ -58,7 +58,7 @@ export function BudgetsScreen({
   const [contributionInput, setContributionInput] = useState('');
 
   // Budget form state
-  const [selectedCategory, setSelectedCategory] = useState('EducaÃ§Ã£o');
+  const [selectedCategory, setSelectedCategory] = useState('Educação');
   const [limitInput, setLimitInput] = useState('');
   const [spentInput, setSpentInput] = useState('');
 
@@ -82,7 +82,7 @@ export function BudgetsScreen({
 
   const openNewBudgetModal = () => {
     setEditingBudget(null);
-    setSelectedCategory('EducaÃ§Ã£o');
+    setSelectedCategory('Educação');
     setLimitInput('');
     setSpentInput('');
     setIsBudgetModalOpen(true);
@@ -109,9 +109,9 @@ export function BudgetsScreen({
     onRequestConfirm({
       variant: 'primary',
       icon: 'save',
-      title: editingBudget ? 'Atualizar OrÃ§amento?' : 'Salvar Novo OrÃ§amento?',
+      title: editingBudget ? 'Atualizar Orçamento?' : 'Salvar Novo Orçamento?',
       message: `Deseja guardar este limite mensal para ${categoryName}?`,
-      details: `${categoryName} Â· Limite: ${formatMoney(limitBase, currency)}`,
+      details: `${categoryName} · Limite: ${formatMoney(limitBase, currency)}`,
       confirmLabel: 'Sim, Salvar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -128,7 +128,7 @@ export function BudgetsScreen({
             iconColor: 'text-primary',
             isCustom: true,
           });
-          onNotify(`OrÃ§amento para ${selectedCategory} salvo!`);
+          onNotify(`Orçamento para ${selectedCategory} salvo!`);
         }
 
         setEditingBudget(null);
@@ -154,7 +154,7 @@ export function BudgetsScreen({
       icon: 'flag',
       title: 'Criar Meta Financeira?',
       message: 'Deseja adicionar este objetivo financeiro ao seu planeamento?',
-      details: `${cleanTitle} Â· Alvo: ${formatMoney(targetBase, currency)}`,
+      details: `${cleanTitle} · Alvo: ${formatMoney(targetBase, currency)}`,
       confirmLabel: 'Sim, Criar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -188,7 +188,7 @@ export function BudgetsScreen({
       variant: 'primary',
       icon: 'savings',
       title: 'Confirmar Aporte na Meta?',
-      message: `Deseja reforÃ§ar a meta "${goalRef.title}" com este valor?`,
+      message: `Deseja reforçar a meta "${goalRef.title}" com este valor?`,
       details: `+${formatMoney(amountBase, currency)}`,
       confirmLabel: 'Sim, Aportar',
       cancelLabel: 'Voltar',
@@ -216,7 +216,7 @@ export function BudgetsScreen({
         </span>
       </div>
 
-      {/* Filtro Unificado Data Â· MÃªs Â· Ano */}
+      {/* Filtro Unificado Data · Mês · Ano */}
       <div className="bg-surface-container-lowest rounded-[10px] p-2.5 shadow-sm">
         <DateFilterBar
           isCurrentPeriod={
@@ -239,16 +239,16 @@ export function BudgetsScreen({
         />
       </div>
 
-      {/* 1. Card Resumo do OrÃ§amento Geral */}
+      {/* 1. Card Resumo do Orçamento Geral */}
       <div className="relative overflow-hidden bg-surface-container-lowest rounded-[10px] p-3 shadow-sm">
         <div className="absolute -right-10 -top-10 w-36 h-36 bg-primary-fixed/40 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-start justify-between gap-3 relative z-10">
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-semibold text-on-surface-variant">
-              OrÃ§amento Mensal Total
+              Orçamento Mensal Total
             </p>
             <h2 className="text-[26px] leading-[32px] sm:text-[30px] font-bold text-on-surface mt-0.5 tabular-nums tracking-tight break-words">
-              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : formatMoney(totals.totalLimit, currency)}
+              {isBalanceHidden ? '••••••••' : formatMoney(totals.totalLimit, currency)}
             </h2>
           </div>
           <div className="w-11 h-11 rounded-[10px] bg-surface-container flex items-center justify-center text-primary shadow-sm shrink-0">
@@ -260,10 +260,10 @@ export function BudgetsScreen({
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between items-center gap-2 text-[12px]">
             <span className="text-on-surface font-semibold whitespace-nowrap">
-              Consumo do MÃªs ({totals.percentage}%)
+              Consumo do Mês ({totals.percentage}%)
             </span>
             <span className="text-on-surface-variant tabular-nums whitespace-nowrap">
-              Meta: {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.totalLimit, currency)}
+              Meta: {isBalanceHidden ? '••••' : formatMoney(totals.totalLimit, currency)}
             </span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden p-0.5">
@@ -288,16 +288,16 @@ export function BudgetsScreen({
               <span className="whitespace-nowrap">Gasto Total</span>
             </div>
             <p className="text-[14.5px] leading-snug text-tertiary font-bold tabular-nums break-words">
-              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.totalSpent, currency)}
+              {isBalanceHidden ? '••••' : formatMoney(totals.totalSpent, currency)}
             </p>
           </div>
           <div className="flex-1 min-w-0 p-2 rounded-[10px] bg-surface-container-low flex flex-col gap-0.5">
             <div className="flex items-center gap-1 text-on-surface-variant text-[11px] font-semibold">
               <AppIcon name="savings" className="text-[15px] text-secondary shrink-0" />
-              <span className="whitespace-nowrap">DisponÃ­vel</span>
+              <span className="whitespace-nowrap">Disponível</span>
             </div>
             <p className="text-[14.5px] leading-snug text-secondary font-bold tabular-nums break-words">
-              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.available, currency)}
+              {isBalanceHidden ? '••••' : formatMoney(totals.available, currency)}
             </p>
           </div>
         </div>
@@ -308,7 +308,7 @@ export function BudgetsScreen({
           type="button"
         >
           <AppIcon name="add_circle" className="text-[18px]" />
-          Novo OrÃ§amento por Categoria
+          Novo Orçamento por Categoria
         </button>
       </div>
 
@@ -331,7 +331,7 @@ export function BudgetsScreen({
             <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
             <div className="leading-tight min-w-0">
               <p className="text-[11px] font-bold text-on-surface whitespace-nowrap">70% - 90%</p>
-              <span className="text-[10px] text-on-surface-variant block leading-tight">AtenÃ§Ã£o</span>
+              <span className="text-[10px] text-on-surface-variant block leading-tight">Atenção</span>
             </div>
           </div>
           <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-[10px] bg-surface-container-lowest">
@@ -339,14 +339,14 @@ export function BudgetsScreen({
             <div className="leading-tight min-w-0">
               <p className="text-[11px] font-bold text-on-surface whitespace-nowrap">&gt; 90%</p>
               <span className="text-[10px] text-on-surface-variant block leading-tight">
-                Alerta crÃ­tico
+                Alerta crítico
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Lista de Cards de OrÃ§amento por Categoria */}
+      {/* 3. Lista de Cards de Orçamento por Categoria */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[16px] font-bold text-on-surface">
@@ -364,7 +364,7 @@ export function BudgetsScreen({
                 <AppIcon name="pie_chart" className="text-[22px]" />
               </div>
               <p className="text-[13.5px] font-bold text-on-surface">
-                Nenhum orÃ§amento definido ainda
+                Nenhum orçamento definido ainda
               </p>
               <p className="text-[11.5px] text-on-surface-variant">
                 Adicione limites por categoria para acompanhar os seus gastos mensais.
@@ -392,14 +392,14 @@ export function BudgetsScreen({
                         {b.category}
                       </h4>
                       <p className="text-[11px] text-on-surface-variant tabular-nums">
-                        Limite: {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(b.limit, currency)}
+                        Limite: {isBalanceHidden ? '••••' : formatMoney(b.limit, currency)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-0.5 shrink-0 -mr-1">
                     <button
-                      aria-label={`Editar orÃ§amento ${b.category}`}
+                      aria-label={`Editar orçamento ${b.category}`}
                       className="w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors cursor-pointer"
                       onClick={() => openEditBudgetModal(b)}
                       type="button"
@@ -407,15 +407,15 @@ export function BudgetsScreen({
                       <AppIcon name="edit" className="text-[17px]" />
                     </button>
                     <button
-                      aria-label={`Remover orÃ§amento ${b.category}`}
+                      aria-label={`Remover orçamento ${b.category}`}
                       className="w-8 h-8 rounded-full text-on-surface-variant hover:text-tertiary hover:bg-surface-container flex items-center justify-center transition-colors cursor-pointer"
                       onClick={() =>
                         onRequestConfirm({
                           variant: 'danger',
                           icon: 'delete_forever',
-                          title: 'Remover OrÃ§amento?',
-                          message: 'Tem certeza que deseja excluir esta categoria de orÃ§amento?',
-                          details: `${b.category} Â· Limite: ${formatMoney(b.limit, currency)}`,
+                          title: 'Remover Orçamento?',
+                          message: 'Tem certeza que deseja excluir esta categoria de orçamento?',
+                          details: `${b.category} · Limite: ${formatMoney(b.limit, currency)}`,
                           confirmLabel: 'Sim, Remover',
                           cancelLabel: 'Voltar',
                           onConfirm: () => onDeleteBudget(b.id),
@@ -431,16 +431,16 @@ export function BudgetsScreen({
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2 flex-wrap text-[12px]">
                     <span className={`${info.amountColor} font-bold tabular-nums whitespace-nowrap`}>
-                      {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(b.spent, currency)}
+                      {isBalanceHidden ? '••••' : formatMoney(b.spent, currency)}
                     </span>
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className={`${info.amountColor} text-[11px] font-semibold break-words`}>
                         {isBalanceHidden && info.tagText.startsWith('Resta ')
-                          ? 'Resta â€¢â€¢â€¢â€¢'
+                          ? 'Resta ••••'
                           : info.tagText}
                       </span>
                       <span aria-hidden="true" className="text-on-surface-variant/50 text-[11px]">
-                        Â·
+                        ·
                       </span>
                       <span className="text-on-surface-variant font-semibold tabular-nums shrink-0">
                         {info.percentage}%
@@ -461,13 +461,13 @@ export function BudgetsScreen({
         </div>
       </div>
 
-      {/* 4. SeÃ§Ã£o de Metas Financeiras */}
+      {/* 4. Seção de Metas Financeiras */}
       <div className="space-y-2.5 pt-space-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-[16px] font-bold text-on-surface">Metas Financeiras</h3>
             <p className="text-[12px] text-on-surface-variant">
-              Objetivos de mÃ©dio e longo prazo
+              Objetivos de médio e longo prazo
             </p>
           </div>
           <button
@@ -490,7 +490,7 @@ export function BudgetsScreen({
                 Nenhuma meta financeira ainda
               </p>
               <p className="text-[11.5px] text-on-surface-variant">
-                Toque no botÃ£o + acima para criar o seu primeiro objetivo financeiro.
+                Toque no botão + acima para criar o seu primeiro objetivo financeiro.
               </p>
             </div>
           ) : (
@@ -527,7 +527,7 @@ export function BudgetsScreen({
                     </div>
                     <p className="text-[12px] text-on-surface-variant tabular-nums">
                       {isBalanceHidden
-                        ? 'â€¢â€¢â€¢â€¢ de â€¢â€¢â€¢â€¢'
+                        ? '•••• de ••••'
                         : `${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`}
                     </p>
                   </div>
@@ -560,7 +560,7 @@ export function BudgetsScreen({
                         icon: 'delete_forever',
                         title: 'Excluir Meta Financeira?',
                         message: 'Deseja remover permanentemente esta meta e o seu progresso?',
-                        details: `${goal.title} Â· ${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`,
+                        details: `${goal.title} · ${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`,
                         confirmLabel: 'Sim, Excluir',
                         cancelLabel: 'Voltar',
                         onConfirm: () => onDeleteGoal(goal.id),
@@ -578,7 +578,7 @@ export function BudgetsScreen({
         </div>
       </div>
 
-      {/* 5. Modal Interativo para Adicionar/Editar OrÃ§amento */}
+      {/* 5. Modal Interativo para Adicionar/Editar Orçamento */}
       {isBudgetModalOpen && (
         <div
           aria-labelledby="budgetModalTitle"
@@ -600,7 +600,7 @@ export function BudgetsScreen({
                     className="text-[16px] font-bold text-on-surface break-words"
                     id="budgetModalTitle"
                   >
-                    {editingBudget ? `Editar: ${editingBudget.category}` : 'Configurar OrÃ§amento'}
+                    {editingBudget ? `Editar: ${editingBudget.category}` : 'Configurar Orçamento'}
                   </h3>
                   <p className="text-[12px] text-on-surface-variant">
                     Ajuste os tetos da categoria
@@ -608,7 +608,7 @@ export function BudgetsScreen({
                 </div>
               </div>
               <button
-                aria-label="Fechar modal de orÃ§amento"
+                aria-label="Fechar modal de orçamento"
                 className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
                 onClick={() => setIsBudgetModalOpen(false)}
                 type="button"
@@ -683,7 +683,7 @@ export function BudgetsScreen({
                   className="font-label-sm text-label-sm text-on-surface"
                   htmlFor="spentInitialInput"
                 >
-                  Valor JÃ¡ Gasto no Ciclo ({symbol})
+                  Valor Já Gasto no Ciclo ({symbol})
                 </label>
                 <div className="relative flex items-center">
                   {cfg.position === 'left' && (

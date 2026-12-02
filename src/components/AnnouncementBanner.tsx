@@ -66,9 +66,9 @@ function formatAnnouncementTime(isoString: string): string {
     const diffMs = now.getTime() - d.getTime();
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
     if (diffMinutes < 2) return 'Agora mesmo';
-    if (diffMinutes < 60) return `HÃ¡ ${diffMinutes} min`;
+    if (diffMinutes < 60) return `Há ${diffMinutes} min`;
     const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `HÃ¡ ${diffHours}h`;
+    if (diffHours < 24) return `Há ${diffHours}h`;
     return d.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short' });
   } catch {
     return 'Recente';
@@ -142,7 +142,7 @@ export function AnnouncementBanner({
                           className="px-2.5 py-1 rounded-[10px] bg-surface-container-lowest font-bold text-[11.5px] shadow-xs hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <AppIcon name="verified" className="text-[14px]" />
-                          <span>Ver Planos DisponÃ­veis</span>
+                          <span>Ver Planos Disponíveis</span>
                         </button>
                       )
                     ) : null}

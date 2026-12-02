@@ -110,7 +110,7 @@ export function TransactionsScreen({
   const grouped = useMemo(() => groupTransactionsByDate(filtered), [filtered]);
 
   const periodTitleLabel = useMemo(() => {
-    if (selectedMonth === 'all' && selectedYear === 'all') return 'Todo o HistÃ³rico';
+    if (selectedMonth === 'all' && selectedYear === 'all') return 'Todo o Histórico';
     if (selectedMonth === 'all') return `Ano ${selectedYear}`;
     if (selectedYear === 'all') {
       return `${monthDropdownOptions[selectedMonth]?.label ?? ''} (Todos os anos)`;
@@ -148,7 +148,7 @@ export function TransactionsScreen({
       {/* Top Balance Quick View & Date/Month/Year Dropdowns */}
       <section className="pt-1 pb-2.5">
         <div className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm space-y-2.5">
-          {/* Date Period Dropdown Controls: Data Â· MÃªs Â· Ano */}
+          {/* Date Period Dropdown Controls: Data · Mês · Ano */}
           <DateFilterBar
             isCurrentPeriod={isCurrentMonth}
             onChangeDay={setSelectedDay}
@@ -168,7 +168,7 @@ export function TransactionsScreen({
                 <span className="text-[11.5px] font-semibold whitespace-nowrap">Entradas</span>
               </div>
               <span className="text-[14.5px] leading-snug text-secondary font-bold tabular-nums tracking-tight break-words">
-                {isBalanceHidden ? '+â€¢â€¢â€¢â€¢' : `+${formatMoney(summary.totalIncome, currency)}`}
+                {isBalanceHidden ? '+••••' : `+${formatMoney(summary.totalIncome, currency)}`}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.incomeCount} recebidas
@@ -178,14 +178,14 @@ export function TransactionsScreen({
             <div className="flex-1 min-w-0 bg-tertiary-container/10 rounded-[10px] p-2.5 flex flex-col justify-between gap-0.5">
               <div className="flex items-center gap-1 text-tertiary">
                 <AppIcon name="arrow_upward_alt" className="text-[15px] shrink-0" />
-                <span className="text-[11.5px] font-semibold whitespace-nowrap">SaÃ­das</span>
+                <span className="text-[11.5px] font-semibold whitespace-nowrap">Saídas</span>
               </div>
               <span className="text-[14.5px] leading-snug text-tertiary font-bold tabular-nums tracking-tight break-words">
-                {isBalanceHidden ? '-â€¢â€¢â€¢â€¢' : `-${formatMoney(summary.totalExpense, currency)}`}
+                {isBalanceHidden ? '-••••' : `-${formatMoney(summary.totalExpense, currency)}`}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.expenseCount} registadas
-                {summary.pendingCount > 0 ? ` Â· ${summary.pendingCount} pendente` : ''}
+                {summary.pendingCount > 0 ? ` · ${summary.pendingCount} pendente` : ''}
               </span>
             </div>
           </div>
@@ -197,7 +197,7 @@ export function TransactionsScreen({
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <label className="sr-only" htmlFor="searchTransactionsInput">
-              Buscar por descriÃ§Ã£o
+              Buscar por descrição
             </label>
             <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-on-surface-variant">
               <AppIcon name="search" className="text-[20px]" />
@@ -298,7 +298,7 @@ export function TransactionsScreen({
         {hasActiveFilters && (
           <div className="flex items-center justify-between px-1 text-[11.5px]">
             <span className="text-on-surface-variant font-medium">
-              {filtered.length} lanÃ§amento{filtered.length === 1 ? '' : 's'} encontrado
+              {filtered.length} lançamento{filtered.length === 1 ? '' : 's'} encontrado
               {filtered.length === 1 ? '' : 's'}
             </span>
             <button
@@ -320,10 +320,10 @@ export function TransactionsScreen({
             <AppIcon name="savings" className="text-[32px]" />
           </div>
           <h3 className="text-[15.5px] font-bold text-on-surface mb-1">
-            Nenhuma movimentaÃ§Ã£o encontrada
+            Nenhuma movimentação encontrada
           </h3>
           <p className="text-[12.5px] text-on-surface-variant max-w-xs mb-4">
-            NÃ£o hÃ¡ transaÃ§Ãµes para {periodTitleLabel} com os filtros selecionados.
+            Não há transações para {periodTitleLabel} com os filtros selecionados.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {hasActiveFilters && (
@@ -341,7 +341,7 @@ export function TransactionsScreen({
                 onClick={handleResetToCurrentMonth}
                 type="button"
               >
-                <span>Voltar para MÃªs Atual</span>
+                <span>Voltar para Mês Atual</span>
               </button>
             )}
             <button
@@ -350,7 +350,7 @@ export function TransactionsScreen({
               type="button"
             >
               <AppIcon name="add_circle" className="text-[18px]" />
-              <span>Adicionar TransaÃ§Ã£o</span>
+              <span>Adicionar Transação</span>
             </button>
           </div>
         </section>
@@ -366,7 +366,7 @@ export function TransactionsScreen({
                   {group.label}
                 </span>
                 <span className="text-[11px] text-on-surface-variant/80">
-                  {group.items.length} transaÃ§{group.items.length > 1 ? 'Ãµes' : 'Ã£o'}
+                  {group.items.length} transaç{group.items.length > 1 ? 'ões' : 'ão'}
                 </span>
               </div>
 
@@ -408,7 +408,7 @@ export function TransactionsScreen({
                           </span>
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-on-surface-variant">
                             <span className="font-medium text-on-surface/80">{tx.account}</span>
-                            <span aria-hidden="true">Â·</span>
+                            <span aria-hidden="true">·</span>
                             <span>{tx.category}</span>
                           </div>
                         </div>
@@ -420,13 +420,13 @@ export function TransactionsScreen({
                             }`}
                           >
                             {isBalanceHidden
-                              ? `${isIncome ? '+' : '-'}â€¢â€¢â€¢â€¢`
+                              ? `${isIncome ? '+' : '-'}••••`
                               : `${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
                           </span>
                           {(tx.time || tx.paymentMethod) && (
                             <span className="text-[10.5px] text-on-surface-variant tabular-nums whitespace-nowrap">
                               {tx.time && tx.paymentMethod
-                                ? `${tx.time} Â· ${tx.paymentMethod}`
+                                ? `${tx.time} · ${tx.paymentMethod}`
                                 : tx.time || tx.paymentMethod}
                             </span>
                           )}
@@ -489,9 +489,9 @@ export function TransactionsScreen({
                               onRequestConfirm({
                                 variant: 'danger',
                                 icon: 'delete_forever',
-                                title: 'Excluir TransaÃ§Ã£o?',
-                                message: 'Tem certeza que deseja excluir este registo? Esta aÃ§Ã£o nÃ£o poderÃ¡ ser desfeita.',
-                                details: `${tx.description} Â· ${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`,
+                                title: 'Excluir Transação?',
+                                message: 'Tem certeza que deseja excluir este registo? Esta ação não poderá ser desfeita.',
+                                details: `${tx.description} · ${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`,
                                 confirmLabel: 'Sim, Excluir',
                                 cancelLabel: 'Voltar',
                                 onConfirm: () => onDeleteTransaction(tx.id),

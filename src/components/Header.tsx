@@ -23,12 +23,12 @@ interface HeaderProps {
 }
 
 const SCREEN_TITLES: Record<AppScreen, string> = {
-  landing: 'PÃ¡gina Inicial FinTrack',
-  login: 'AutenticaÃ§Ã£o',
+  landing: 'Página Inicial FinTrack',
+  login: 'Autenticação',
   'dashboard-inicio': 'Painel Geral',
-  transacoes: 'Extrato de TransaÃ§Ãµes',
-  orcamentos: 'Metas e OrÃ§amentos',
-  relatorios: 'RelatÃ³rios Financeiros',
+  transacoes: 'Extrato de Transações',
+  orcamentos: 'Metas e Orçamentos',
+  relatorios: 'Relatórios Financeiros',
   perfil: 'Meu Perfil',
   admin: 'Painel Administrativo SaaS',
   manual: 'Manual de Uso',
@@ -109,7 +109,7 @@ export function Header({
                     ? 'EMPRESAS'
                     : subscriptionPlan === 'pro'
                       ? 'PRO'
-                      : 'GRÃTIS'}
+                      : 'GRÁTIS'}
                 </span>
               </button>
             )}
@@ -126,7 +126,7 @@ export function Header({
                 value={currency}
               >
                 <option value="MZN">MZN (Meticais)</option>
-                <option value="USD">USD (DÃ³lares)</option>
+                <option value="USD">USD (Dólares)</option>
               </select>
               <AppIcon
                 name="expand_more"
@@ -136,7 +136,7 @@ export function Header({
 
             {/* Notifications Button */}
             <button
-              aria-label="NotificaÃ§Ãµes"
+              aria-label="Notificações"
               className={`relative w-9 h-9 flex items-center justify-center rounded-[10px] transition-colors cursor-pointer ${
                 hasCriticalAlert || balanceAlertStatus === 'critical'
                   ? 'bg-error-container/80 text-tertiary hover:bg-error-container'
@@ -217,12 +217,12 @@ export function Header({
               {headerDateLabel}
             </span>
             <h1 className="text-[16px] text-on-surface font-bold tracking-tight leading-snug">
-              OlÃ¡, {firstName}
+              Olá, {firstName}
             </h1>
           </div>
         )}
 
-        {/* Seletor de Moeda + NotificaÃ§Ãµes + Avatar */}
+        {/* Seletor de Moeda + Notificações + Avatar */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="relative">
             <label className="sr-only" htmlFor="currency-selector">
@@ -244,7 +244,7 @@ export function Header({
           </div>
 
           <button
-            aria-label="NotificaÃ§Ãµes"
+            aria-label="Notificações"
             className={`relative w-8 h-8 flex items-center justify-center rounded-full transition-colors cursor-pointer ${
               hasCriticalAlert || balanceAlertStatus === 'critical'
                 ? 'bg-error-container/60 text-tertiary hover:bg-error-container'
@@ -267,7 +267,7 @@ export function Header({
           </button>
 
           <button
-            aria-label="Abrir PÃ¡gina de Perfil"
+            aria-label="Abrir Página de Perfil"
             className={`w-8 h-8 rounded-full overflow-hidden ring-2 transition-all cursor-pointer shrink-0 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[11px] ${
               screen === 'perfil'
                 ? 'ring-primary'

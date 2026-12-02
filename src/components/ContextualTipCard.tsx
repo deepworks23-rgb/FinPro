@@ -18,31 +18,31 @@ const SCREEN_TIPS: Partial<Record<AppScreen, ScreenTipDefinition>> = {
     screen: 'dashboard-inicio',
     title: 'Dica: Sincronize M-Pesa e e-Mola por SMS',
     description:
-      'Use "Sincronizar SMS" em Carteiras MÃƒÂ³veis para colar os SMS de confirmaÃƒÂ§ÃƒÂ£o. O FinTrack cria o lanÃƒÂ§amento e atualiza o saldo real automaticamente.',
+      'Use "Sincronizar SMS" em Carteiras Móveis para colar os SMS de confirmação. O FinTrack cria o lançamento e atualiza o saldo real automaticamente.',
     manualSection: 'carteiras',
   },
   transacoes: {
     id: 'tip_transactions_filters',
     screen: 'transacoes',
-    title: 'Dica: Filtre por Data, MÃƒÂªs, Ano ou Estado',
+    title: 'Dica: Filtre por Data, Mês, Ano ou Estado',
     description:
-      'Toque no estado de qualquer lanÃƒÂ§amento para alternar entre ConcluÃƒÂ­do e Pendente, ou filtre por dia especÃƒÂ­fico, mÃƒÂªs e ano.',
+      'Toque no estado de qualquer lançamento para alternar entre Concluído e Pendente, ou filtre por dia específico, mês e ano.',
     manualSection: 'transacoes',
   },
   orcamentos: {
     id: 'tip_budgets_limits',
     screen: 'orcamentos',
-    title: 'Dica: Tetos por categoria e metas de poupanÃƒÂ§a',
+    title: 'Dica: Tetos por categoria e metas de poupança',
     description:
-      'Cada despesa concluÃƒÂ­da atualiza a barra de orÃƒÂ§amento do perÃƒÂ­odo selecionado e dispara alertas ao atingir 80% ou 100%.',
+      'Cada despesa concluída atualiza a barra de orçamento do período selecionado e dispara alertas ao atingir 80% ou 100%.',
     manualSection: 'orcamentos',
   },
   relatorios: {
     id: 'tip_reports_export',
     screen: 'relatorios',
-    title: 'Dica: Exporte relatÃƒÂ³rios profissionais em PDF ou CSV',
+    title: 'Dica: Exporte relatórios profissionais em PDF ou CSV',
     description:
-      'Selecione Data, MÃƒÂªs e Ano ou um perÃƒÂ­odo personalizado e gere um extrato PDF ou CSV pronto para Excel.',
+      'Selecione Data, Mês e Ano ou um período personalizado e gere um extrato PDF ou CSV pronto para Excel.',
     manualSection: 'relatorios',
   },
   perfil: {
@@ -102,7 +102,7 @@ export function ContextualTipCard({
 
   return (
     <aside
-      aria-label="Dica rÃƒÂ¡pida"
+      aria-label="Dica rápida"
       className="fixed bottom-22 right-3 sm:right-6 md:bottom-6 z-40 w-[calc(100vw-24px)] max-w-[350px] rounded-[10px] bg-surface-container-lowest/95 backdrop-blur-md border border-primary/25 p-3.5 shadow-2xl animate-fade-in"
       role="dialog"
     >

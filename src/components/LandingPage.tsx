@@ -37,24 +37,24 @@ export function LandingPage({
 
   const faqs = [
     {
-      q: 'Preciso de cartÃƒÂ£o de crÃƒÂ©dito para comeÃƒÂ§ar?',
-      a: 'NÃƒÂ£o! O plano Gratuito nÃƒÂ£o exige cartÃƒÂ£o nem dados bancÃƒÂ¡rios. Para o plano FinPro Pessoal, aceitamos pagamentos diretamente via M-Pesa (Vodacom) e e-Mola (Movitel).',
+      q: 'Preciso de cartão de crédito para começar?',
+      a: 'Não! O plano Gratuito não exige cartão nem dados bancários. Para o plano FinPro Pessoal, aceitamos pagamentos diretamente via M-Pesa (Vodacom) e e-Mola (Movitel).',
     },
     {
-      q: 'O aplicativo funciona no telemÃƒÂ³vel e no computador?',
-      a: 'Sim, o FinTrack foi desenvolvido como aplicaÃƒÂ§ÃƒÂ£o responsiva de alta performance: no computador aproveita toda a tela a 100vh com navegaÃƒÂ§ÃƒÂ£o lateral, e no celular comporta-se como aplicativo mÃƒÂ³vel nativo, com suporte a App instalÃƒÂ¡vel no Android e iPhone.',
+      q: 'O aplicativo funciona no telemóvel e no computador?',
+      a: 'Sim, o FinTrack foi desenvolvido como aplicação responsiva de alta performance: no computador aproveita toda a tela a 100vh com navegação lateral, e no celular comporta-se como aplicativo móvel nativo, com suporte a App instalável no Android e iPhone.',
     },
     {
-      q: 'Os meus dados e saldos estÃƒÂ£o protegidos?',
-      a: 'Sim, 100%. Utilizamos o banco de dados Neon Postgres com isolamento rigoroso por utilizador, palavras-passe encriptadas e conformidade de seguranÃƒÂ§a onde nenhum utilizador tem acesso aos dados de outro.',
+      q: 'Os meus dados e saldos estão protegidos?',
+      a: 'Sim, 100%. Utilizamos o banco de dados Neon Postgres com isolamento rigoroso por utilizador, palavras-passe encriptadas e conformidade de segurança onde nenhum utilizador tem acesso aos dados de outro.',
     },
     {
-      q: 'Como funciona a exportaÃƒÂ§ÃƒÂ£o de relatÃƒÂ³rios?',
-      a: 'Com um ÃƒÂºnico clique vocÃƒÂª pode exportar relatÃƒÂ³rios estilizados em PDF (com cabeÃƒÂ§alho executivo e grÃƒÂ¡ficos) ou folhas de cÃƒÂ¡lculo em CSV para entregar ao seu contabilista ou declarar contas.',
+      q: 'Como funciona a exportação de relatórios?',
+      a: 'Com um único clique você pode exportar relatórios estilizados em PDF (com cabeçalho executivo e gráficos) ou folhas de cálculo em CSV para entregar ao seu contabilista ou declarar contas.',
     },
     {
       q: 'Posso mudar de plano ou cancelar a qualquer momento?',
-      a: 'Sim, sem fidelizaÃƒÂ§ÃƒÂ£o ou multas. VocÃƒÂª pode fazer upgrade ou gerir a sua assinatura a qualquer momento a partir do seu perfil.',
+      a: 'Sim, sem fidelização ou multas. Você pode fazer upgrade ou gerir a sua assinatura a qualquer momento a partir do seu perfil.',
     },
   ];
 
@@ -72,7 +72,7 @@ export function LandingPage({
                 FinTrack <span className="text-primary text-[14px] font-bold">SaaS</span>
               </span>
               <span className="text-[10.5px] font-medium text-on-surface-variant block leading-none">
-                FinanÃƒÂ§as Inteligentes
+                Finanças Inteligentes
               </span>
             </div>
           </div>
@@ -82,7 +82,7 @@ export function LandingPage({
               Recursos
             </a>
             <a className="hover:text-primary transition-colors cursor-pointer" href="#planos">
-              Planos & PreÃƒÂ§os
+              Planos & Preços
             </a>
             <a className="hover:text-primary transition-colors cursor-pointer" href="#depoimentos">
               Depoimentos
@@ -119,14 +119,14 @@ export function LandingPage({
                   onClick={onGoToLogin}
                   type="button"
                 >
-                  Iniciar SessÃƒÂ£o
+                  Iniciar Sessão
                 </button>
                 <button
                   className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold shadow-md shadow-primary/20 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
                   onClick={onGoToRegister}
                   type="button"
                 >
-                  ComeÃƒÂ§ar GrÃƒÂ¡tis
+                  Começar Grátis
                 </button>
               </>
             )}
@@ -141,7 +141,7 @@ export function LandingPage({
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-fixed/60 border border-primary/25 text-primary text-[12px] font-bold uppercase tracking-wider mb-6 animate-fade-in shadow-xs">
             <AppIcon name="stars" className="text-[16px]" />
-            <span>O SaaS Financeiro NÃ‚Âº 1 em MoÃƒÂ§ambique e no Mundo</span>
+            <span>O SaaS Financeiro Nº 1 em Moçambique e no Mundo</span>
           </div>
 
           <h1 className="text-[34px] sm:text-[46px] lg:text-[58px] font-black tracking-tight text-on-surface leading-[1.12] max-w-4xl">
@@ -152,7 +152,7 @@ export function LandingPage({
           </h1>
 
           <p className="mt-5 text-[15px] sm:text-[17px] text-on-surface-variant max-w-2xl leading-relaxed">
-            Acompanhe receitas, despesas, carteiras mÃƒÂ³veis (M-Pesa e e-Mola), contas bancÃƒÂ¡rias, metas de poupanÃƒÂ§a e emita relatÃƒÂ³rios fiscais em segundos.
+            Acompanhe receitas, despesas, carteiras móveis (M-Pesa e e-Mola), contas bancárias, metas de poupança e emita relatórios fiscais em segundos.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
@@ -162,7 +162,7 @@ export function LandingPage({
               type="button"
             >
               <AppIcon name="rocket_launch" className="text-[20px]" />
-              <span>Experimentar GrÃƒÂ¡tis Agora</span>
+              <span>Experimentar Grátis Agora</span>
             </button>
 
             <a
@@ -177,7 +177,7 @@ export function LandingPage({
           <div className="mt-12 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-[12.5px] text-on-surface-variant font-medium">
             <div className="flex items-center gap-2">
               <AppIcon name="check_circle" className="text-secondary text-[18px]" />
-              <span>Sem necessidade de cartÃƒÂ£o de crÃƒÂ©dito</span>
+              <span>Sem necessidade de cartão de crédito</span>
             </div>
             <div className="flex items-center gap-2">
               <AppIcon name="check_circle" className="text-secondary text-[18px]" />
@@ -185,7 +185,7 @@ export function LandingPage({
             </div>
             <div className="flex items-center gap-2">
               <AppIcon name="check_circle" className="text-secondary text-[18px]" />
-              <span>Acesso Web e App instalÃƒÂ¡vel no Android</span>
+              <span>Acesso Web e App instalável no Android</span>
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ export function LandingPage({
               +15.000
             </span>
             <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">
-              LanÃƒÂ§amentos Geridos
+              Lançamentos Geridos
             </span>
           </div>
           <div>
@@ -234,13 +234,13 @@ export function LandingPage({
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-2">
-              Recursos AvanÃƒÂ§ados
+              Recursos Avançados
             </span>
             <h2 className="text-[28px] sm:text-[38px] font-black tracking-tight text-on-surface">
-              Tudo o que vocÃƒÂª precisa para prosperar financeiramente
+              Tudo o que você precisa para prosperar financeiramente
             </h2>
             <p className="mt-3 text-[14.5px] text-on-surface-variant">
-              Desenvolvido com foco na realidade financeira prÃƒÂ¡tica: de despesas diÃƒÂ¡rias com Credelec atÃƒÂ© faturas empresariais.
+              Desenvolvido com foco na realidade financeira prática: de despesas diárias com Credelec até faturas empresariais.
             </p>
           </div>
 
@@ -255,7 +255,7 @@ export function LandingPage({
                   M-Pesa e e-Mola Nativos
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed">
-                  LanÃƒÂ§amento rÃƒÂ¡pido com campos automÃƒÂ¡ticos para cÃƒÂ³digos de referÃƒÂªncia e nÃƒÂºmeros de telemÃƒÂ³vel (+258) com validaÃƒÂ§ÃƒÂ£o de operador.
+                  Lançamento rápido com campos automáticos para códigos de referência e números de telemóvel (+258) com validação de operador.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-2 text-[12px] font-semibold text-primary">
@@ -271,10 +271,10 @@ export function LandingPage({
                   <AppIcon name="pie_chart" className="text-[24px]" />
                 </div>
                 <h3 className="text-[17px] font-bold text-on-surface mb-2">
-                  Metas & Tetos de OrÃƒÂ§amento
+                  Metas & Tetos de Orçamento
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed">
-                  Defina limites de gastos por categoria (AlimentaÃƒÂ§ÃƒÂ£o, Casa, Transporte) e receba alertas inteligentes antes de estourar o orÃƒÂ§amento.
+                  Defina limites de gastos por categoria (Alimentação, Casa, Transporte) e receba alertas inteligentes antes de estourar o orçamento.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-2 text-[12px] font-semibold text-primary">
@@ -290,10 +290,10 @@ export function LandingPage({
                   <AppIcon name="picture_as_pdf" className="text-[24px]" />
                 </div>
                 <h3 className="text-[17px] font-bold text-on-surface mb-2">
-                  RelatÃƒÂ³rios Fiscais em PDF & CSV
+                  Relatórios Fiscais em PDF & CSV
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed">
-                  Exporte relatÃƒÂ³rios estruturados com logotipo oficial, resumo executivo de poupanÃƒÂ§a e detalhes de transaÃƒÂ§ÃƒÂµes para o seu contabilista.
+                  Exporte relatórios estruturados com logotipo oficial, resumo executivo de poupança e detalhes de transações para o seu contabilista.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-2 text-[12px] font-semibold text-primary">
@@ -309,10 +309,10 @@ export function LandingPage({
                   <AppIcon name="devices" className="text-[24px]" />
                 </div>
                 <h3 className="text-[17px] font-bold text-on-surface mb-2">
-                  Responsivo no Desktop & App MÃƒÂ³vel Nativo
+                  Responsivo no Desktop & App Móvel Nativo
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed max-w-xl">
-                  No computador, desfrute de visÃƒÂ£o panorÃƒÂ¢mica total (100vh com scroll interno) para analisar centenas de movimentaÃƒÂ§ÃƒÂµes. No telemÃƒÂ³vel, lance despesas na hora instalando o App direto no Android ou iPhone.
+                  No computador, desfrute de visão panorâmica total (100vh com scroll interno) para analisar centenas de movimentações. No telemóvel, lance despesas na hora instalando o App direto no Android ou iPhone.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-4 text-[12px] font-semibold text-primary">
@@ -320,7 +320,7 @@ export function LandingPage({
                   <AppIcon name="desktop_windows" className="text-[16px]" /> Desktop Ultrawide
                 </span>
                 <span className="flex items-center gap-1">
-                  <AppIcon name="android" className="text-[16px]" /> App InstalÃƒÂ¡vel no Android
+                  <AppIcon name="android" className="text-[16px]" /> App Instalável no Android
                 </span>
               </div>
             </div>
@@ -332,14 +332,14 @@ export function LandingPage({
                   <AppIcon name="currency_exchange" className="text-[24px]" />
                 </div>
                 <h3 className="text-[17px] font-bold text-on-surface mb-2">
-                  Meticais & DÃƒÂ³lares com 1 Toque
+                  Meticais & Dólares com 1 Toque
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed">
-                  CotaÃƒÂ§ÃƒÂ£o e conversÃƒÂ£o automÃƒÂ¡tica entre Meticais (MT) e DÃƒÂ³lares americanos (USD) para utilizadores que recebem valores do exterior.
+                  Cotação e conversão automática entre Meticais (MT) e Dólares americanos (USD) para utilizadores que recebem valores do exterior.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-2 text-[12px] font-semibold text-primary">
-                <span>CÃƒÂ¢mbio transparente e preciso</span>
+                <span>Câmbio transparente e preciso</span>
                 <AppIcon name="arrow_forward" className="text-[14px]" />
               </div>
             </div>
@@ -352,13 +352,13 @@ export function LandingPage({
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-2">
-              Planos & PreÃƒÂ§os Transparentes
+              Planos & Preços Transparentes
             </span>
             <h2 className="text-[28px] sm:text-[38px] font-black tracking-tight text-on-surface">
               Sem taxas escondidas. Comece gratuitamente.
             </h2>
             <p className="mt-2 text-[14.5px] text-on-surface-variant">
-              Pague via M-Pesa, e-Mola ou cartÃƒÂ£o de crÃƒÂ©dito. Cancele quando quiser.
+              Pague via M-Pesa, e-Mola ou cartão de crédito. Cancele quando quiser.
             </p>
 
             {/* Billing Toggle */}
@@ -372,7 +372,7 @@ export function LandingPage({
                 onClick={() => setBillingCycle('monthly')}
                 type="button"
               >
-                FaturaÃƒÂ§ÃƒÂ£o Mensal
+                Faturação Mensal
               </button>
               <button
                 className={`px-4 py-1.5 rounded-full text-[12.5px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -383,7 +383,7 @@ export function LandingPage({
                 onClick={() => setBillingCycle('yearly')}
                 type="button"
               >
-                <span>FaturaÃƒÂ§ÃƒÂ£o Anual</span>
+                <span>Faturação Anual</span>
                 <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10.5px]">
                   -10% OFF
                 </span>
@@ -399,15 +399,15 @@ export function LandingPage({
                     id: 'plan_free',
                     name: 'Gratuito',
                     slug: 'free',
-                    description: 'Para experimentar o FinTrack por 7 dias (uso ÃƒÂºnico por utilizador).',
+                    description: 'Para experimentar o FinTrack por 7 dias (uso único por utilizador).',
                     priceMonthly: 0,
                     priceYearly: 0,
                     currency: 'MZN',
                     features: [
-                      'AtÃƒÂ© 25 lanÃƒÂ§amentos no perÃƒÂ­odo de teste',
-                      '3 categorias de orÃƒÂ§amento',
+                      'Até 25 lançamentos no período de teste',
+                      '3 categorias de orçamento',
                       '2 metas financeiras',
-                      'Uso ÃƒÂºnico de 7 dias por utilizador',
+                      'Uso único de 7 dias por utilizador',
                     ],
                     isPopular: false,
                     isActive: true,
@@ -417,17 +417,17 @@ export function LandingPage({
                     id: 'plan_pro',
                     name: 'FinPro Pessoal',
                     slug: 'pro',
-                    description: 'Tudo ilimitado para organizar as suas finanÃƒÂ§as pessoais e poupanÃƒÂ§a.',
+                    description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
                     priceMonthly: 399,
                     priceYearly: 4309,
                     currency: 'MZN',
                     features: [
-                      'LanÃƒÂ§amentos ilimitados',
-                      'OrÃƒÂ§amentos e Metas ilimitados',
+                      'Lançamentos ilimitados',
+                      'Orçamentos e Metas ilimitados',
                       'Multimoeda em tempo real (MZN & USD)',
-                      'RelatÃƒÂ³rios PDF/CSV com carimbo profissional',
-                      'Acesso Web e App instalÃƒÂ¡vel no Android',
-                      'Suporte prioritÃƒÂ¡rio via WhatsApp',
+                      'Relatórios PDF/CSV com carimbo profissional',
+                      'Acesso Web e App instalável no Android',
+                      'Suporte prioritário via WhatsApp',
                     ],
                     isPopular: true,
                     isActive: true,
@@ -451,7 +451,7 @@ export function LandingPage({
                 >
                   {isHighlight && (
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-black uppercase tracking-wider shadow-sm">
-                      Mais Escolhido Ã¢Â­Â
+                      Mais Escolhido ⭐
                     </div>
                   )}
 
@@ -468,7 +468,7 @@ export function LandingPage({
                         {priceDisplay}
                       </span>
                       <span className="text-[13px] font-bold text-on-surface-variant">
-                        {p.slug === 'free' ? 'MT / 7 dias' : 'MT / mÃƒÂªs'}
+                        {p.slug === 'free' ? 'MT / 7 dias' : 'MT / mês'}
                       </span>
                       {billingCycle === 'yearly' && Number(p.priceYearly) > 0 && (
                         <span className="text-[11px] text-secondary font-bold block ml-1">
@@ -514,7 +514,7 @@ export function LandingPage({
                       }}
                       type="button"
                     >
-                      {monthlyPrice === 0 ? 'Criar Conta GrÃƒÂ¡tis' : `Assinar ${p.name}`}
+                      {monthlyPrice === 0 ? 'Criar Conta Grátis' : `Assinar ${p.name}`}
                     </button>
                   </div>
                 </div>
@@ -528,7 +528,7 @@ export function LandingPage({
             </span>
             <h4 className="text-[14px] font-bold text-on-surface">Plano Business</h4>
             <p className="text-[12.5px] text-on-surface-variant mt-1 max-w-xl mx-auto">
-              Estamos a preparar uma ediÃƒÂ§ÃƒÂ£o dedicada para empresas e equipas, com lanÃƒÂ§amento previsto assim que o FinPro atingir 100 utilizadores ativos recorrentes.
+              Estamos a preparar uma edição dedicada para empresas e equipas, com lançamento previsto assim que o FinPro atingir 100 utilizadores ativos recorrentes.
             </p>
           </div>
         </div>
@@ -549,7 +549,7 @@ export function LandingPage({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-6 rounded-[10px] bg-surface-container-lowest border border-surface-container/70 shadow-sm flex flex-col justify-between">
               <p className="text-[13.5px] text-on-surface leading-relaxed italic">
-                Ã¢â‚¬Å“Antes eu perdia o controle de quanto saÃƒÂ­a no M-Pesa. Hoje registro cada saÃƒÂ­da com o cÃƒÂ³digo da mensagem e sei exatamente onde meu dinheiro estÃƒÂ¡.Ã¢â‚¬Â
+                “Antes eu perdia o controle de quanto saía no M-Pesa. Hoje registro cada saída com o código da mensagem e sei exatamente onde meu dinheiro está.”
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-primary-fixed text-primary font-bold flex items-center justify-center text-[13px]">
@@ -557,14 +557,14 @@ export function LandingPage({
                 </div>
                 <div>
                   <span className="text-[13px] font-bold text-on-surface block">Alberto Macamo</span>
-                  <span className="text-[11px] text-on-surface-variant block">Consultor AutÃƒÂ´nomo Ã‚Â· Maputo</span>
+                  <span className="text-[11px] text-on-surface-variant block">Consultor Autônomo · Maputo</span>
                 </div>
               </div>
             </div>
 
             <div className="p-6 rounded-[10px] bg-surface-container-lowest border border-surface-container/70 shadow-sm flex flex-col justify-between">
               <p className="text-[13.5px] text-on-surface leading-relaxed italic">
-                Ã¢â‚¬Å“A exportaÃƒÂ§ÃƒÂ£o em PDF ÃƒÂ© fantÃƒÂ¡stica. No final do mÃƒÂªs sÃƒÂ³ imprimo o relatÃƒÂ³rio e envio para o contabilista da minha loja. Economiza dias de trabalho.Ã¢â‚¬Â
+                “A exportação em PDF é fantástica. No final do mês só imprimo o relatório e envio para o contabilista da minha loja. Economiza dias de trabalho.”
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-secondary-container text-secondary font-bold flex items-center justify-center text-[13px]">
@@ -572,14 +572,14 @@ export function LandingPage({
                 </div>
                 <div>
                   <span className="text-[13px] font-bold text-on-surface block">Fatima Cossa</span>
-                  <span className="text-[11px] text-on-surface-variant block">Comerciante Ã‚Â· Matola</span>
+                  <span className="text-[11px] text-on-surface-variant block">Comerciante · Matola</span>
                 </div>
               </div>
             </div>
 
             <div className="p-6 rounded-[10px] bg-surface-container-lowest border border-surface-container/70 shadow-sm flex flex-col justify-between">
               <p className="text-[13.5px] text-on-surface leading-relaxed italic">
-                Ã¢â‚¬Å“Uso no desktop no escritÃƒÂ³rio e no celular na rua. Ãƒâ€° muito rÃƒÂ¡pido, e as metas de orÃƒÂ§amento me ajudaram a poupar mais de 40.000 MT este ano.Ã¢â‚¬Â
+                “Uso no desktop no escritório e no celular na rua. É muito rápido, e as metas de orçamento me ajudaram a poupar mais de 40.000 MT este ano.”
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-amber-500/10 text-amber-800 font-bold flex items-center justify-center text-[13px]">
@@ -587,7 +587,7 @@ export function LandingPage({
                 </div>
                 <div>
                   <span className="text-[13px] font-bold text-on-surface block">Jorge Nhampossa</span>
-                  <span className="text-[11px] text-on-surface-variant block">Engenheiro Ã‚Â· Beira</span>
+                  <span className="text-[11px] text-on-surface-variant block">Engenheiro · Beira</span>
                 </div>
               </div>
             </div>
@@ -600,7 +600,7 @@ export function LandingPage({
         <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-1">
-              DÃƒÂºvidas Comuns
+              Dúvidas Comuns
             </span>
             <h2 className="text-[26px] sm:text-[34px] font-black text-on-surface">
               Perguntas Frequentes
@@ -655,14 +655,14 @@ export function LandingPage({
               onClick={onGoToRegister}
               type="button"
             >
-              ComeÃƒÂ§ar Agora (GrÃƒÂ¡tis)
+              Começar Agora (Grátis)
             </button>
             <button
               className="h-12 px-6 rounded-[10px] bg-primary-container border border-white/20 text-on-primary text-[14px] font-semibold hover:bg-primary-container/80 transition-all cursor-pointer"
               onClick={onGoToLogin}
               type="button"
             >
-              JÃƒÂ¡ tenho conta
+              Já tenho conta
             </button>
           </div>
         </div>
@@ -676,7 +676,7 @@ export function LandingPage({
               <AppIcon name="account_balance_wallet" className="text-[16px]" filled />
             </div>
             <span className="font-bold text-on-surface">FinTrack (FinPro) SaaS</span>
-            <span>Ã‚Â· Ã‚Â© 2026 Todos os direitos reservados.</span>
+            <span>· © 2026 Todos os direitos reservados.</span>
           </div>
 
           <div className="flex items-center gap-6">
