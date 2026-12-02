@@ -93,9 +93,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'O cartão principal apresenta a soma das suas receitas concluídas (Recebido) menos as despesas concluídas (Pago), além da variação percentual face ao mês anterior e da sua taxa de poupança mensal. Lançamentos pendentes (A Receber / A Pagar) aparecem apenas como subtotais informativos e nunca afetam o Saldo Total Líquido antes de serem confirmados.',
       },
       {
-        title: 'Ações Rápidas',
+        title: 'Ações Rápidas & Barra Superior (Desktop)',
         detail:
-          'Use os 4 atalhos abaixo das carteiras para lançar rapidamente uma + Receita, - Despesa, definir uma Meta ou descarregar o Extrato CSV.',
+          'Use os 4 atalhos abaixo das carteiras no Dashboard ou, no computador, os atalhos diretos no cabeçalho superior (+ Receita, Sincronizar SMS, Ocultar/Mostrar Saldos e Manual) para agir em 1 clique a partir de qualquer ecrã.',
       },
       {
         title: 'Fluxo de Caixa & Despesas por Categoria',

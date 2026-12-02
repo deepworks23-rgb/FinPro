@@ -768,15 +768,6 @@ export function ProfileScreen({
               <span>Reativar Dicas Contextuais (Tips)</span>
             </button>
           )}
-
-          <button
-            className="w-full h-11 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            onClick={() => onNavigate?.('landing')}
-            type="button"
-          >
-            <AppIcon name="public" className="text-[19px] text-primary" />
-            <span>Ver Página Pública (Landing)</span>
-          </button>
         </div>
       </section>
 

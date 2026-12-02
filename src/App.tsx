@@ -1500,12 +1500,17 @@ export default function App() {
             currency={currency}
             desktop={true}
             hasCriticalAlert={hasCriticalAlert}
+            isBalanceHidden={isBalanceHidden}
             now={nowTick}
             onBack={() => navigateTo('dashboard-inicio')}
             onChangeCurrency={handleChangeCurrency}
+            onOpenManual={() => navigateTo('manual')}
             onOpenNotifications={() => setNotificationsOpen(true)}
             onOpenPricing={() => setPricingModalOpen(true)}
             onOpenProfile={() => navigateTo('perfil')}
+            onOpenWalletSync={handleOpenWalletSync}
+            onQuickIncome={() => handleOpenNewTransaction('income')}
+            onToggleBalanceHidden={() => setIsBalanceHidden((v) => !v)}
             screen={activeScreen}
             subscriptionPlan={currentPlan}
             isAdmin={Boolean(currentUser.isAdmin)}

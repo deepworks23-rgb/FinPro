@@ -20,6 +20,11 @@ interface HeaderProps {
   balanceAlertStatus?: 'critical' | 'warning' | null;
   desktop?: boolean;
   isAdmin?: boolean;
+  isBalanceHidden?: boolean;
+  onToggleBalanceHidden?: () => void;
+  onQuickIncome?: () => void;
+  onOpenWalletSync?: () => void;
+  onOpenManual?: () => void;
 }
 
 const SCREEN_TITLES: Record<AppScreen, string> = {
@@ -51,6 +56,11 @@ export function Header({
   balanceAlertStatus = null,
   desktop = false,
   isAdmin = false,
+  isBalanceHidden = false,
+  onToggleBalanceHidden,
+  onQuickIncome,
+  onOpenWalletSync,
+  onOpenManual,
 }: HeaderProps) {
   const [imgError, setImgError] = useState(false);
   const headerDateLabel = useMemo(() => formatHeaderDateLabel(now), [now]);
@@ -84,104 +94,56 @@ export function Header({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* SaaS Subscription Badge or Admin Badge */}
-            {isAdmin ? (
-              <span className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[11px] font-black bg-primary-fixed text-primary border border-primary/25 shadow-xs uppercase tracking-wider">
-                <AppIcon name="admin_panel_settings" className="text-[17px]" />
-                <span>Admin Master</span>
-              </span>
-            ) : (
+          <div className="flex items-center gap-2.5">
+            {onQuickIncome && (
               <button
-                className={`h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[11.5px] font-bold transition-all cursor-pointer shadow-xs ${
-                  subscriptionPlan === 'business'
-                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                    : subscriptionPlan === 'pro'
-                      ? 'bg-primary-fixed text-primary border border-primary/20'
-                      : 'bg-surface-container-low text-on-surface hover:bg-surface-container'
-                }`}
-                onClick={onOpenPricing}
+                className="h-9 px-3 rounded-[10px] bg-secondary-container/70 hover:bg-secondary-container text-secondary text-[12px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={onQuickIncome}
                 type="button"
               >
-                <AppIcon name="workspace_premium" className="text-[16px]" />
-                <span>
-                  {subscriptionPlan === 'business'
-                    ? 'EMPRESAS'
-                    : subscriptionPlan === 'pro'
-                      ? 'PRO'
-                      : 'GRÁTIS'}
-                </span>
+                <AppIcon name="add_circle" className="text-[16px]" />
+                <span>+ Receita</span>
               </button>
             )}
 
-            {/* Currency Switcher */}
-            <div className="relative">
-              <label className="sr-only" htmlFor="desktop-currency-selector">
-                Selecionar moeda
-              </label>
-              <select
-                className="appearance-none bg-surface-container-low hover:bg-surface-container text-on-surface text-[12px] font-bold pl-3 pr-7 h-9 rounded-[10px] ring-1 ring-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer"
-                id="desktop-currency-selector"
-                onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
-                value={currency}
+            {onOpenWalletSync && (
+              <button
+                className="h-9 px-3 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-on-surface text-[12px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={onOpenWalletSync}
+                type="button"
               >
-                <option value="MZN">MZN (Meticais)</option>
-                <option value="USD">USD (Dólares)</option>
-              </select>
-              <AppIcon
-                name="expand_more"
-                className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant"
-              />
-            </div>
+                <AppIcon name="sms" className="text-[16px] text-primary" />
+                <span>Sincronizar SMS</span>
+              </button>
+            )}
 
-            {/* Notifications Button */}
-            <button
-              aria-label="Notificações"
-              className={`relative w-9 h-9 flex items-center justify-center rounded-[10px] transition-colors cursor-pointer ${
-                hasCriticalAlert || balanceAlertStatus === 'critical'
-                  ? 'bg-error-container/80 text-tertiary hover:bg-error-container'
-                  : balanceAlertStatus === 'warning'
-                    ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
-                    : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-              }`}
-              onClick={onOpenNotifications}
-              type="button"
-            >
-              <AppIcon
-                name={hasCriticalAlert || balanceAlertStatus ? 'notifications_active' : 'notifications'}
-                className="text-[20px]"
-              />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-tertiary-container text-on-tertiary text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs">
-                  {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
-                </span>
-              )}
-            </button>
+            {onToggleBalanceHidden && (
+              <button
+                aria-label={isBalanceHidden ? 'Mostrar Saldos' : 'Ocultar Saldos'}
+                className="h-9 px-3 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-[12px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={onToggleBalanceHidden}
+                title={isBalanceHidden ? 'Mostrar Saldos' : 'Ocultar Saldos'}
+                type="button"
+              >
+                <AppIcon
+                  name={isBalanceHidden ? 'visibility' : 'visibility_off'}
+                  className="text-[17px]"
+                />
+                <span>{isBalanceHidden ? 'Mostrar Saldos' : 'Ocultar Saldos'}</span>
+              </button>
+            )}
 
-            {/* User Profile Pill */}
-            <button
-              aria-label="Abrir Perfil"
-              className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-[10px] bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group"
-              onClick={onOpenProfile}
-              type="button"
-            >
-              <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-primary/20 group-hover:ring-primary/50 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[11px] shrink-0">
-                {showAvatarImg ? (
-                  <img
-                    alt="Foto de perfil"
-                    className="w-full h-full object-cover"
-                    onError={() => setImgError(true)}
-                    referrerPolicy="no-referrer"
-                    src={avatarUrl}
-                  />
-                ) : (
-                  <span>{initials}</span>
-                )}
-              </div>
-              <span className="text-[13px] font-bold text-on-surface truncate max-w-[120px]">
-                {firstName}
-              </span>
-            </button>
+            {onOpenManual && (
+              <button
+                aria-label="Abrir Manual de Uso"
+                className="h-9 px-3 rounded-[10px] bg-primary-fixed/60 hover:bg-primary-fixed text-primary text-[12px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={onOpenManual}
+                type="button"
+              >
+                <AppIcon name="menu_book" className="text-[16px]" />
+                <span>Manual</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
