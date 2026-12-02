@@ -29,6 +29,7 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 5. **Cercas governadas:** Toda cerca em `fences/` declara `@owner`, `@reason` e `@review-date`. Cobrado por [fences/fences-have-owner-and-review-date.test.ts](fences/fences-have-owner-and-review-date.test.ts).
 6. **Limites de autenticação:** Toda rota autenticada valida o token no servidor (`requireAuth`), e a troca de senha revoga as demais sessões. Cobrado na revisão de [server.ts](server.ts).
 7. **Varredura global em alterações de regras, preços e planos:** Sempre que alterar limites, preços ou textos de planos/regras de negócio, executar busca global (`Select-String` / `rg`) em todo `src/`, `apiApp.ts` e `migrations/` para garantir zero ocorrências antigas antes de concluir.
+8. **Ícones exclusivamente em SVG:** Todos os ícones de UI em todo o sistema devem ser estritamente vetoriais em SVG (via `AppIcon` / `lucide-react` ou `<svg>` inline). Nunca usar imagens rasterizadas (PNG/JPG), fontes de ícones externas ou emojis como ícones de interface.
 
 ## Antipadrões Registrados
 

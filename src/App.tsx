@@ -339,7 +339,7 @@ export default function App() {
             }
             setSubscription((prev) => {
               if (prev && prev.status === 'trialing' && res.subscription.status === 'active') {
-                showToast(`🎉 Parabéns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
+                showToast(`Parabéns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
               }
               return res.subscription;
             });
@@ -669,10 +669,16 @@ export default function App() {
   const handleChangeCurrency = useCallback(
     (next: CurrencyCode) => {
       if (next === 'USD' && !currentUser?.isAdmin && !SAAS_PLAN_LIMITS[currentPlan].multiCurrency) {
-        setPricingModalOpen(true);
-        showToast(
-          'A função Multimoeda (USD) está disponível apenas no plano FinPro Pessoal.'
-        );
+        setConfirmRequest({
+          title: 'Recurso do FinPro Pessoal',
+          message: 'A função Multimoeda (USD) está disponível apenas no plano FinPro Pessoal.',
+          details: 'Atualize para o FinPro Pessoal para usar Meticais (MZN) e Dólares (USD) em tempo real.',
+          variant: 'primary',
+          icon: 'currency_exchange',
+          confirmLabel: 'Ir para Planos',
+          cancelLabel: 'Fechar',
+          onConfirm: () => setPricingModalOpen(true),
+        });
         return;
       }
       setCurrency(next);
