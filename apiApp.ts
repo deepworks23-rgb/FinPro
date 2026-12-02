@@ -1389,9 +1389,17 @@ export function createApiApp(): express.Express {
       const rawPhone = String(req.body?.phone ?? user.phone ?? '').trim();
       const billingCycle = req.body?.billingCycle === 'yearly' ? 'yearly' : 'monthly';
 
-      if (rawPlan !== 'pro' && rawPlan !== 'business' && rawPlan !== 'free') {
+      if (rawPlan === 'business') {
         res.status(400).json({
-          error: 'Plano inválido selecionado. Opções válidas: free, pro, business.',
+          error:
+            'O Plano Business estará disponível em breve (após atingirmos 100 utilizadores ativos recorrentes). Escolha o FinPro Pessoal para acesso total ilimitado.',
+        });
+        return;
+      }
+
+      if (rawPlan !== 'pro' && rawPlan !== 'free') {
+        res.status(400).json({
+          error: 'Plano inválido selecionado. Opções válidas: free, pro.',
         });
         return;
       }
@@ -2119,7 +2127,7 @@ export function createApiApp(): express.Express {
       const pool = getPool();
       const plansRes = await pool.query(
         `SELECT * FROM subscription_plans
-         WHERE is_active = TRUE
+         WHERE is_active = TRUE AND slug <> 'business'
          ORDER BY display_order ASC, price_monthly ASC`
       );
       const plans = plansRes.rows.map((r) => ({

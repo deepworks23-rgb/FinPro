@@ -219,8 +219,8 @@ export function PricingModal({
               </span>
             </div>
 
-            {/* 3 Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1 pb-4">
+            {/* 2 MVP Plans Grid (Centered) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-4 pt-1 pb-4">
               {/* Plano 1: Gratuito */}
               <div
                 className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
@@ -356,6 +356,10 @@ export function PricingModal({
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
                       <span>Sincronização em nuvem e APK Android</span>
                     </li>
+                    <li className="flex items-center gap-2">
+                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
+                      <span>Suporte prioritário via WhatsApp</span>
+                    </li>
                   </ul>
                 </div>
 
@@ -373,88 +377,19 @@ export function PricingModal({
                   </button>
                 </div>
               </div>
+            </div>
 
-              {/* Plano 3: FinPro Negócios / PME */}
-              <div
-                className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
-                  selectedPlan === 'business'
-                    ? 'border-tertiary ring-2 ring-tertiary/20 bg-tertiary/5'
-                    : isBusinessActive
-                      ? 'border-secondary bg-secondary/5'
-                      : isBusinessPending
-                        ? 'border-amber-400 bg-amber-50/40'
-                        : 'border-surface-container bg-surface-container-lowest'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-bold text-on-surface">FinPro Negócios</span>
-                    {isBusinessActive ? (
-                      <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10px] font-bold">
-                        Plano Ativo
-                      </span>
-                    ) : isBusinessPending ? (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">
-                        Aguardando Aprovação
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-[26px] font-extrabold text-on-surface">
-                      {billingCycle === 'monthly' ? '799' : '639'}
-                    </span>
-                    <span className="text-[12px] font-bold text-on-surface-variant">MT / mês</span>
-                    {billingCycle === 'yearly' && (
-                      <span className="text-[10px] text-secondary font-bold block">
-                        (7.670 MT / ano)
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11.5px] text-on-surface-variant">
-                    Para comerciantes, prestadores de serviços, oficinas e pequenas empresas.
-                  </p>
-                  <ul className="space-y-2 text-[12px] text-on-surface pt-2 border-t border-surface-container/60">
-                    <li className="flex items-center gap-2">
-                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span className="font-semibold">Tudo do FinPro Pessoal</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Gestão de fluxo de caixa empresarial</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Anexos de faturas e recibos S3</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Exportação contábil para o contabilista</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Suporte prioritário via WhatsApp</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pt-4">
-                  <button
-                    className={`w-full h-10 rounded-xl text-[12.5px] font-semibold transition-all cursor-pointer shadow-sm ${
-                      selectedPlan === 'business'
-                        ? 'bg-on-surface text-surface'
-                        : 'bg-surface-container-high text-on-surface hover:bg-surface-container'
-                    }`}
-                    onClick={() => handleSelectPlan('business')}
-                    type="button"
-                  >
-                    {isBusinessActive
-                      ? 'Renovar / Manter Negócios'
-                      : isBusinessPending
-                        ? 'Pedido em Análise'
-                        : 'Escolher FinPro Negócios'}
-                  </button>
-                </div>
+            {/* Aviso discreto Plano Business em breve */}
+            <div className="max-w-3xl mx-auto p-3.5 rounded-2xl bg-surface-container-low/80 border border-surface-container text-center">
+              <div className="inline-flex items-center gap-2 mb-1">
+                <span className="text-[12.5px] font-bold text-on-surface">Plano Business</span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider">
+                  Em breve
+                </span>
               </div>
+              <p className="text-[11.5px] text-on-surface-variant max-w-lg mx-auto">
+                Edição dedicada a empresas em preparação — será lançada assim que o FinPro atingir 100 utilizadores ativos recorrentes.
+              </p>
             </div>
 
             {/* Checkout Drawer (se plano selecionado) */}

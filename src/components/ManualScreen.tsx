@@ -229,23 +229,23 @@ const MANUAL_SECTIONS: ManualSection[] = [
     title: 'Planos & Ativação (M-Pesa / e-Mola)',
     subtitle: 'Entenda os planos disponíveis e como ativar a sua subscrição paga.',
     icon: 'workspace_premium',
-    keywords: ['plano', 'preco', 'pro', 'negocios', '299', '799', 'pagar', 'aprovar', 'ativar'],
+    keywords: ['plano', 'preco', 'pro', 'business', '299', 'pagar', 'aprovar', 'ativar'],
     steps: [
       {
         title: 'Planos Oficiais',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (299 MT/mês ou 2.870 MT/ano): lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD e relatórios.\n• FinPro Negócios (799 MT/mês ou 7.670 MT/ano): tudo do Pessoal + fluxo de caixa empresarial, anexos S3 e suporte prioritário WhatsApp.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (299 MT/mês ou 2.870 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, sincronização em nuvem, APK Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
         title: 'Como Pagar e Ativar',
         detail:
-          'Clique em "Fazer Upgrade" ou escolha um plano no modal de preços, selecione M-Pesa, e-Mola ou Cartão, informe o número de confirmação e envie. O sistema gera uma referência (ex: MP-123456) e o administrador valida o pagamento para ativar o plano imediatamente.',
+          'Clique em "Fazer Upgrade" ou escolha o plano FinPro Pessoal no modal de preços, selecione M-Pesa, e-Mola ou Cartão, informe o número de confirmação e envie. O sistema gera uma referência (ex: MP-123456) e o administrador valida o pagamento para ativar o plano imediatamente.',
       },
     ],
     screenshot: {
       src: '/manual/07-planos.png',
-      alt: 'Modal de Planos FinPro Pessoal e Negócios',
-      caption: 'Comparação transparente dos planos Gratuito (7 dias), FinPro Pessoal e FinPro Negócios.',
+      alt: 'Modal de Planos Gratuito e FinPro Pessoal',
+      caption: 'Comparação transparente dos planos Gratuito (7 dias) e FinPro Pessoal (tudo ilimitado).',
     },
   },
   {

@@ -1314,8 +1314,7 @@ export function AdminScreen({
                   >
                     <option value="all">Todos os Planos</option>
                     <option value="free">Gratuito</option>
-                    <option value="pro">Pro (299 MT)</option>
-                    <option value="business">Negócios (799 MT)</option>
+                    <option value="pro">FinPro Pessoal (299 MT)</option>
                   </select>
 
                   <select
@@ -1375,7 +1374,6 @@ export function AdminScreen({
                             >
                               <option value="free">Gratuito</option>
                               <option value="pro">Pro</option>
-                              <option value="business">Negócios</option>
                             </select>
                           </td>
                           <td className="py-2.5 px-3">
@@ -1601,16 +1599,16 @@ export function AdminScreen({
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container">
                   <span className="text-[11px] font-bold text-on-surface-variant uppercase">Clientes Pagantes</span>
                   <span className="text-[22px] font-black text-on-surface block mt-1">
-                    {(stats?.proUsersCount || 0) + (stats?.businessUsersCount || 0)}
+                    {stats?.proUsersCount || 0}
                   </span>
                   <span className="text-[10.5px] text-primary font-semibold block mt-0.5">
-                    {stats?.proUsersCount ?? 0} Pro · {stats?.businessUsersCount ?? 0} Negócios
+                    {stats?.proUsersCount ?? 0} FinPro Pessoal (Business em breve)
                   </span>
                 </div>
               </div>
 
-              {/* Detalhamento de Receita por Plano */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Detalhamento de Receita por Plano (MVP) */}
+              <div className="grid grid-cols-1 gap-4">
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container">
                   <div className="flex items-center justify-between pb-2 border-b border-surface-container">
                     <span className="font-bold text-[13.5px] text-on-surface">Plano FinPro Pessoal</span>
@@ -1628,27 +1626,6 @@ export function AdminScreen({
                     <div className="flex justify-between">
                       <span className="text-on-surface-variant">Faturamento Anualizado:</span>
                       <span className="font-bold text-on-surface">{formatMoney((stats?.proUsersCount || 0) * 299 * 12, currency)}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container">
-                  <div className="flex items-center justify-between pb-2 border-b border-surface-container">
-                    <span className="font-bold text-[13.5px] text-on-surface">Plano FinPro Negócios</span>
-                    <span className="text-[11px] font-bold text-primary">799 MT / mês</span>
-                  </div>
-                  <div className="mt-3 space-y-1.5 text-[12px]">
-                    <div className="flex justify-between">
-                      <span className="text-on-surface-variant">Assinantes Ativos:</span>
-                      <span className="font-bold text-on-surface">{stats?.businessUsersCount ?? 0}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-on-surface-variant">Faturamento Mensal:</span>
-                      <span className="font-bold text-on-surface">{formatMoney((stats?.businessUsersCount || 0) * 799, currency)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-on-surface-variant">Faturamento Anualizado:</span>
-                      <span className="font-bold text-on-surface">{formatMoney((stats?.businessUsersCount || 0) * 799 * 12, currency)}</span>
                     </div>
                   </div>
                 </div>

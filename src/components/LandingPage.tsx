@@ -38,7 +38,7 @@ export function LandingPage({
   const faqs = [
     {
       q: 'Preciso de cartão de crédito para começar?',
-      a: 'Não! O plano Gratuito não exige cartão nem dados bancários. Para os planos PRO e Negócios, aceitamos pagamentos diretamente via M-Pesa (Vodacom) e e-Mola (Movitel).',
+      a: 'Não! O plano Gratuito não exige cartão nem dados bancários. Para o plano FinPro Pessoal, aceitamos pagamentos diretamente via M-Pesa (Vodacom) e e-Mola (Movitel).',
     },
     {
       q: 'O aplicativo funciona no telemóvel e no computador?',
@@ -391,9 +391,9 @@ export function LandingPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-6">
             {(plans.length > 0
-              ? plans
+              ? plans.filter((p) => p.slug !== 'business')
               : [
                   {
                     id: 'plan_free',
@@ -417,7 +417,7 @@ export function LandingPage({
                     id: 'plan_pro',
                     name: 'FinPro Pessoal',
                     slug: 'pro',
-                    description: 'Liberdade total para organizar todas as suas finanças pessoais e poupança.',
+                    description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
                     priceMonthly: 299,
                     priceYearly: 2870,
                     currency: 'MZN',
@@ -427,29 +427,11 @@ export function LandingPage({
                       'Multimoeda em tempo real (MZN & USD)',
                       'Relatórios PDF/CSV com carimbo profissional',
                       'Sincronização em nuvem e APK Android',
+                      'Suporte prioritário via WhatsApp',
                     ],
                     isPopular: true,
                     isActive: true,
                     displayOrder: 2,
-                  },
-                  {
-                    id: 'plan_business',
-                    name: 'FinPro Negócios',
-                    slug: 'business',
-                    description: 'Para comerciantes, prestadores de serviços, oficinas e pequenas empresas.',
-                    priceMonthly: 799,
-                    priceYearly: 7670,
-                    currency: 'MZN',
-                    features: [
-                      'Tudo do FinPro Pessoal',
-                      'Gestão de fluxo de caixa empresarial',
-                      'Anexos de faturas e recibos S3',
-                      'Exportação contábil para o contabilista',
-                      'Suporte prioritário via WhatsApp',
-                    ],
-                    isPopular: false,
-                    isActive: true,
-                    displayOrder: 3,
                   },
                 ]
             ).map((p) => {
@@ -538,6 +520,16 @@ export function LandingPage({
                 </div>
               );
             })}
+          </div>
+
+          <div className="max-w-3xl mx-auto mt-6 p-4 rounded-[10px] bg-surface-container-low border border-surface-container text-center">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10.5px] font-bold uppercase tracking-wider mb-1.5">
+              Em breve
+            </span>
+            <h4 className="text-[14px] font-bold text-on-surface">Plano Business</h4>
+            <p className="text-[12.5px] text-on-surface-variant mt-1 max-w-xl mx-auto">
+              Estamos a preparar uma edição dedicada para empresas e equipas, com lançamento previsto assim que o FinPro atingir 100 utilizadores ativos recorrentes.
+            </p>
           </div>
         </div>
       </section>
