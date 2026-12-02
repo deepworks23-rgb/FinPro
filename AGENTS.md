@@ -38,6 +38,7 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 14. **Separação estrita de pendentes no Saldo Disponível:** Transações com `status === 'pending'` nunca entram no `Saldo Disponível` (`netBalance`), nos totais concluídos do Painel nem nos gastos de orçamento; aparecem apenas como subtotais informativos (*A receber / A pagar*).
 15. **Autoridade do servidor em planos e teste de 7 dias:** A expiração do teste gratuito e a ativação de planos (`getEffectivePlan`) dependem exclusivamente do relógio do servidor (`NOW()`) e de `status === 'active'`; `pending_plan` ou `trial_ends_at` expirado mantêm limites do plano `free`.
 16. **Geometria `10px`, toasts legíveis e builds isolados em Windows:** Cartões, botões, inputs e modais usam `rounded-[10px]` (exceto avatares/badges circulares), mensagens de toast/erro permitem quebra de linha em mobile (`break-words`), e em Windows com memória virtual limitada usar `git -c pack.threads=1 -c pack.windowMemory=128m push` quando necessário.
+17. **Registo contínuo de correções validadas:** Sempre que um bug for corrigido e validado em funcionamento, registar a causa raiz e a regra preventiva ou antipadrão correspondente neste `AGENTS.md` para evitar regressões futuras.
 
 ## Antipadrões Registrados
 
