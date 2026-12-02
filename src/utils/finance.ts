@@ -9,6 +9,7 @@ import type {
   PlanLimits,
   RealTimeAlert,
   SubscriptionPlan,
+  SubscriptionStatus,
   Transaction,
 } from '../types/finance';
 
@@ -1193,4 +1194,24 @@ export function canAddBudgetUnderPlan(
 ): boolean {
   const limits = SAAS_PLAN_LIMITS[plan] ?? SAAS_PLAN_LIMITS.free;
   return currentBudgetsCount < limits.maxBudgets;
+}
+
+export function getEffectivePlan(
+  subscription: {
+    plan: SubscriptionPlan;
+    status: SubscriptionStatus;
+    isTrialExpired?: boolean;
+  } | null | undefined,
+  isAdmin = false,
+  isExpiredOverride = false
+): SubscriptionPlan {
+  if (isAdmin) return 'business';
+  if (!subscription || isExpiredOverride || subscription.isTrialExpired) return 'free';
+  if (
+    subscription.status === 'active' &&
+    (subscription.plan === 'pro' || subscription.plan === 'business')
+  ) {
+    return subscription.plan;
+  }
+  return 'free';
 }

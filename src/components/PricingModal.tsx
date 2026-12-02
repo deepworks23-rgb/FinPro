@@ -43,7 +43,6 @@ export function PricingModal({
 
   if (!isOpen) return null;
 
-  const currentPlan = currentSubscription?.plan ?? 'free';
   const serverNowMs = currentSubscription?.serverNow
     ? new Date(currentSubscription.serverNow).getTime()
     : Date.now();
@@ -55,6 +54,17 @@ export function PricingModal({
     (currentSubscription?.plan === 'free' &&
       Boolean(currentSubscription.expiresAt) &&
       new Date(currentSubscription.expiresAt!).getTime() <= serverNowMs);
+  const isPendingApproval = currentSubscription?.status === 'pending_approval';
+  const pendingPlan = isPendingApproval
+    ? (currentSubscription?.pendingPlan ?? (currentSubscription?.plan !== 'free' ? currentSubscription?.plan : null))
+    : null;
+  const isProActive =
+    !isTrialExpired && currentSubscription?.status === 'active' && currentSubscription?.plan === 'pro';
+  const isBusinessActive =
+    !isTrialExpired && currentSubscription?.status === 'active' && currentSubscription?.plan === 'business';
+  const isProPending = isPendingApproval && pendingPlan === 'pro';
+  const isBusinessPending = isPendingApproval && pendingPlan === 'business';
+  const currentPlan: SubscriptionPlan = isBusinessActive ? 'business' : isProActive ? 'pro' : 'free';
   const daysRemaining =
     typeof currentSubscription?.daysRemaining === 'number'
       ? currentSubscription.daysRemaining
@@ -286,9 +296,11 @@ export function PricingModal({
                 className={`p-4 rounded-2xl border-2 transition-all flex flex-col justify-between relative ${
                   selectedPlan === 'pro'
                     ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                    : currentPlan === 'pro'
+                    : isProActive
                       ? 'border-secondary bg-secondary/5'
-                      : 'border-primary/60 bg-surface-container-lowest shadow-md'
+                      : isProPending
+                        ? 'border-amber-400 bg-amber-50/40'
+                        : 'border-primary/60 bg-surface-container-lowest shadow-md'
                 }`}
               >
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-primary text-on-primary text-[10.5px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
@@ -297,13 +309,17 @@ export function PricingModal({
                 </div>
 
                 <div className="space-y-3 pt-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-bold text-primary">FinPro Pessoal</span>
-                    {currentPlan === 'pro' && (
+                    {isProActive ? (
                       <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10px] font-bold">
                         Seu Plano Ativo
                       </span>
-                    )}
+                    ) : isProPending ? (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">
+                        Aguardando Aprovação
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[26px] font-extrabold text-on-surface">
@@ -353,7 +369,7 @@ export function PricingModal({
                     onClick={() => handleSelectPlan('pro')}
                     type="button"
                   >
-                    {currentPlan === 'pro' ? 'Renovar / Manter Pro' : 'Escolher FinPro Pessoal'}
+                    {isProActive ? 'Renovar / Manter Pro' : isProPending ? 'Pedido em Análise' : 'Escolher FinPro Pessoal'}
                   </button>
                 </div>
               </div>
@@ -363,19 +379,25 @@ export function PricingModal({
                 className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                   selectedPlan === 'business'
                     ? 'border-tertiary ring-2 ring-tertiary/20 bg-tertiary/5'
-                    : currentPlan === 'business'
+                    : isBusinessActive
                       ? 'border-secondary bg-secondary/5'
-                      : 'border-surface-container bg-surface-container-lowest'
+                      : isBusinessPending
+                        ? 'border-amber-400 bg-amber-50/40'
+                        : 'border-surface-container bg-surface-container-lowest'
                 }`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-bold text-on-surface">FinPro Negócios</span>
-                    {currentPlan === 'business' && (
+                    {isBusinessActive ? (
                       <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10px] font-bold">
                         Plano Ativo
                       </span>
-                    )}
+                    ) : isBusinessPending ? (
+                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">
+                        Aguardando Aprovação
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[26px] font-extrabold text-on-surface">
@@ -425,9 +447,11 @@ export function PricingModal({
                     onClick={() => handleSelectPlan('business')}
                     type="button"
                   >
-                    {currentPlan === 'business'
+                    {isBusinessActive
                       ? 'Renovar / Manter Negócios'
-                      : 'Escolher FinPro Negócios'}
+                      : isBusinessPending
+                        ? 'Pedido em Análise'
+                        : 'Escolher FinPro Negócios'}
                   </button>
                 </div>
               </div>

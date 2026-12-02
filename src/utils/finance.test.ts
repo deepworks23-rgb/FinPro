@@ -21,6 +21,7 @@ import {
   formatHeaderDateLabel,
   formatMoney,
   getDateGroupLabel,
+  getEffectivePlan,
   getMonthCycleInfo,
   getMonthDropdownOptions,
   getMonthYearLabel,
@@ -587,4 +588,14 @@ test('filterTransactionsByDayMonthYear filters accurately by day, month, and yea
   const dayNum = Number(exactDay.slice(8, 10));
   const byDay = filterTransactionsByDayMonthYear(seeded, dayNum, 11, 2026);
   assert.ok(byDay.every((t) => t.date.endsWith(`-${String(dayNum).padStart(2, '0')}`)));
+});
+
+test('getEffectivePlan denies Pro/Business privileges when status is pending_approval or expired', () => {
+  assert.equal(getEffectivePlan({ plan: 'pro', status: 'pending_approval' }), 'free');
+  assert.equal(getEffectivePlan({ plan: 'business', status: 'pending_approval' }), 'free');
+  assert.equal(getEffectivePlan({ plan: 'pro', status: 'past_due' }), 'free');
+  assert.equal(getEffectivePlan({ plan: 'pro', status: 'active', isTrialExpired: true }), 'free');
+  assert.equal(getEffectivePlan({ plan: 'pro', status: 'active', isTrialExpired: false }), 'pro');
+  assert.equal(getEffectivePlan({ plan: 'business', status: 'active', isTrialExpired: false }), 'business');
+  assert.equal(getEffectivePlan(null, true), 'business');
 });

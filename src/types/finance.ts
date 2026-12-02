@@ -147,6 +147,7 @@ export interface UserSubscription {
   id: string;
   userId: string;
   plan: SubscriptionPlan;
+  pendingPlan?: SubscriptionPlan | null;
   status: SubscriptionStatus;
   billingCycle: 'monthly' | 'yearly';
   currency: CurrencyCode;
@@ -218,6 +219,7 @@ export interface AdminSubscriptionItem {
   userPhone: string;
   userEmail: string;
   plan: SubscriptionPlan;
+  pendingPlan?: SubscriptionPlan | null;
   status: SubscriptionStatus;
   billingCycle: 'monthly' | 'yearly';
   currency: string;

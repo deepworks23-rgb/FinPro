@@ -57,6 +57,7 @@ export interface StoredSubscription {
   id: string;
   userId: string;
   plan: SubscriptionPlan;
+  pendingPlan?: SubscriptionPlan | null;
   status: SubscriptionStatus;
   billingCycle: 'monthly' | 'yearly';
   currency: 'MZN' | 'USD';
@@ -113,6 +114,16 @@ export const PLAN_LIMITS: Record<SubscriptionPlan, PlanLimits> = {
     prioritySupport: true,
   },
 };
+
+export function getEffectiveSubscriptionPlan(
+  sub: Pick<StoredSubscription, 'plan' | 'status' | 'isTrialExpired'>
+): SubscriptionPlan {
+  if (sub.isTrialExpired) return 'free';
+  if ((sub.plan === 'pro' || sub.plan === 'business') && sub.status === 'active') {
+    return sub.plan;
+  }
+  return 'free';
+}
 
 interface AlertSettingsShape {
   lowBalanceThreshold: number;
@@ -249,6 +260,11 @@ function rowToSubscription(
     status = rawStatus;
   }
   const plan = (row.plan === 'pro' || row.plan === 'business' ? row.plan : 'free') as SubscriptionPlan;
+  const pendingPlan = (
+    row.pending_plan === 'pro' || row.pending_plan === 'business' || row.pending_plan === 'free'
+      ? row.pending_plan
+      : null
+  ) as SubscriptionPlan | null;
   const startedAt = new Date(String(row.started_at)).toISOString();
   const expiresAt = row.expires_at ? new Date(String(row.expires_at)).toISOString() : null;
   const nowMs = now.getTime();
@@ -257,7 +273,7 @@ function rowToSubscription(
   const isExpiredByTime =
     expireMs !== null &&
     expireMs <= nowMs &&
-    (plan === 'free' || status === 'active' || status === 'trialing');
+    (plan === 'free' || status === 'active' || status === 'trialing' || status === 'pending_approval');
 
   const isTrialExpired =
     status === 'past_due' || status === 'canceled' || isExpiredByTime;
@@ -269,7 +285,11 @@ function rowToSubscription(
     id: String(row.id),
     userId: String(row.user_id),
     plan,
-    status: isExpiredByTime && status !== 'past_due' ? 'past_due' : status,
+    pendingPlan,
+    status:
+      isExpiredByTime && status !== 'past_due' && status !== 'pending_approval'
+        ? 'past_due'
+        : status,
     billingCycle: row.billing_cycle === 'yearly' ? 'yearly' : 'monthly',
     currency: row.currency === 'USD' ? 'USD' : 'MZN',
     pricePaid: Number(row.price_paid ?? 0),
@@ -1172,8 +1192,15 @@ export function createApiApp(): express.Express {
           });
           return;
         }
-        if (sub.plan === 'free') {
-          const limits = PLAN_LIMITS.free;
+        const effectivePlan = getEffectiveSubscriptionPlan(sub);
+        const limits = PLAN_LIMITS[effectivePlan] ?? PLAN_LIMITS.free;
+        if (!limits.multiCurrency && body.currency === 'USD' && existing.currency !== 'USD') {
+          res.status(403).json({
+            error: 'A função Multimoeda (USD) está disponível apenas nos planos FinPro Pessoal e Negócios.',
+          });
+          return;
+        }
+        if (effectivePlan === 'free') {
           if (
             nextWorkspace.transactions.length > limits.maxTransactionsPerMonth &&
             nextWorkspace.transactions.length > existing.transactions.length
@@ -1335,7 +1362,8 @@ export function createApiApp(): express.Express {
         (t) => typeof t.date === 'string' && t.date.startsWith(currentYearMonth)
       ).length;
 
-      const limits = PLAN_LIMITS[subscription.plan] ?? PLAN_LIMITS.free;
+      const effectivePlan = getEffectiveSubscriptionPlan(subscription);
+      const limits = PLAN_LIMITS[effectivePlan] ?? PLAN_LIMITS.free;
 
       res.json({
         ok: true,
@@ -1447,17 +1475,16 @@ export function createApiApp(): express.Express {
       const reference = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
 
       // Paid subscriptions require manual Admin approval!
+      // Keep current `plan` and `expires_at` untouched until the Admin approves.
       const updateRes = await pool.query(
         `UPDATE subscriptions
-         SET plan = $1,
+         SET pending_plan = $1,
              status = 'pending_approval',
              billing_cycle = $2,
              price_paid = $3,
              payment_method = $4,
              payment_phone = $5,
              payment_reference = $6,
-             started_at = $7,
-             expires_at = NULL,
              updated_at = $7
          WHERE user_id = $8
          RETURNING *`,
@@ -1574,6 +1601,7 @@ export function createApiApp(): express.Express {
       const rowsRes = await pool.query(
         `SELECT u.id, u.name, u.phone, u.email, u.is_admin, COALESCE(u.is_suspended, FALSE) AS is_suspended, u.created_at,
                 COALESCE(s.plan, 'free') AS plan,
+                s.pending_plan,
                 COALESCE(s.status, 'active') AS status,
                 COALESCE(s.payment_method, 'free') AS payment_method,
                 COALESCE(s.payment_reference, '') AS payment_reference,
@@ -1594,6 +1622,7 @@ export function createApiApp(): express.Express {
         isSuspended: Boolean(r.is_suspended),
         createdAt: new Date(String(r.created_at)).toISOString(),
         plan: String(r.plan),
+        pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
         status: String(r.status),
         paymentMethod: String(r.payment_method),
         paymentReference: String(r.payment_reference),
@@ -1623,7 +1652,7 @@ export function createApiApp(): express.Express {
         return;
       }
 
-      await ensureSubscription(targetId);
+      const existingSub = await ensureSubscription(targetId);
       let updateRes;
       if (nextPlan === 'free') {
         const userRow = await pool.query(`SELECT trial_used FROM users WHERE id = $1`, [targetId]);
@@ -1635,16 +1664,17 @@ export function createApiApp(): express.Express {
           : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
         updateRes = await pool.query(
           `UPDATE subscriptions
-           SET plan = 'free', status = $1, expires_at = $2, updated_at = NOW()
+           SET plan = 'free', pending_plan = NULL, status = $1, expires_at = $2, updated_at = NOW()
            WHERE user_id = $3
            RETURNING *`,
           [freeStatus, freeExpires, targetId]
         );
       } else {
-        const paidExpires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        const durationDays = existingSub.billingCycle === 'yearly' ? 365 : 30;
+        const paidExpires = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
         updateRes = await pool.query(
           `UPDATE subscriptions
-           SET plan = $1, status = 'active', expires_at = $2, updated_at = NOW()
+           SET plan = $1, pending_plan = NULL, status = 'active', started_at = NOW(), expires_at = $2, updated_at = NOW()
            WHERE user_id = $3
            RETURNING *`,
           [nextPlan, paidExpires, targetId]
@@ -1768,6 +1798,7 @@ export function createApiApp(): express.Express {
         userPhone: String(r.user_phone),
         userEmail: String(r.user_email ?? ''),
         plan: String(r.plan),
+        pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
         status: String(r.status),
         billingCycle: String(r.billing_cycle),
         currency: String(r.currency),
@@ -1834,8 +1865,10 @@ export function createApiApp(): express.Express {
       await pool.query(
         `UPDATE subscriptions
          SET plan = $1,
+             pending_plan = NULL,
              status = 'active',
              billing_cycle = $2,
+             started_at = NOW(),
              expires_at = $3,
              price_paid = CASE WHEN price_paid > 0 THEN price_paid ELSE $4 END,
              updated_at = NOW()

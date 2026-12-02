@@ -35,6 +35,7 @@ import type {
   CurrencyCode,
   FinancialGoal,
   MobileWallet,
+  SubscriptionPlan,
   Transaction,
   TransactionType,
   UserProfile,
@@ -653,7 +654,32 @@ export default function App() {
     return false;
   }, [isTrialExpired, showToast]);
 
-  const currentPlan = currentUser?.isAdmin ? 'business' : (subscription?.plan ?? 'free');
+  const currentPlan: SubscriptionPlan = useMemo(() => {
+    if (currentUser?.isAdmin) return 'business';
+    if (
+      !isTrialExpired &&
+      subscription?.status === 'active' &&
+      (subscription.plan === 'pro' || subscription.plan === 'business')
+    ) {
+      return subscription.plan;
+    }
+    return 'free';
+  }, [currentUser?.isAdmin, isTrialExpired, subscription?.status, subscription?.plan]);
+
+  const handleChangeCurrency = useCallback(
+    (next: CurrencyCode) => {
+      if (next === 'USD' && !currentUser?.isAdmin && !SAAS_PLAN_LIMITS[currentPlan].multiCurrency) {
+        setPricingModalOpen(true);
+        showToast(
+          'A função Multimoeda (USD) está disponível apenas nos planos FinPro Pessoal e Negócios.'
+        );
+        return;
+      }
+      setCurrency(next);
+      showToast(`Moeda alterada para ${next}`);
+    },
+    [currentUser?.isAdmin, currentPlan, showToast]
+  );
 
   const requireTransactionQuota = useCallback(
     (incomingCount = 1) => {
@@ -1374,16 +1400,13 @@ export default function App() {
           activeScreen={activeScreen}
           currency={currency}
           hasCriticalAlert={hasCriticalAlert}
-          onChangeCurrency={(next) => {
-            setCurrency(next);
-            showToast(`Moeda alterada para ${next}`);
-          }}
+          onChangeCurrency={handleChangeCurrency}
           onLogout={handleLogout}
           onNavigate={navigateTo}
           onOpenNewTransaction={() => handleOpenNewTransaction('expense')}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onOpenPricing={() => setPricingModalOpen(true)}
-          subscriptionPlan={subscription?.plan ?? 'free'}
+          subscriptionPlan={currentPlan}
           unreadNotificationsCount={totalUnreadNotifications}
           user={currentUser}
         />
@@ -1407,15 +1430,12 @@ export default function App() {
                   : previousScreen
               )
             }
-            onChangeCurrency={(next) => {
-              setCurrency(next);
-              showToast(`Moeda alterada para ${next}`);
-            }}
+            onChangeCurrency={handleChangeCurrency}
             onOpenNotifications={() => setNotificationsOpen(true)}
             onOpenPricing={() => setPricingModalOpen(true)}
             onOpenProfile={() => navigateTo('perfil')}
             screen={activeScreen}
-            subscriptionPlan={subscription?.plan ?? 'free'}
+            subscriptionPlan={currentPlan}
             isAdmin={Boolean(currentUser.isAdmin)}
             unreadNotificationsCount={totalUnreadNotifications}
             userName={currentUser.name}
@@ -1432,15 +1452,12 @@ export default function App() {
             hasCriticalAlert={hasCriticalAlert}
             now={nowTick}
             onBack={() => navigateTo('dashboard-inicio')}
-            onChangeCurrency={(next) => {
-              setCurrency(next);
-              showToast(`Moeda alterada para ${next}`);
-            }}
+            onChangeCurrency={handleChangeCurrency}
             onOpenNotifications={() => setNotificationsOpen(true)}
             onOpenPricing={() => setPricingModalOpen(true)}
             onOpenProfile={() => navigateTo('perfil')}
             screen={activeScreen}
-            subscriptionPlan={subscription?.plan ?? 'free'}
+            subscriptionPlan={currentPlan}
             isAdmin={Boolean(currentUser.isAdmin)}
             unreadNotificationsCount={totalUnreadNotifications}
             userName={currentUser.name}
@@ -1544,10 +1561,7 @@ export default function App() {
             <ProfileScreen
               authToken={authToken}
               currency={currency}
-              onChangeCurrency={(next) => {
-                setCurrency(next);
-                showToast(`Moeda alterada para ${next}`);
-              }}
+            onChangeCurrency={handleChangeCurrency}
               onChangePassword={handleChangePassword}
               onLogout={handleLogout}
               onNavigate={navigateTo}

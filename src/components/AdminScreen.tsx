@@ -311,7 +311,8 @@ export function AdminScreen({
 
   const handleApproveSubscription = async (sub: AdminSubscriptionItem) => {
     try {
-      const planToApprove = sub.plan === 'business' ? 'business' : 'pro';
+      const requestedPlan = sub.pendingPlan ?? sub.plan;
+      const planToApprove = requestedPlan === 'business' ? 'business' : 'pro';
       const targetUserId = sub.userId || sub.id;
       const res = await adminApi.approveSubscription(
         authToken,
@@ -1490,7 +1491,9 @@ export function AdminScreen({
                             <div>{sub.userName}</div>
                             <div className="text-[11px] text-on-surface-variant font-normal">{sub.userPhone}</div>
                           </td>
-                          <td className="py-2.5 px-3 uppercase font-extrabold text-primary">{sub.plan}</td>
+                          <td className="py-2.5 px-3 uppercase font-extrabold text-primary">
+                            {sub.pendingPlan ? `${sub.plan} → ${sub.pendingPlan}` : sub.plan}
+                          </td>
                           <td className="py-2.5 px-3 font-mono font-bold text-on-surface">
                             {sub.paymentReference || 'Sem referência'}
                           </td>

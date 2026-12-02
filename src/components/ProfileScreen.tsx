@@ -412,7 +412,12 @@ export function ProfileScreen({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-[14.5px] font-bold text-on-surface">
-                Plano {subscription?.plan === 'business' ? 'FinPro Negócios' : subscription?.plan === 'pro' ? 'FinPro Pessoal' : 'Gratuito'}
+                Plano{' '}
+                {subscription?.status === 'active' && subscription.plan === 'business'
+                  ? 'FinPro Negócios'
+                  : subscription?.status === 'active' && subscription.plan === 'pro'
+                    ? 'FinPro Pessoal'
+                    : 'Gratuito'}
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -420,9 +425,9 @@ export function ProfileScreen({
                     ? 'bg-error-container text-on-error-container'
                     : subscription?.status === 'pending_approval'
                       ? 'bg-amber-100 text-amber-900'
-                      : subscription?.plan === 'business'
+                      : subscription?.status === 'active' && subscription?.plan === 'business'
                         ? 'bg-amber-100 text-amber-900'
-                        : subscription?.plan === 'pro'
+                        : subscription?.status === 'active' && subscription?.plan === 'pro'
                           ? 'bg-primary-fixed text-primary'
                           : 'bg-primary-fixed/60 text-primary'
                 }`}
@@ -431,17 +436,23 @@ export function ProfileScreen({
                   ? 'Expirado'
                   : subscription?.status === 'pending_approval'
                     ? 'Em Análise'
-                    : subscription?.plan === 'free'
-                      ? 'Teste 7 Dias'
-                      : 'Ativo'}
+                    : subscription?.status === 'active' && (subscription.plan === 'pro' || subscription.plan === 'business')
+                      ? 'Ativo'
+                      : 'Teste 7 Dias'}
               </span>
             </div>
             <p className="text-[11.5px] text-on-surface-variant mt-0.5">
-              {subscription?.status === 'past_due' || subscription?.isTrialExpired
-                ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
-                : subscription?.plan === 'free' || !subscription?.plan
-                  ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
-                  : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-20% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
+              {subscription?.status === 'pending_approval'
+                ? `Pedido para ${
+                    (subscription.pendingPlan ?? subscription.plan) === 'business'
+                      ? 'FinPro Negócios'
+                      : 'FinPro Pessoal'
+                  } (${subscription.paymentMethod?.toUpperCase()} Ref: ${subscription.paymentReference}) aguarda aprovação do administrador.`
+                : subscription?.status === 'past_due' || subscription?.isTrialExpired
+                  ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
+                  : subscription?.status !== 'active' || subscription?.plan === 'free'
+                    ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
+                    : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-20% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
             </p>
           </div>
         </div>
