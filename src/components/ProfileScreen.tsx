@@ -34,6 +34,7 @@ interface ProfileScreenProps {
   onNotify: (msg: string) => void;
   subscription?: UserSubscription | null;
   onOpenPricing?: () => void;
+  onInstallApp?: () => void;
   onNavigate?: (screen: AppScreen) => void;
   onResetTips?: () => void;
 }
@@ -73,6 +74,7 @@ export function ProfileScreen({
   currency,
   subscription,
   onOpenPricing,
+  onInstallApp,
   onChangeCurrency,
   onUpdateProfile,
   onChangePassword,
@@ -744,6 +746,17 @@ export function ProfileScreen({
             <AppIcon name="menu_book" className="text-[19px]" />
             <span>Abrir Manual de Uso Interativo</span>
           </button>
+
+          {onInstallApp && (
+            <button
+              className="w-full h-11 px-3 rounded-xl bg-secondary-container/70 hover:bg-secondary-container text-secondary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              onClick={onInstallApp}
+              type="button"
+            >
+              <AppIcon name="download" className="text-[19px]" />
+              <span>Instalar App no Telemóvel</span>
+            </button>
+          )}
 
           {onResetTips && (
             <button

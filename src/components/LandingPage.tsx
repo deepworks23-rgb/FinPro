@@ -42,7 +42,7 @@ export function LandingPage({
     },
     {
       q: 'O aplicativo funciona no telemóvel e no computador?',
-      a: 'Sim, o FinTrack foi desenvolvido como aplicação responsiva de alta performance: no computador aproveita toda a tela a 100vh com navegação lateral, e no celular comporta-se como aplicativo móvel nativo, com suporte a APK Android instalável.',
+      a: 'Sim, o FinTrack foi desenvolvido como aplicação responsiva de alta performance: no computador aproveita toda a tela a 100vh com navegação lateral, e no celular comporta-se como aplicativo móvel nativo, com suporte a App instalável no Android e iPhone.',
     },
     {
       q: 'Os meus dados e saldos estão protegidos?',
@@ -185,7 +185,7 @@ export function LandingPage({
             </div>
             <div className="flex items-center gap-2">
               <AppIcon name="check_circle" className="text-secondary text-[18px]" />
-              <span>Disponível em Web e APK Android</span>
+              <span>Acesso Web e App instalável no Android</span>
             </div>
           </div>
         </div>
@@ -312,7 +312,7 @@ export function LandingPage({
                   Responsivo no Desktop & App Móvel Nativo
                 </h3>
                 <p className="text-[13px] text-on-surface-variant leading-relaxed max-w-xl">
-                  No computador, desfrute de visão panorâmica total (100vh com scroll interno) para analisar centenas de movimentações. No telemóvel, lance despesas na hora pelo aplicativo APK Android ou PWA.
+                  No computador, desfrute de visão panorâmica total (100vh com scroll interno) para analisar centenas de movimentações. No telemóvel, lance despesas na hora instalando o App direto no Android ou iPhone.
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-surface-container/60 flex items-center gap-4 text-[12px] font-semibold text-primary">
@@ -320,7 +320,7 @@ export function LandingPage({
                   <AppIcon name="desktop_windows" className="text-[16px]" /> Desktop Ultrawide
                 </span>
                 <span className="flex items-center gap-1">
-                  <AppIcon name="android" className="text-[16px]" /> APK Android Incluso
+                  <AppIcon name="android" className="text-[16px]" /> App Instalável no Android
                 </span>
               </div>
             </div>
@@ -426,7 +426,7 @@ export function LandingPage({
                       'Orçamentos e Metas ilimitados',
                       'Multimoeda em tempo real (MZN & USD)',
                       'Relatórios PDF/CSV com carimbo profissional',
-                      'Sincronização em nuvem e APK Android',
+                      'Acesso Web e App instalável no Android',
                       'Suporte prioritário via WhatsApp',
                     ],
                     isPopular: true,

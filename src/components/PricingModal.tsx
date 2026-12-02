@@ -354,7 +354,7 @@ export function PricingModal({
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Sincronização em nuvem e APK Android</span>
+                      <span>Acesso Web e App instalável no Android</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />

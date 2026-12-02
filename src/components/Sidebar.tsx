@@ -18,6 +18,7 @@ interface SidebarProps {
   onNavigate: (screen: AppScreen) => void;
   onOpenNewTransaction: () => void;
   onChangeCurrency: (currency: CurrencyCode) => void;
+  onInstallApp?: () => void;
   onOpenNotifications: () => void;
   onLogout: () => void;
 }
@@ -33,6 +34,7 @@ export function Sidebar({
   onNavigate,
   onOpenNewTransaction,
   onChangeCurrency,
+  onInstallApp,
   onOpenNotifications,
   onLogout,
 }: SidebarProps) {
@@ -228,6 +230,17 @@ export function Sidebar({
               {subscriptionPlan === 'free' ? 'Upgrade' : 'Planos'}
             </button>
           </div>
+        )}
+
+        {onInstallApp && (
+          <button
+            className="w-full py-2 px-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-surface-container/80 text-[12px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            onClick={onInstallApp}
+            type="button"
+          >
+            <AppIcon name="download" className="text-[16px] text-primary" />
+            <span>Instalar App</span>
+          </button>
         )}
 
         {/* User Profile Card & Logout */}

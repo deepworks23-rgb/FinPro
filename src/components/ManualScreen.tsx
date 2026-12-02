@@ -234,7 +234,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Planos Oficiais',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, sincronização em nuvem, APK Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
         title: 'Como Pagar e Ativar',

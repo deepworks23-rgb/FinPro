@@ -142,6 +142,24 @@ export default function App() {
   // Manual & Contextual Tips State
   const [manualSectionId, setManualSectionId] = useState<string | null>(null);
   const [dismissedTipIds, setDismissedTipIds] = useState<string[]>(() => readDismissedTips());
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  } | null>(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(
+        e as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+        }
+      );
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+  }, []);
 
   // Real-time clock tick (every 30s)
   useEffect(() => {
@@ -157,6 +175,31 @@ export default function App() {
       setToastMsg((current) => (current === msg ? null : current));
     }, 2800);
   }, []);
+
+  const handleInstallApp = useCallback(async () => {
+    if (deferredInstallPrompt) {
+      await deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      setDeferredInstallPrompt(null);
+      if (choice.outcome === 'accepted') {
+        showToast('FinTrack instalado com sucesso!');
+      }
+      return;
+    }
+
+    setConfirmRequest({
+      title: 'Instalar App FinTrack',
+      message:
+        'Para instalar o aplicativo no seu telemóvel ou computador sem precisar da loja:',
+      details:
+        'Android (Chrome): toque no menu (⋮) e escolha "Instalar aplicativo". iPhone (Safari): toque em Partilhar e "Ecrã principal".',
+      variant: 'primary',
+      icon: 'download',
+      confirmLabel: 'Entendido',
+      cancelLabel: 'Fechar',
+      onConfirm: () => {},
+    });
+  }, [deferredInstallPrompt, showToast]);
 
   const applyWorkspace = useCallback((ws?: UserWorkspacePayload | null) => {
     skipNextWorkspaceSyncRef.current = true;
@@ -1407,6 +1450,7 @@ export default function App() {
           currency={currency}
           hasCriticalAlert={hasCriticalAlert}
           onChangeCurrency={handleChangeCurrency}
+          onInstallApp={handleInstallApp}
           onLogout={handleLogout}
           onNavigate={navigateTo}
           onOpenNewTransaction={() => handleOpenNewTransaction('expense')}
@@ -1567,7 +1611,8 @@ export default function App() {
             <ProfileScreen
               authToken={authToken}
               currency={currency}
-            onChangeCurrency={handleChangeCurrency}
+              onChangeCurrency={handleChangeCurrency}
+              onInstallApp={handleInstallApp}
               onChangePassword={handleChangePassword}
               onLogout={handleLogout}
               onNavigate={navigateTo}
