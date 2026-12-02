@@ -452,7 +452,7 @@ export function ProfileScreen({
                   ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
                   : subscription?.status !== 'active' || subscription?.plan === 'free'
                     ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
-                    : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-20% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
+                    : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-10% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
             </p>
           </div>
         </div>

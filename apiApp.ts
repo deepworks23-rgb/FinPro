@@ -1469,10 +1469,10 @@ export function createApiApp(): express.Express {
         return;
       }
 
-      // Paid plans: Pro (399 MT / 3.830 MT) or Business (799 MT / 7.670 MT)
+      // Paid plans: Pro (399 MT / 4.309 MT) or Business (799 MT / 7.670 MT)
       let price = 0;
       if (plan === 'pro') {
-        price = billingCycle === 'yearly' ? 3830 : 399;
+        price = billingCycle === 'yearly' ? 4309 : 399;
       } else if (plan === 'business') {
         price = billingCycle === 'yearly' ? 7670 : 799;
       }
@@ -1867,7 +1867,7 @@ export function createApiApp(): express.Express {
             ? 7670
             : 799
           : cycle === 'yearly'
-            ? 3830
+            ? 4309
             : 399;
 
       await pool.query(

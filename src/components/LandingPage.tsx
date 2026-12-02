@@ -385,7 +385,7 @@ export function LandingPage({
               >
                 <span>Faturação Anual</span>
                 <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10.5px]">
-                  -20% OFF
+                  -10% OFF
                 </span>
               </button>
             </div>
@@ -419,7 +419,7 @@ export function LandingPage({
                     slug: 'pro',
                     description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
                     priceMonthly: 399,
-                    priceYearly: 3830,
+                    priceYearly: 4309,
                     currency: 'MZN',
                     features: [
                       'Lançamentos ilimitados',
