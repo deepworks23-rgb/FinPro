@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { DateFilterBar } from './DateFilterBar';
 import { useMemo, useState } from 'react';
 import {
   CATEGORY_STYLE_META,
@@ -9,8 +10,8 @@ import {
 import type { CurrencyCode, Transaction } from '../types/finance';
 import {
   computeTransactionSummary,
+  filterTransactionsByDayMonthYear,
   filterTransactionsByDropdowns,
-  filterTransactionsByMonth,
   formatMoney,
   getMonthDropdownOptions,
   getMonthYearLabel,
@@ -49,6 +50,7 @@ export function TransactionsScreen({
   const now = useMemo(() => new Date(), []);
   const [selectedYear, setSelectedYear] = useState<number | 'all'>(() => now.getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<number | 'all'>(() => now.getMonth());
+  const [selectedDay, setSelectedDay] = useState<number | 'all'>('all');
   const [typeStatusFilter, setTypeStatusFilter] =
     useState<TransactionDropdownFilters['typeStatus']>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -69,18 +71,13 @@ export function TransactionsScreen({
   }, [transactions, now]);
 
   const monthTransactions = useMemo(() => {
-    if (selectedYear === 'all' && selectedMonth === 'all') return transactions;
-    if (selectedYear !== 'all' && selectedMonth !== 'all') {
-      return filterTransactionsByMonth(transactions, selectedYear, selectedMonth);
-    }
-    return transactions.filter((t) => {
-      const yrMatch = selectedYear === 'all' || t.date.startsWith(`${selectedYear}-`);
-      const moStr =
-        selectedMonth === 'all' ? '' : `-${String(selectedMonth + 1).padStart(2, '0')}-`;
-      const moMatch = selectedMonth === 'all' || t.date.slice(4, 8) === moStr;
-      return yrMatch && moMatch;
-    });
-  }, [transactions, selectedYear, selectedMonth]);
+    return filterTransactionsByDayMonthYear(
+      transactions,
+      selectedDay,
+      selectedMonth,
+      selectedYear
+    );
+  }, [transactions, selectedDay, selectedMonth, selectedYear]);
 
   const summary = useMemo(() => computeTransactionSummary(monthTransactions), [monthTransactions]);
 
@@ -122,7 +119,9 @@ export function TransactionsScreen({
   }, [selectedYear, selectedMonth, monthDropdownOptions]);
 
   const isCurrentMonth =
-    selectedYear === now.getFullYear() && selectedMonth === now.getMonth();
+    selectedYear === now.getFullYear() &&
+    selectedMonth === now.getMonth() &&
+    selectedDay === 'all';
 
   const hasActiveFilters =
     typeStatusFilter !== 'all' ||
@@ -138,6 +137,7 @@ export function TransactionsScreen({
   };
 
   const handleResetToCurrentMonth = () => {
+    setSelectedDay('all');
     setSelectedYear(now.getFullYear());
     setSelectedMonth(now.getMonth());
     handleClearFilters();
@@ -145,68 +145,21 @@ export function TransactionsScreen({
 
   return (
     <div className="flex flex-col w-full pb-2">
-      {/* Top Balance Quick View & Month/Year Dropdowns */}
+      {/* Top Balance Quick View & Date/Month/Year Dropdowns */}
       <section className="pt-1 pb-2.5">
         <div className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm space-y-2.5">
-          {/* Date Period Dropdown Controls */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 min-w-0">
-              <label className="sr-only" htmlFor="filterMonthSelect">
-                Selecionar mês
-              </label>
-              <AppIcon name="calendar_month" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-primary" />
-              <select
-                className="w-full h-9 pl-9 pr-6 rounded-xl bg-surface-container-low text-on-surface text-[12.5px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
-                id="filterMonthSelect"
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedMonth(val === 'all' ? 'all' : Number(val));
-                }}
-                value={selectedMonth}
-              >
-                <option value="all">Todos os meses</option>
-                {monthDropdownOptions.map((m) => (
-                  <option key={m.value} value={m.value}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-              <AppIcon name="expand_more" className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant" />
-            </div>
-
-            <div className="relative w-24 shrink-0">
-              <label className="sr-only" htmlFor="filterYearSelect">
-                Selecionar ano
-              </label>
-              <select
-                className="w-full h-9 pl-3 pr-6 rounded-xl bg-surface-container-low text-on-surface text-[12.5px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer tabular-nums"
-                id="filterYearSelect"
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedYear(val === 'all' ? 'all' : Number(val));
-                }}
-                value={selectedYear}
-              >
-                <option value="all">Todos</option>
-                {yearOptions.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <AppIcon name="expand_more" className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant" />
-            </div>
-
-            {!isCurrentMonth && (
-              <button
-                className="h-9 px-2.5 rounded-xl bg-primary-fixed text-primary text-[11.5px] font-bold hover:opacity-85 cursor-pointer whitespace-nowrap shrink-0"
-                onClick={handleResetToCurrentMonth}
-                type="button"
-              >
-                Hoje
-              </button>
-            )}
-          </div>
+          {/* Date Period Dropdown Controls: Data · Mês · Ano */}
+          <DateFilterBar
+            isCurrentPeriod={isCurrentMonth}
+            onChangeDay={setSelectedDay}
+            onChangeMonth={setSelectedMonth}
+            onChangeYear={setSelectedYear}
+            onResetToday={handleResetToCurrentMonth}
+            selectedDay={selectedDay}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+            yearOptions={yearOptions}
+          />
 
           <div className="flex gap-2">
             <div className="flex-1 min-w-0 bg-secondary/5 rounded-xl p-2.5 flex flex-col justify-between gap-0.5">

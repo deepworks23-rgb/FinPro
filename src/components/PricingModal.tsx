@@ -291,8 +291,9 @@ export function PricingModal({
                       : 'border-primary/60 bg-surface-container-lowest shadow-md'
                 }`}
               >
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-primary text-on-primary text-[10.5px] font-bold uppercase tracking-wider shadow-xs">
-                  Mais Popular ⭐
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-primary text-on-primary text-[10.5px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                  <AppIcon name="stars" className="text-[12px]" />
+                  <span>Mais Popular</span>
                 </div>
 
                 <div className="space-y-3 pt-1">

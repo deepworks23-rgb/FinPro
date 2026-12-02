@@ -271,6 +271,12 @@ export default function App() {
         setAuthToken(savedToken);
         setCurrentUser(res.user);
         applyWorkspace(res.workspace);
+        if (res.subscription) {
+          setSubscription(res.subscription);
+          if (res.subscription.serverNow) {
+            setServerClockOffsetMs(new Date(res.subscription.serverNow).getTime() - Date.now());
+          }
+        }
         setPreviousScreen('dashboard-inicio');
 
         if (res.user.isAdmin) {
@@ -493,6 +499,12 @@ export default function App() {
       setAuthToken(auth.token);
       setCurrentUser(auth.user);
       applyWorkspace(auth.workspace);
+      if (auth.subscription) {
+        setSubscription(auth.subscription);
+        if (auth.subscription.serverNow) {
+          setServerClockOffsetMs(new Date(auth.subscription.serverNow).getTime() - Date.now());
+        }
+      }
       setPreviousScreen('dashboard-inicio');
       window.scrollTo({ top: 0, behavior: 'instant' });
 

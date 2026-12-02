@@ -185,7 +185,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   no_photography: CameraOff,
   notifications: Bell,
   notifications_active: BellRing,
-  payments: Wallet,
+  payments: CircleDollarSign,
   pending_actions: Clock,
   person: User,
   person_add: UserPlus,

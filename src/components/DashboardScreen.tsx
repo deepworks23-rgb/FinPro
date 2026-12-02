@@ -148,7 +148,7 @@ export function DashboardScreen({
   const savingNumeric = parseFloat(summary.savingRate);
   const savingNote =
     savingNumeric >= 20
-      ? 'Meta batida! 🎉'
+      ? 'Meta batida!'
       : savingNumeric >= 0
         ? 'No controle'
         : 'Saldo negativo';

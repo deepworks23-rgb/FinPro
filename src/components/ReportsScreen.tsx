@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { DateFilterBar } from './DateFilterBar';
 import { useMemo, useState } from 'react';
 import {
   CATEGORY_STYLE_META,
@@ -14,7 +15,7 @@ import {
   computeExpenseBreakdown,
   computeTransactionSummary,
   filterTransactionsByDateRange,
-  filterTransactionsByMonth,
+  filterTransactionsByDayMonthYear,
   formatMoney,
   formatNumberBR,
   getMonthCycleInfo,
@@ -48,17 +49,30 @@ export function ReportsScreen({
   const todayIso = useMemo(() => toLocalISODate(), []);
 
   const [period, setPeriod] = useState<ReportPeriod>('mes');
+  const [selectedDay, setSelectedDay] = useState<number | 'all'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<number | 'all'>(cycleInfo.monthIndex);
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>(cycleInfo.year);
   const [accountFilter, setAccountFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'pending'>('all');
   const [customStart, setCustomStart] = useState(firstOfMonthIso);
   const [customEnd, setCustomEnd] = useState(todayIso);
   const [selectedSeriesKey, setSelectedSeriesKey] = useState<string | null>(null);
 
+  const yearOptions = useMemo(() => {
+    const years = new Set<number>();
+    for (let y = cycleInfo.year - 3; y <= cycleInfo.year + 2; y++) years.add(y);
+    for (const tx of transactions) {
+      const yr = parseInt(tx.date.slice(0, 4), 10);
+      if (!Number.isNaN(yr)) years.add(yr);
+    }
+    return Array.from(years).sort((a, b) => b - a);
+  }, [transactions, cycleInfo.year]);
+
   const periodChips: Array<{ id: ReportPeriod; label: string }> = [
-    { id: 'mes', label: 'Mês Atual' },
+    { id: 'mes', label: 'Por Data / Mês / Ano' },
     { id: 'trimestre', label: 'Trimestre' },
     { id: 'ano', label: `Ano ${cycleInfo.year}` },
-    { id: 'custom', label: 'Personalizado' },
+    { id: 'custom', label: 'Intervalo Personalizado' },
   ];
 
   const accountOptions = useMemo(() => {
@@ -80,7 +94,12 @@ export function ReportsScreen({
   const scopedTransactions = useMemo(() => {
     let list: Transaction[];
     if (period === 'mes') {
-      list = filterTransactionsByMonth(filteredBaseTransactions, cycleInfo.year, cycleInfo.monthIndex);
+      list = filterTransactionsByDayMonthYear(
+        filteredBaseTransactions,
+        selectedDay,
+        selectedMonth,
+        selectedYear
+      );
     } else if (period === 'trimestre') {
       const start = new Date(cycleInfo.year, cycleInfo.monthIndex - 2, 1);
       list = filterTransactionsByDateRange(filteredBaseTransactions, toLocalISODate(start), todayIso);
@@ -94,6 +113,9 @@ export function ReportsScreen({
     );
   }, [
     period,
+    selectedDay,
+    selectedMonth,
+    selectedYear,
     filteredBaseTransactions,
     cycleInfo.year,
     cycleInfo.monthIndex,
@@ -301,6 +323,31 @@ export function ReportsScreen({
             <AppIcon name="expand_more" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant" />
           </div>
         </div>
+
+        {/* Filtro Unificado Data · Mês · Ano */}
+        {period === 'mes' && (
+          <div className="p-2.5 rounded-xl bg-surface-container-lowest shadow-sm">
+            <DateFilterBar
+              isCurrentPeriod={
+                selectedDay === 'all' &&
+                selectedMonth === cycleInfo.monthIndex &&
+                selectedYear === cycleInfo.year
+              }
+              onChangeDay={setSelectedDay}
+              onChangeMonth={setSelectedMonth}
+              onChangeYear={setSelectedYear}
+              onResetToday={() => {
+                setSelectedDay('all');
+                setSelectedMonth(cycleInfo.monthIndex);
+                setSelectedYear(cycleInfo.year);
+              }}
+              selectedDay={selectedDay}
+              selectedMonth={selectedMonth}
+              selectedYear={selectedYear}
+              yearOptions={yearOptions}
+            />
+          </div>
+        )}
 
         {/* Interactive Custom Range Picker */}
         {period === 'custom' && (

@@ -16,25 +16,25 @@ const SCREEN_TIPS: Partial<Record<AppScreen, ScreenTipDefinition>> = {
   'dashboard-inicio': {
     id: 'tip_dashboard_wallets',
     screen: 'dashboard-inicio',
-    title: 'Dica: Sincronize o M-Pesa e e-Mola por SMS',
+    title: 'Dica: Sincronize M-Pesa e e-Mola por SMS',
     description:
-      'Use o botão "Sincronizar SMS" em Carteiras Móveis para colar SMS de confirmação. O FinTrack lê o valor, cria a transação e atualiza o saldo real da sua carteira.',
+      'Use "Sincronizar SMS" em Carteiras Móveis para colar os SMS de confirmação. O FinTrack cria o lançamento e atualiza o saldo real automaticamente.',
     manualSection: 'carteiras',
   },
   transacoes: {
     id: 'tip_transactions_filters',
     screen: 'transacoes',
-    title: 'Dica: Filtre e alterne Pendente/Concluído com 1 clique',
+    title: 'Dica: Filtre por Data, Mês, Ano ou Estado',
     description:
-      'Toque no estado de qualquer lançamento para alternar entre Concluído e Pendente, ou use os filtros por conta (M-Pesa, e-Mola, Banco) e categoria.',
+      'Toque no estado de qualquer lançamento para alternar entre Concluído e Pendente, ou filtre por dia específico, mês e ano.',
     manualSection: 'transacoes',
   },
   orcamentos: {
     id: 'tip_budgets_limits',
     screen: 'orcamentos',
-    title: 'Dica: Defina tetos por categoria e metas de poupança',
+    title: 'Dica: Tetos por categoria e metas de poupança',
     description:
-      'Sempre que registar uma despesa na categoria correspondente, a barra de progresso do orçamento atualiza em tempo real e envia alerta se atingir 80% ou 100%.',
+      'Cada despesa concluída atualiza a barra de orçamento do período selecionado e dispara alertas ao atingir 80% ou 100%.',
     manualSection: 'orcamentos',
   },
   relatorios: {
@@ -42,15 +42,15 @@ const SCREEN_TIPS: Partial<Record<AppScreen, ScreenTipDefinition>> = {
     screen: 'relatorios',
     title: 'Dica: Exporte relatórios profissionais em PDF ou CSV',
     description:
-      'Escolha o período (Mês, Trimestre, Ano ou Personalizado) e gere um extrato PDF com carimbo profissional ou CSV compatível com Excel.',
+      'Selecione Data, Mês e Ano ou um período personalizado e gere um extrato PDF ou CSV pronto para Excel.',
     manualSection: 'relatorios',
   },
   perfil: {
     id: 'tip_profile_support',
     screen: 'perfil',
-    title: 'Dica: Suporte direto, plano ativo e alertas personalizados',
+    title: 'Dica: Suporte direto e alertas personalizados',
     description:
-      'Aqui pode ajustar o limite de alerta de saldo baixo, gerir o seu plano FinPro ou abrir um chamado de suporte diretamente com a equipa.',
+      'Configure o limite de alerta de saldo baixo, gira o seu plano FinPro ou abra um chamado direto para a nossa equipa.',
     manualSection: 'suporte',
   },
 };
@@ -101,38 +101,54 @@ export function ContextualTipCard({
   }
 
   return (
-    <div className="w-full mb-3 rounded-[10px] bg-surface-container-lowest border border-primary/20 p-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-fade-in">
-      <div className="flex items-start gap-2.5 min-w-0">
-        <div className="w-7 h-7 rounded-[8px] bg-primary-fixed text-primary flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-          <AppIcon name="lightbulb" className="text-[16px]" />
+    <aside
+      aria-label="Dica rápida"
+      className="fixed bottom-22 right-3 sm:right-6 md:bottom-6 z-40 w-[calc(100vw-24px)] max-w-[350px] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-md border border-primary/25 p-3.5 shadow-2xl animate-fade-in"
+      role="dialog"
+    >
+      <div className="flex items-start gap-2.5">
+        <div className="w-8 h-8 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+          <AppIcon name="lightbulb" className="text-[18px]" />
         </div>
-        <div className="min-w-0">
-          <h4 className="text-[12.5px] font-bold text-on-surface leading-snug">{tip.title}</h4>
-          <p className="text-[11.5px] text-on-surface-variant leading-relaxed mt-0.5">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="text-[12.5px] font-bold text-on-surface leading-snug">{tip.title}</h4>
+            <button
+              aria-label="Fechar dica"
+              className="w-6 h-6 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
+              onClick={() => {
+                setVisible(false);
+                onDismissTip(tip.id);
+              }}
+              type="button"
+            >
+              <AppIcon name="close" className="text-[14px]" />
+            </button>
+          </div>
+          <p className="text-[11.5px] text-on-surface-variant leading-relaxed mt-1">
             {tip.description}
           </p>
+          <div className="flex items-center justify-end gap-2 mt-3">
+            <button
+              className="h-8 px-2.5 rounded-[8px] bg-primary-fixed/70 hover:bg-primary-fixed text-primary text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => onOpenManualSection(tip.manualSection)}
+              type="button"
+            >
+              Ver no Manual
+            </button>
+            <button
+              className="h-8 px-3 rounded-[8px] bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => {
+                setVisible(false);
+                onDismissTip(tip.id);
+              }}
+              type="button"
+            >
+              Entendi
+            </button>
+          </div>
         </div>
       </div>
-
-      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-        <button
-          className="h-8 px-2.5 rounded-[8px] bg-primary-fixed/60 hover:bg-primary-fixed text-primary text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
-          onClick={() => onOpenManualSection(tip.manualSection)}
-          type="button"
-        >
-          Ver no Manual
-        </button>
-        <button
-          className="h-8 px-2.5 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
-          onClick={() => {
-            setVisible(false);
-            onDismissTip(tip.id);
-          }}
-          type="button"
-        >
-          Entendi
-        </button>
-      </div>
-    </div>
+    </aside>
   );
 }

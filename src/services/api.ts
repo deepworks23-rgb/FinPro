@@ -15,6 +15,7 @@ export interface AuthResponse {
   token: string;
   user: UserProfile;
   workspace: UserWorkspacePayload;
+  subscription?: UserSubscription | null;
 }
 
 export interface RegisterRequest {
@@ -110,7 +111,11 @@ export const authApi = {
     apiRequest<{ ok: boolean }>('/api/auth/logout', { method: 'POST', token }),
 
   me: (token: string) =>
-    apiRequest<{ user: UserProfile; workspace: UserWorkspacePayload }>('/api/auth/me', {
+    apiRequest<{
+      user: UserProfile;
+      workspace: UserWorkspacePayload;
+      subscription?: UserSubscription | null;
+    }>('/api/auth/me', {
       method: 'GET',
       token,
     }),

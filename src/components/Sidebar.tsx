@@ -194,7 +194,8 @@ export function Sidebar({
                 Privilégio
               </span>
               <span className="text-[12px] font-black text-primary flex items-center gap-1 uppercase tracking-wide">
-                Admin Master 🛡️
+                <AppIcon name="verified_user" className="text-[14px]" />
+                <span>Admin Master</span>
               </span>
             </div>
             <button
@@ -213,9 +214,9 @@ export function Sidebar({
               </span>
               <span className="text-[12px] font-extrabold text-primary flex items-center gap-1">
                 {subscriptionPlan === 'business'
-                  ? 'Empresas 💼'
+                  ? 'Empresas'
                   : subscriptionPlan === 'pro'
-                    ? 'Pessoal PRO ⭐'
+                    ? 'Pessoal PRO'
                     : 'Gratuito'}
               </span>
             </div>

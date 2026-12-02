@@ -46,7 +46,7 @@ interface StoredSupportTicket {
   category: string;
   contactChannel: string;
   message: string;
-  status: 'aberto';
+  status: 'aberto' | 'em_andamento' | 'resolvido';
   createdAt: string;
 }
 
@@ -211,6 +211,13 @@ function rowToWorkspace(row: Record<string, unknown>): StoredWorkspace {
 }
 
 function rowToSupportTicket(row: Record<string, unknown>): StoredSupportTicket {
+  const rawStatus = String(row.status ?? 'aberto');
+  const status: StoredSupportTicket['status'] =
+    rawStatus === 'resolvido' || rawStatus === 'fechado'
+      ? 'resolvido'
+      : rawStatus === 'em_andamento'
+        ? 'em_andamento'
+        : 'aberto';
   return {
     id: String(row.id),
     code: String(row.code),
@@ -222,7 +229,7 @@ function rowToSupportTicket(row: Record<string, unknown>): StoredSupportTicket {
     category: String(row.category),
     contactChannel: String(row.contact_channel),
     message: String(row.message),
-    status: 'aberto',
+    status,
     createdAt: new Date(String(row.created_at)).toISOString(),
   };
 }
@@ -807,12 +814,14 @@ export function createApiApp(): express.Express {
 
       const newUser = rowToUser(userRes.rows[0]);
       const workspace = await ensureWorkspace(userId);
+      const subscription = await ensureSubscription(userId);
       const token = await createSessionToken(userId);
 
       res.status(201).json({
         token,
         user: await sanitizeUser(newUser),
         workspace,
+        subscription,
       });
     })
   );
@@ -875,12 +884,14 @@ export function createApiApp(): express.Express {
       loginRateLimiter.reset(identifier, clientIp);
 
       const workspace = await ensureWorkspace(user.id);
+      const subscription = user.isAdmin ? null : await ensureSubscription(user.id);
       const token = await createSessionToken(user.id);
 
       res.json({
         token,
         user: await sanitizeUser(user),
         workspace,
+        subscription,
       });
     })
   );
@@ -902,9 +913,11 @@ export function createApiApp(): express.Express {
     asyncHandler(async (req, res) => {
       const user = req.authUser!;
       const workspace = await ensureWorkspace(user.id);
+      const subscription = user.isAdmin ? null : await ensureSubscription(user.id);
       res.json({
         user: await sanitizeUser(user),
         workspace,
+        subscription,
       });
     })
   );
@@ -1779,6 +1792,14 @@ export function createApiApp(): express.Express {
 
       // Deterministic expiration calculation in JavaScript (eliminates PostgreSQL interval cast errors)
       const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+      const officialPrice =
+        plan === 'business'
+          ? cycle === 'yearly'
+            ? 7670
+            : 799
+          : cycle === 'yearly'
+            ? 2870
+            : 299;
 
       await pool.query(
         `UPDATE subscriptions
@@ -1786,9 +1807,10 @@ export function createApiApp(): express.Express {
              status = 'active',
              billing_cycle = $2,
              expires_at = $3,
+             price_paid = CASE WHEN price_paid > 0 THEN price_paid ELSE $4 END,
              updated_at = NOW()
-         WHERE user_id = $4`,
-        [plan, cycle, expiresAt, actualUserId]
+         WHERE user_id = $5`,
+        [plan, cycle, expiresAt, officialPrice, actualUserId]
       );
 
       res.json({

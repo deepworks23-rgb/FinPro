@@ -217,7 +217,7 @@ export function Header({
               {headerDateLabel}
             </span>
             <h1 className="text-[16px] text-on-surface font-bold tracking-tight leading-snug">
-              Olá, {firstName} 👋
+              Olá, {firstName}
             </h1>
           </div>
         )}

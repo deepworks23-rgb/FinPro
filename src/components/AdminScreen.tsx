@@ -1313,8 +1313,8 @@ export function AdminScreen({
                   >
                     <option value="all">Todos os Planos</option>
                     <option value="free">Gratuito</option>
-                    <option value="pro">Pro (499 MT)</option>
-                    <option value="business">Negócios (1.499 MT)</option>
+                    <option value="pro">Pro (299 MT)</option>
+                    <option value="business">Negócios (799 MT)</option>
                   </select>
 
                   <select

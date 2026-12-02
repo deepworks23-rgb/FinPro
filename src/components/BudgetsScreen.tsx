@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { DateFilterBar } from './DateFilterBar';
 import { useMemo, useState, type FormEvent } from 'react';
 import { CURRENCY_CONFIG } from '../data/seed';
 import type { BudgetCategory, CurrencyCode, FinancialGoal } from '../types/finance';
@@ -67,6 +68,14 @@ export function BudgetsScreen({
   const [goalTarget, setGoalTarget] = useState('');
 
   const cycleInfo = useMemo(() => getMonthCycleInfo(), []);
+  const [selectedDay, setSelectedDay] = useState<number | 'all'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<number | 'all'>(cycleInfo.monthIndex);
+  const [selectedYear, setSelectedYear] = useState<number | 'all'>(cycleInfo.year);
+  const budgetYearOptions = useMemo(() => {
+    const years: number[] = [];
+    for (let y = cycleInfo.year - 2; y <= cycleInfo.year + 2; y++) years.push(y);
+    return years.sort((a, b) => b - a);
+  }, [cycleInfo.year]);
   const totals = useMemo(() => computeBudgetTotals(budgets), [budgets]);
   const cfg = CURRENCY_CONFIG[currency] ?? CURRENCY_CONFIG.MZN;
   const symbol = cfg.symbol;
@@ -202,9 +211,32 @@ export function BudgetsScreen({
           <p className="text-[11.5px] text-on-surface-variant break-words">{cycleInfo.cycleLabel}</p>
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
-          <AppIcon name="schedule" className="text-[14px]" />
-          {cycleInfo.daysRemainingLabel}
+          <AppIcon name="calendar_month" className="text-[14px]" />
+          Fecha em {cycleInfo.daysRemainingLabel.replace(' restantes', '')}
         </span>
+      </div>
+
+      {/* Filtro Unificado Data · Mês · Ano */}
+      <div className="bg-surface-container-lowest rounded-2xl p-2.5 shadow-sm">
+        <DateFilterBar
+          isCurrentPeriod={
+            selectedDay === 'all' &&
+            selectedMonth === cycleInfo.monthIndex &&
+            selectedYear === cycleInfo.year
+          }
+          onChangeDay={setSelectedDay}
+          onChangeMonth={setSelectedMonth}
+          onChangeYear={setSelectedYear}
+          onResetToday={() => {
+            setSelectedDay('all');
+            setSelectedMonth(cycleInfo.monthIndex);
+            setSelectedYear(cycleInfo.year);
+          }}
+          selectedDay={selectedDay}
+          selectedMonth={selectedMonth}
+          selectedYear={selectedYear}
+          yearOptions={budgetYearOptions}
+        />
       </div>
 
       {/* 1. Card Resumo do Orçamento Geral */}

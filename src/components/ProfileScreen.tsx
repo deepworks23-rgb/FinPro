@@ -412,7 +412,7 @@ export function ProfileScreen({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-[14.5px] font-bold text-on-surface">
-                Plano {subscription?.plan === 'business' ? 'FinPro Negócios 💼' : subscription?.plan === 'pro' ? 'FinPro Pessoal ⭐' : 'Gratuito'}
+                Plano {subscription?.plan === 'business' ? 'FinPro Negócios' : subscription?.plan === 'pro' ? 'FinPro Pessoal' : 'Gratuito'}
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${

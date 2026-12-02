@@ -189,6 +189,25 @@ export function filterTransactionsByDropdowns(
     });
 }
 
+export function filterTransactionsByDayMonthYear(
+  transactions: Transaction[],
+  day: number | 'all',
+  monthIndex: number | 'all',
+  year: number | 'all'
+): Transaction[] {
+  const dayStr = day === 'all' ? null : `-${String(day).padStart(2, '0')}`;
+  const monthStr = monthIndex === 'all' ? null : `-${String(monthIndex + 1).padStart(2, '0')}-`;
+  const yearStr = year === 'all' ? null : `${year}-`;
+
+  return transactions.filter((t) => {
+    if (typeof t.date !== 'string' || t.date.length < 10) return false;
+    if (yearStr && !t.date.startsWith(yearStr)) return false;
+    if (monthStr && t.date.slice(4, 8) !== monthStr) return false;
+    if (dayStr && !t.date.endsWith(dayStr)) return false;
+    return true;
+  });
+}
+
 export function toLocalISODate(date: Date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

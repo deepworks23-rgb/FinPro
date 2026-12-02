@@ -15,6 +15,7 @@ import {
   computeTransactionSummary,
   evaluateBudgetStatus,
   filterTransactions,
+  filterTransactionsByDayMonthYear,
   filterTransactionsByDropdowns,
   filterTransactionsByMonth,
   formatHeaderDateLabel,
@@ -555,4 +556,15 @@ test('canAddTransactionUnderPlan and canAddBudgetUnderPlan enforce Free tier lim
   assert.equal(canAddBudgetUnderPlan(3, 'free'), false);
   assert.equal(canAddBudgetUnderPlan(20, 'pro'), true);
   assert.equal(canAddBudgetUnderPlan(50, 'business'), true);
+});
+
+test('filterTransactionsByDayMonthYear filters accurately by day, month, and year', () => {
+  const ref = new Date('2026-12-02T10:00:00');
+  const seeded = buildSampleTransactions(ref);
+  const allDec = filterTransactionsByDayMonthYear(seeded, 'all', 11, 2026);
+  assert.ok(allDec.length > 0);
+  const exactDay = seeded[0].date;
+  const dayNum = Number(exactDay.slice(8, 10));
+  const byDay = filterTransactionsByDayMonthYear(seeded, dayNum, 11, 2026);
+  assert.ok(byDay.every((t) => t.date.endsWith(`-${String(dayNum).padStart(2, '0')}`)));
 });
