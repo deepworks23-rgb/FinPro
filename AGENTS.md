@@ -28,12 +28,14 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 4. **Links de documentação válidos:** Todo link relativo em `.md` aponta para arquivo existente. Cobrado por [fences/docs-point-to-existing-files.test.ts](fences/docs-point-to-existing-files.test.ts).
 5. **Cercas governadas:** Toda cerca em `fences/` declara `@owner`, `@reason` e `@review-date`. Cobrado por [fences/fences-have-owner-and-review-date.test.ts](fences/fences-have-owner-and-review-date.test.ts).
 6. **Limites de autenticação:** Toda rota autenticada valida o token no servidor (`requireAuth`), e a troca de senha revoga as demais sessões. Cobrado na revisão de [server.ts](server.ts).
+7. **Varredura global em alterações de regras, preços e planos:** Sempre que alterar limites, preços ou textos de planos/regras de negócio, executar busca global (`Select-String` / `rg`) em todo `src/`, `apiApp.ts` e `migrations/` para garantir zero ocorrências antigas antes de concluir.
 
 ## Antipadrões Registrados
 
 - **Mudar schema direto no código sem migration:** Diverge bancos existentes do código novo (origem: Lição A1/A2 da Fábrica).
 - **Rate limit por e-mail sem IP ou por IPv6 completo:** Permite bloquear terceiros ou contornar o limite girando hosts num `/64` (origem: Lição K27 da Fábrica).
 - **Testes com `new Date()` solto:** Quebram conforme o relógio/fuso da máquina (origem: Lição D1 da Fábrica).
+- **Atualizar textos de planos apenas num ecrã:** Deixa mensagens contraditórias noutras áreas como Perfil ou Admin (ex.: `25 transações/mês` vs `teste único de 7 dias`).
 
 ## Definição de Pronto (Definition of Done)
 

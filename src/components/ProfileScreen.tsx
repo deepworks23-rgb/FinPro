@@ -416,20 +416,32 @@ export function ProfileScreen({
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                  subscription?.plan === 'business'
-                    ? 'bg-amber-100 text-amber-900'
-                    : subscription?.plan === 'pro'
-                      ? 'bg-primary-fixed text-primary'
-                      : 'bg-surface-container text-on-surface-variant'
+                  subscription?.status === 'past_due' || subscription?.isTrialExpired
+                    ? 'bg-error-container text-on-error-container'
+                    : subscription?.status === 'pending_approval'
+                      ? 'bg-amber-100 text-amber-900'
+                      : subscription?.plan === 'business'
+                        ? 'bg-amber-100 text-amber-900'
+                        : subscription?.plan === 'pro'
+                          ? 'bg-primary-fixed text-primary'
+                          : 'bg-primary-fixed/60 text-primary'
                 }`}
               >
-                {subscription?.status === 'active' ? 'Ativo' : 'Básico'}
+                {subscription?.status === 'past_due' || subscription?.isTrialExpired
+                  ? 'Expirado'
+                  : subscription?.status === 'pending_approval'
+                    ? 'Em Análise'
+                    : subscription?.plan === 'free'
+                      ? 'Teste 7 Dias'
+                      : 'Ativo'}
               </span>
             </div>
             <p className="text-[11.5px] text-on-surface-variant mt-0.5">
-              {subscription?.plan === 'free'
-                ? 'Limite de 25 transações/mês. Faça upgrade para lançamentos ilimitados e relatórios avançados.'
-                : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-20% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
+              {subscription?.status === 'past_due' || subscription?.isTrialExpired
+                ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
+                : subscription?.plan === 'free' || !subscription?.plan
+                  ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
+                  : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-20% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
             </p>
           </div>
         </div>
