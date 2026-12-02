@@ -41,7 +41,7 @@ export function LoginScreen({
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!identifier.trim() || !loginPassword) {
-      setErrorMsg('Informe o número de telemóvel ou e-mail e a sua senha.');
+      setErrorMsg('Informe o nÃºmero de telemÃ³vel ou e-mail e a sua senha.');
       return;
     }
 
@@ -51,7 +51,7 @@ export function LoginScreen({
       const auth = await authApi.login(identifier.trim(), loginPassword);
       onAuthenticated(auth, 'login');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Falha ao iniciar sessão.');
+      setErrorMsg(err instanceof Error ? err.message : 'Falha ao iniciar sessÃ£o.');
       setLoadingMode('idle');
     }
   };
@@ -64,19 +64,19 @@ export function LoginScreen({
     const trimmedAddress = address.trim();
 
     if (trimmedName.length < 2) {
-      setErrorMsg('Informe o seu nome completo (mínimo 2 caracteres).');
+      setErrorMsg('Informe o seu nome completo (mÃ­nimo 2 caracteres).');
       return;
     }
     if (!isValidPhoneMZ(trimmedPhone)) {
-      setErrorMsg('Informe um número de telemóvel válido (mínimo 9 dígitos, ex: +258 84 123 4567).');
+      setErrorMsg('Informe um nÃºmero de telemÃ³vel vÃ¡lido (mÃ­nimo 9 dÃ­gitos, ex: +258 84 123 4567).');
       return;
     }
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
-      setErrorMsg('O e-mail informado não tem um formato válido.');
+      setErrorMsg('O e-mail informado nÃ£o tem um formato vÃ¡lido.');
       return;
     }
     if (trimmedAddress.length < 3) {
-      setErrorMsg('Informe o seu endereço (ex: Bairro, Cidade).');
+      setErrorMsg('Informe o seu endereÃ§o (ex: Bairro, Cidade).');
       return;
     }
     if (password.length < 6) {
@@ -84,11 +84,11 @@ export function LoginScreen({
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMsg('A senha e a confirmação de senha não coincidem.');
+      setErrorMsg('A senha e a confirmaÃ§Ã£o de senha nÃ£o coincidem.');
       return;
     }
     if (!acceptedTerms) {
-      setErrorMsg('É obrigatório concordar com os Termos de Uso e Política de Privacidade.');
+      setErrorMsg('Ã‰ obrigatÃ³rio concordar com os Termos de Uso e PolÃ­tica de Privacidade.');
       return;
     }
 
@@ -106,7 +106,7 @@ export function LoginScreen({
       });
       onAuthenticated(auth, 'register');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Não foi possível concluir o cadastro.');
+      setErrorMsg(err instanceof Error ? err.message : 'NÃ£o foi possÃ­vel concluir o cadastro.');
       setLoadingMode('idle');
     }
   };
@@ -125,29 +125,29 @@ export function LoginScreen({
           type="button"
         >
           <AppIcon name="arrow_back" className="text-[16px]" />
-          <span>Voltar à Página Inicial</span>
+          <span>Voltar Ã  PÃ¡gina Inicial</span>
         </button>
       )}
-      <div className="w-full max-w-[420px] m-auto flex flex-col items-center sm:bg-surface-container-lowest sm:p-7 sm:rounded-3xl sm:shadow-lg sm:border sm:border-surface-container/60">
+      <div className="w-full max-w-[420px] m-auto flex flex-col items-center sm:bg-surface-container-lowest sm:p-7 sm:rounded-[10px] sm:shadow-lg sm:border sm:border-surface-container/60">
         {/* Header / Brand Mark */}
         <div className="flex flex-col items-center text-center mb-5">
-          <div className="w-14 h-14 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 mb-3">
+          <div className="w-14 h-14 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 mb-3">
             <AppIcon name="account_balance_wallet" className="text-[28px]" filled />
           </div>
           <h1 className="text-[22px] leading-tight text-on-surface font-bold tracking-tight">
-            {mode === 'login' ? 'Aceder à sua conta' : 'Criar Conta FinTrack'}
+            {mode === 'login' ? 'Aceder Ã  sua conta' : 'Criar Conta FinTrack'}
           </h1>
           <p className="text-[12.5px] text-on-surface-variant mt-1 max-w-xs leading-snug">
             {mode === 'login'
-              ? 'Entre com o seu número de telemóvel ou e-mail e senha.'
-              : 'Registe os seus dados para gerir finanças em Meticais (MT) ou USD.'}
+              ? 'Entre com o seu nÃºmero de telemÃ³vel ou e-mail e senha.'
+              : 'Registe os seus dados para gerir finanÃ§as em Meticais (MT) ou USD.'}
           </p>
         </div>
 
         {/* Mode Segmented Control */}
-        <div className="w-full grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-surface-container-low mb-3">
+        <div className="w-full grid grid-cols-2 gap-1.5 p-1 rounded-[10px] bg-surface-container-low mb-3">
           <button
-            className={`h-10 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+            className={`h-10 rounded-[10px] text-[13px] font-semibold transition-all cursor-pointer ${
               mode === 'login'
                 ? 'bg-surface-container-lowest text-primary shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
@@ -158,7 +158,7 @@ export function LoginScreen({
             Entrar
           </button>
           <button
-            className={`h-10 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+            className={`h-10 rounded-[10px] text-[13px] font-semibold transition-all cursor-pointer ${
               mode === 'register'
                 ? 'bg-surface-container-lowest text-primary shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
@@ -171,10 +171,10 @@ export function LoginScreen({
         </div>
 
         {/* Form Card */}
-        <div className="w-full bg-surface-container-lowest sm:bg-transparent rounded-2xl sm:rounded-none p-4 sm:p-0 shadow-sm sm:shadow-none space-y-3">
+        <div className="w-full bg-surface-container-lowest sm:bg-transparent rounded-[10px] sm:rounded-none p-4 sm:p-0 shadow-sm sm:shadow-none space-y-3">
           {errorMsg && (
             <div
-              className="p-2.5 rounded-xl bg-error-container text-on-error-container flex items-start gap-2 text-[12px] font-medium"
+              className="p-2.5 rounded-[10px] bg-error-container text-on-error-container flex items-start gap-2 text-[12px] font-medium"
               role="alert"
             >
               <AppIcon name="error" className="text-[18px] shrink-0 mt-0.5" />
@@ -189,13 +189,13 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="loginIdentifier"
                 >
-                  Número de Telemóvel ou E-mail
+                  NÃºmero de TelemÃ³vel ou E-mail
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="person" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="username"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="loginIdentifier"
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="+258 84 123 4567 ou e-mail"
@@ -217,7 +217,7 @@ export function LoginScreen({
                   <AppIcon name="lock" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="current-password"
-                    className="w-full h-11 pl-10 pr-11 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-11 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="loginPassword"
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Digite a sua senha"
@@ -227,7 +227,7 @@ export function LoginScreen({
                   />
                   <button
                     aria-label="Mostrar ou ocultar senha"
-                    className="absolute right-1.5 w-9 h-9 flex items-center justify-center rounded-lg text-outline hover:text-on-surface cursor-pointer"
+                    className="absolute right-1.5 w-9 h-9 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                     onClick={() => setShowLoginPassword((v) => !v)}
                     type="button"
                   >
@@ -237,7 +237,7 @@ export function LoginScreen({
               </div>
 
               <button
-                className="w-full h-11 rounded-xl bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+                className="w-full h-11 rounded-[10px] bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                 disabled={loadingMode !== 'idle'}
                 type="submit"
               >
@@ -258,7 +258,7 @@ export function LoginScreen({
                   <AppIcon name="badge" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="name"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="regName"
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Edson Machava"
@@ -274,13 +274,13 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="regPhone"
                 >
-                  Número de Telemóvel *
+                  NÃºmero de TelemÃ³vel *
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="call" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="tel"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="regPhone"
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+258 84 123 4567"
@@ -303,7 +303,7 @@ export function LoginScreen({
                   <AppIcon name="mail" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="email"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="regEmail"
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="exemplo@fintrack.co.mz (opcional)"
@@ -318,13 +318,13 @@ export function LoginScreen({
                   className="text-[12px] font-semibold text-on-surface-variant block"
                   htmlFor="regAddress"
                 >
-                  Endereço *
+                  EndereÃ§o *
                 </label>
                 <div className="relative flex items-center">
                   <AppIcon name="location_on" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
                   <input
                     autoComplete="street-address"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                     id="regAddress"
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Ex: Av. 24 de Julho, Polana, Maputo"
@@ -347,17 +347,17 @@ export function LoginScreen({
                     <AppIcon name="lock" className="absolute left-3 text-outline text-[18px] pointer-events-none" />
                     <input
                       autoComplete="new-password"
-                      className="w-full h-11 pl-9 pr-10 rounded-xl bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      className="w-full h-11 pl-9 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                       id="regPassword"
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Mín. 6 caracteres"
+                      placeholder="MÃ­n. 6 caracteres"
                       required
                       type={showRegPassword ? 'text' : 'password'}
                       value={password}
                     />
                     <button
                       aria-label="Mostrar senha"
-                      className="absolute right-1 w-8 h-8 flex items-center justify-center rounded-lg text-outline hover:text-on-surface cursor-pointer"
+                      className="absolute right-1 w-8 h-8 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                       onClick={() => setShowRegPassword((v) => !v)}
                       type="button"
                     >
@@ -377,7 +377,7 @@ export function LoginScreen({
                     <AppIcon name="verified_user" className="absolute left-3 text-outline text-[18px] pointer-events-none" />
                     <input
                       autoComplete="new-password"
-                      className="w-full h-11 pl-9 pr-10 rounded-xl bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      className="w-full h-11 pl-9 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
                       id="regConfirmPassword"
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repita a senha"
@@ -386,8 +386,8 @@ export function LoginScreen({
                       value={confirmPassword}
                     />
                     <button
-                      aria-label="Mostrar confirmação de senha"
-                      className="absolute right-1 w-8 h-8 flex items-center justify-center rounded-lg text-outline hover:text-on-surface cursor-pointer"
+                      aria-label="Mostrar confirmaÃ§Ã£o de senha"
+                      className="absolute right-1 w-8 h-8 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                       onClick={() => setShowRegConfirm((v) => !v)}
                       type="button"
                     >
@@ -399,7 +399,7 @@ export function LoginScreen({
 
               {confirmPassword.length > 0 && password !== confirmPassword && (
                 <p className="text-[11px] font-semibold text-tertiary">
-                  As senhas ainda não coincidem.
+                  As senhas ainda nÃ£o coincidem.
                 </p>
               )}
 
@@ -423,15 +423,15 @@ export function LoginScreen({
                       }}
                       type="button"
                     >
-                      Termos de Uso e Política de Privacidade
+                      Termos de Uso e PolÃ­tica de Privacidade
                     </button>{' '}
-                    (obrigatório)
+                    (obrigatÃ³rio)
                   </span>
                 </label>
               </div>
 
               <button
-                className="w-full h-11 mt-1 rounded-xl bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+                className="w-full h-11 mt-1 rounded-[10px] bg-primary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
                 disabled={loadingMode !== 'idle'}
                 type="submit"
               >
@@ -444,7 +444,7 @@ export function LoginScreen({
 
         <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-on-surface-variant text-center">
           <AppIcon name="verified_user" className="text-[15px] text-secondary shrink-0" />
-          <span>Autenticação protegida com encriptação de senha no servidor</span>
+          <span>AutenticaÃ§Ã£o protegida com encriptaÃ§Ã£o de senha no servidor</span>
         </div>
 
         {/* SaaS Banner / Plans Link */}
@@ -455,7 +455,7 @@ export function LoginScreen({
             type="button"
           >
             <AppIcon name="workspace_premium" className="text-[16px]" />
-            <span>Conheça os Planos SaaS (a partir de 0 MT)</span>
+            <span>ConheÃ§a os Planos SaaS (a partir de 0 MT)</span>
           </button>
         </div>
       </div>
@@ -471,7 +471,7 @@ export function LoginScreen({
           }}
           role="dialog"
         >
-          <div className="w-full max-w-sm bg-surface-container-lowest rounded-2xl p-4 shadow-2xl space-y-3">
+          <div className="w-full max-w-sm bg-surface-container-lowest rounded-[10px] p-4 shadow-2xl space-y-3">
             <div className="flex items-center justify-between border-b border-surface-container pb-2">
               <h2 className="text-[15px] font-bold text-on-surface" id="termsModalTitle">
                 Termos de Uso & Privacidade
@@ -487,34 +487,34 @@ export function LoginScreen({
             </div>
             <div className="text-[12px] text-on-surface-variant space-y-2 max-h-60 overflow-y-auto leading-relaxed pr-1">
               <p>
-                <strong>1. Uso da Plataforma:</strong> O FinTrack Moçambique é uma ferramenta de
-                gestão financeira pessoal em Meticais (MT) e Dólares (USD) para registo voluntário de
-                receitas, despesas, orçamentos e metas.
+                <strong>1. Uso da Plataforma:</strong> O FinTrack MoÃ§ambique Ã© uma ferramenta de
+                gestÃ£o financeira pessoal em Meticais (MT) e DÃ³lares (USD) para registo voluntÃ¡rio de
+                receitas, despesas, orÃ§amentos e metas.
               </p>
               <p>
                 <strong>2. Privacidade e Dados:</strong> Os seus dados de perfil (nome, telefone,
-                e-mail opcional, endereço e foto) e movimentos financeiros são mantidos de forma
-                privada e associados exclusivamente à sua conta autenticada.
+                e-mail opcional, endereÃ§o e foto) e movimentos financeiros sÃ£o mantidos de forma
+                privada e associados exclusivamente Ã  sua conta autenticada.
               </p>
               <p>
-                <strong>3. Segurança da Senha:</strong> A sua senha é protegida com hash criptográfico
-                seguro no servidor e nunca é exibida em texto simples.
+                <strong>3. SeguranÃ§a da Senha:</strong> A sua senha Ã© protegida com hash criptogrÃ¡fico
+                seguro no servidor e nunca Ã© exibida em texto simples.
               </p>
               <p>
-                <strong>4. Suporte:</strong> Em caso de dúvidas ou recuperação de acesso, utilize o
-                canal oficial de suporte disponível na página de Perfil.
+                <strong>4. Suporte:</strong> Em caso de dÃºvidas ou recuperaÃ§Ã£o de acesso, utilize o
+                canal oficial de suporte disponÃ­vel na pÃ¡gina de Perfil.
               </p>
             </div>
             <div className="flex gap-2 pt-1">
               <button
-                className="flex-1 h-10 rounded-xl bg-surface-container text-on-surface text-[12.5px] font-semibold cursor-pointer"
+                className="flex-1 h-10 rounded-[10px] bg-surface-container text-on-surface text-[12.5px] font-semibold cursor-pointer"
                 onClick={() => setTermsModalOpen(false)}
                 type="button"
               >
                 Fechar
               </button>
               <button
-                className="flex-1 h-10 rounded-xl bg-primary text-on-primary text-[12.5px] font-semibold cursor-pointer"
+                className="flex-1 h-10 rounded-[10px] bg-primary text-on-primary text-[12.5px] font-semibold cursor-pointer"
                 onClick={() => {
                   setAcceptedTerms(true);
                   setTermsModalOpen(false);

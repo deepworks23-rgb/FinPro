@@ -27,13 +27,13 @@ interface BudgetsScreenProps {
 }
 
 const CUSTOM_CATEGORY_OPTIONS = [
-  { value: 'Educação', label: 'Educação e Cursos', icon: 'school' },
-  { value: 'Energia & Água', label: 'Energia & Água (EDM/FIPAG)', icon: 'bolt' },
-  { value: 'Comunicação', label: 'Comunicação & Dados', icon: 'wifi' },
-  { value: 'Vestuário', label: 'Vestuário e Compras', icon: 'checkroom' },
+  { value: 'EducaÃ§Ã£o', label: 'EducaÃ§Ã£o e Cursos', icon: 'school' },
+  { value: 'Energia & Ãgua', label: 'Energia & Ãgua (EDM/FIPAG)', icon: 'bolt' },
+  { value: 'ComunicaÃ§Ã£o', label: 'ComunicaÃ§Ã£o & Dados', icon: 'wifi' },
+  { value: 'VestuÃ¡rio', label: 'VestuÃ¡rio e Compras', icon: 'checkroom' },
   { value: 'Assinaturas', label: 'Assinaturas e Streaming', icon: 'subscriptions' },
   { value: 'Pets', label: 'Cuidados com Pets', icon: 'pets' },
-  { value: 'Alimentação', label: 'Alimentação', icon: 'restaurant' },
+  { value: 'AlimentaÃ§Ã£o', label: 'AlimentaÃ§Ã£o', icon: 'restaurant' },
   { value: 'Transporte', label: 'Transporte', icon: 'directions_car' },
 ];
 
@@ -58,7 +58,7 @@ export function BudgetsScreen({
   const [contributionInput, setContributionInput] = useState('');
 
   // Budget form state
-  const [selectedCategory, setSelectedCategory] = useState('Educação');
+  const [selectedCategory, setSelectedCategory] = useState('EducaÃ§Ã£o');
   const [limitInput, setLimitInput] = useState('');
   const [spentInput, setSpentInput] = useState('');
 
@@ -82,7 +82,7 @@ export function BudgetsScreen({
 
   const openNewBudgetModal = () => {
     setEditingBudget(null);
-    setSelectedCategory('Educação');
+    setSelectedCategory('EducaÃ§Ã£o');
     setLimitInput('');
     setSpentInput('');
     setIsBudgetModalOpen(true);
@@ -109,9 +109,9 @@ export function BudgetsScreen({
     onRequestConfirm({
       variant: 'primary',
       icon: 'save',
-      title: editingBudget ? 'Atualizar Orçamento?' : 'Salvar Novo Orçamento?',
+      title: editingBudget ? 'Atualizar OrÃ§amento?' : 'Salvar Novo OrÃ§amento?',
       message: `Deseja guardar este limite mensal para ${categoryName}?`,
-      details: `${categoryName} · Limite: ${formatMoney(limitBase, currency)}`,
+      details: `${categoryName} Â· Limite: ${formatMoney(limitBase, currency)}`,
       confirmLabel: 'Sim, Salvar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -128,7 +128,7 @@ export function BudgetsScreen({
             iconColor: 'text-primary',
             isCustom: true,
           });
-          onNotify(`Orçamento para ${selectedCategory} salvo!`);
+          onNotify(`OrÃ§amento para ${selectedCategory} salvo!`);
         }
 
         setEditingBudget(null);
@@ -154,7 +154,7 @@ export function BudgetsScreen({
       icon: 'flag',
       title: 'Criar Meta Financeira?',
       message: 'Deseja adicionar este objetivo financeiro ao seu planeamento?',
-      details: `${cleanTitle} · Alvo: ${formatMoney(targetBase, currency)}`,
+      details: `${cleanTitle} Â· Alvo: ${formatMoney(targetBase, currency)}`,
       confirmLabel: 'Sim, Criar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -188,7 +188,7 @@ export function BudgetsScreen({
       variant: 'primary',
       icon: 'savings',
       title: 'Confirmar Aporte na Meta?',
-      message: `Deseja reforçar a meta "${goalRef.title}" com este valor?`,
+      message: `Deseja reforÃ§ar a meta "${goalRef.title}" com este valor?`,
       details: `+${formatMoney(amountBase, currency)}`,
       confirmLabel: 'Sim, Aportar',
       cancelLabel: 'Voltar',
@@ -210,14 +210,14 @@ export function BudgetsScreen({
           </span>
           <p className="text-[11.5px] text-on-surface-variant break-words">{cycleInfo.cycleLabel}</p>
         </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[10px] bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
           <AppIcon name="calendar_month" className="text-[14px]" />
           Ciclo Mensal
         </span>
       </div>
 
-      {/* Filtro Unificado Data · Mês · Ano */}
-      <div className="bg-surface-container-lowest rounded-2xl p-2.5 shadow-sm">
+      {/* Filtro Unificado Data Â· MÃªs Â· Ano */}
+      <div className="bg-surface-container-lowest rounded-[10px] p-2.5 shadow-sm">
         <DateFilterBar
           isCurrentPeriod={
             selectedDay === 'all' &&
@@ -239,19 +239,19 @@ export function BudgetsScreen({
         />
       </div>
 
-      {/* 1. Card Resumo do Orçamento Geral */}
-      <div className="relative overflow-hidden bg-surface-container-lowest rounded-2xl p-3 shadow-sm">
+      {/* 1. Card Resumo do OrÃ§amento Geral */}
+      <div className="relative overflow-hidden bg-surface-container-lowest rounded-[10px] p-3 shadow-sm">
         <div className="absolute -right-10 -top-10 w-36 h-36 bg-primary-fixed/40 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-start justify-between gap-3 relative z-10">
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-semibold text-on-surface-variant">
-              Orçamento Mensal Total
+              OrÃ§amento Mensal Total
             </p>
             <h2 className="text-[26px] leading-[32px] sm:text-[30px] font-bold text-on-surface mt-0.5 tabular-nums tracking-tight break-words">
-              {isBalanceHidden ? '••••••••' : formatMoney(totals.totalLimit, currency)}
+              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : formatMoney(totals.totalLimit, currency)}
             </h2>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-surface-container flex items-center justify-center text-primary shadow-sm shrink-0">
+          <div className="w-11 h-11 rounded-[10px] bg-surface-container flex items-center justify-center text-primary shadow-sm shrink-0">
             <AppIcon name="account_balance_wallet" className="text-[24px]" />
           </div>
         </div>
@@ -260,10 +260,10 @@ export function BudgetsScreen({
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between items-center gap-2 text-[12px]">
             <span className="text-on-surface font-semibold whitespace-nowrap">
-              Consumo do Mês ({totals.percentage}%)
+              Consumo do MÃªs ({totals.percentage}%)
             </span>
             <span className="text-on-surface-variant tabular-nums whitespace-nowrap">
-              Meta: {isBalanceHidden ? '••••' : formatMoney(totals.totalLimit, currency)}
+              Meta: {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.totalLimit, currency)}
             </span>
           </div>
           <div className="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden p-0.5">
@@ -282,43 +282,43 @@ export function BudgetsScreen({
 
         {/* Indicadores de Saldo */}
         <div className="flex gap-2 mt-3 pt-2.5 border-t border-surface-container">
-          <div className="flex-1 min-w-0 p-2 rounded-xl bg-surface-container-low flex flex-col gap-0.5">
+          <div className="flex-1 min-w-0 p-2 rounded-[10px] bg-surface-container-low flex flex-col gap-0.5">
             <div className="flex items-center gap-1 text-on-surface-variant text-[11px] font-semibold">
               <AppIcon name="arrow_upward" className="text-[15px] text-tertiary shrink-0" />
               <span className="whitespace-nowrap">Gasto Total</span>
             </div>
             <p className="text-[14.5px] leading-snug text-tertiary font-bold tabular-nums break-words">
-              {isBalanceHidden ? '••••' : formatMoney(totals.totalSpent, currency)}
+              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.totalSpent, currency)}
             </p>
           </div>
-          <div className="flex-1 min-w-0 p-2 rounded-xl bg-surface-container-low flex flex-col gap-0.5">
+          <div className="flex-1 min-w-0 p-2 rounded-[10px] bg-surface-container-low flex flex-col gap-0.5">
             <div className="flex items-center gap-1 text-on-surface-variant text-[11px] font-semibold">
               <AppIcon name="savings" className="text-[15px] text-secondary shrink-0" />
-              <span className="whitespace-nowrap">Disponível</span>
+              <span className="whitespace-nowrap">DisponÃ­vel</span>
             </div>
             <p className="text-[14.5px] leading-snug text-secondary font-bold tabular-nums break-words">
-              {isBalanceHidden ? '••••' : formatMoney(totals.available, currency)}
+              {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(totals.available, currency)}
             </p>
           </div>
         </div>
 
         <button
-          className="w-full mt-3 py-2 px-3 rounded-xl bg-primary text-on-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 active:scale-[0.98] transition-transform cursor-pointer whitespace-nowrap"
+          className="w-full mt-3 py-2 px-3 rounded-[10px] bg-primary text-on-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 active:scale-[0.98] transition-transform cursor-pointer whitespace-nowrap"
           onClick={openNewBudgetModal}
           type="button"
         >
           <AppIcon name="add_circle" className="text-[18px]" />
-          Novo Orçamento por Categoria
+          Novo OrÃ§amento por Categoria
         </button>
       </div>
 
       {/* 2. Legenda de Regras de Cores Visuais */}
-      <div className="bg-surface-container-low rounded-xl p-2.5 space-y-1.5">
+      <div className="bg-surface-container-low rounded-[10px] p-2.5 space-y-1.5">
         <span className="text-[11px] text-on-surface-variant uppercase tracking-wider block font-bold">
           Diretrizes de Consumo
         </span>
         <div className="flex gap-2">
-          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-lg bg-surface-container-lowest">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-[10px] bg-surface-container-lowest">
             <span className="w-2 h-2 rounded-full bg-secondary shrink-0" />
             <div className="leading-tight min-w-0">
               <p className="text-[11px] font-bold text-on-surface whitespace-nowrap">&lt; 70%</p>
@@ -327,26 +327,26 @@ export function BudgetsScreen({
               </span>
             </div>
           </div>
-          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-lg bg-surface-container-lowest">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-[10px] bg-surface-container-lowest">
             <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
             <div className="leading-tight min-w-0">
               <p className="text-[11px] font-bold text-on-surface whitespace-nowrap">70% - 90%</p>
-              <span className="text-[10px] text-on-surface-variant block leading-tight">Atenção</span>
+              <span className="text-[10px] text-on-surface-variant block leading-tight">AtenÃ§Ã£o</span>
             </div>
           </div>
-          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-lg bg-surface-container-lowest">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-2 rounded-[10px] bg-surface-container-lowest">
             <span className="w-2 h-2 rounded-full bg-tertiary-container shrink-0" />
             <div className="leading-tight min-w-0">
               <p className="text-[11px] font-bold text-on-surface whitespace-nowrap">&gt; 90%</p>
               <span className="text-[10px] text-on-surface-variant block leading-tight">
-                Alerta crítico
+                Alerta crÃ­tico
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Lista de Cards de Orçamento por Categoria */}
+      {/* 3. Lista de Cards de OrÃ§amento por Categoria */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[16px] font-bold text-on-surface">
@@ -359,12 +359,12 @@ export function BudgetsScreen({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" data-testid="budgets-list">
           {budgets.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-2xl p-5 text-center space-y-2 shadow-sm">
+            <div className="bg-surface-container-lowest rounded-[10px] p-5 text-center space-y-2 shadow-sm">
               <div className="w-11 h-11 rounded-full bg-surface-container mx-auto flex items-center justify-center text-on-surface-variant">
                 <AppIcon name="pie_chart" className="text-[22px]" />
               </div>
               <p className="text-[13.5px] font-bold text-on-surface">
-                Nenhum orçamento definido ainda
+                Nenhum orÃ§amento definido ainda
               </p>
               <p className="text-[11.5px] text-on-surface-variant">
                 Adicione limites por categoria para acompanhar os seus gastos mensais.
@@ -376,14 +376,14 @@ export function BudgetsScreen({
             return (
               <div
                 key={b.id}
-                className={`bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2 ${
+                className={`bg-surface-container-lowest rounded-[10px] p-3 shadow-sm flex flex-col gap-2 ${
                   b.isCustom ? 'ring-1 ring-primary/25' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <div
-                      className={`w-10 h-10 rounded-xl ${b.iconBg} flex items-center justify-center ${b.iconColor} shrink-0`}
+                      className={`w-10 h-10 rounded-[10px] ${b.iconBg} flex items-center justify-center ${b.iconColor} shrink-0`}
                     >
                       <AppIcon name={b.icon} className="text-[21px]" />
                     </div>
@@ -392,14 +392,14 @@ export function BudgetsScreen({
                         {b.category}
                       </h4>
                       <p className="text-[11px] text-on-surface-variant tabular-nums">
-                        Limite: {isBalanceHidden ? '••••' : formatMoney(b.limit, currency)}
+                        Limite: {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(b.limit, currency)}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-0.5 shrink-0 -mr-1">
                     <button
-                      aria-label={`Editar orçamento ${b.category}`}
+                      aria-label={`Editar orÃ§amento ${b.category}`}
                       className="w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-center transition-colors cursor-pointer"
                       onClick={() => openEditBudgetModal(b)}
                       type="button"
@@ -407,15 +407,15 @@ export function BudgetsScreen({
                       <AppIcon name="edit" className="text-[17px]" />
                     </button>
                     <button
-                      aria-label={`Remover orçamento ${b.category}`}
+                      aria-label={`Remover orÃ§amento ${b.category}`}
                       className="w-8 h-8 rounded-full text-on-surface-variant hover:text-tertiary hover:bg-surface-container flex items-center justify-center transition-colors cursor-pointer"
                       onClick={() =>
                         onRequestConfirm({
                           variant: 'danger',
                           icon: 'delete_forever',
-                          title: 'Remover Orçamento?',
-                          message: 'Tem certeza que deseja excluir esta categoria de orçamento?',
-                          details: `${b.category} · Limite: ${formatMoney(b.limit, currency)}`,
+                          title: 'Remover OrÃ§amento?',
+                          message: 'Tem certeza que deseja excluir esta categoria de orÃ§amento?',
+                          details: `${b.category} Â· Limite: ${formatMoney(b.limit, currency)}`,
                           confirmLabel: 'Sim, Remover',
                           cancelLabel: 'Voltar',
                           onConfirm: () => onDeleteBudget(b.id),
@@ -431,16 +431,16 @@ export function BudgetsScreen({
                 <div className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2 flex-wrap text-[12px]">
                     <span className={`${info.amountColor} font-bold tabular-nums whitespace-nowrap`}>
-                      {isBalanceHidden ? '••••' : formatMoney(b.spent, currency)}
+                      {isBalanceHidden ? 'â€¢â€¢â€¢â€¢' : formatMoney(b.spent, currency)}
                     </span>
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className={`${info.amountColor} text-[11px] font-semibold break-words`}>
                         {isBalanceHidden && info.tagText.startsWith('Resta ')
-                          ? 'Resta ••••'
+                          ? 'Resta â€¢â€¢â€¢â€¢'
                           : info.tagText}
                       </span>
                       <span aria-hidden="true" className="text-on-surface-variant/50 text-[11px]">
-                        ·
+                        Â·
                       </span>
                       <span className="text-on-surface-variant font-semibold tabular-nums shrink-0">
                         {info.percentage}%
@@ -461,13 +461,13 @@ export function BudgetsScreen({
         </div>
       </div>
 
-      {/* 4. Seção de Metas Financeiras */}
+      {/* 4. SeÃ§Ã£o de Metas Financeiras */}
       <div className="space-y-2.5 pt-space-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-[16px] font-bold text-on-surface">Metas Financeiras</h3>
             <p className="text-[12px] text-on-surface-variant">
-              Objetivos de médio e longo prazo
+              Objetivos de mÃ©dio e longo prazo
             </p>
           </div>
           <button
@@ -482,7 +482,7 @@ export function BudgetsScreen({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5" data-testid="goals-list">
           {goals.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-2xl p-5 text-center space-y-2 shadow-sm">
+            <div className="bg-surface-container-lowest rounded-[10px] p-5 text-center space-y-2 shadow-sm">
               <div className="w-11 h-11 rounded-full bg-surface-container mx-auto flex items-center justify-center text-on-surface-variant">
                 <AppIcon name="flag" className="text-[22px]" />
               </div>
@@ -490,7 +490,7 @@ export function BudgetsScreen({
                 Nenhuma meta financeira ainda
               </p>
               <p className="text-[11.5px] text-on-surface-variant">
-                Toque no botão + acima para criar o seu primeiro objetivo financeiro.
+                Toque no botÃ£o + acima para criar o seu primeiro objetivo financeiro.
               </p>
             </div>
           ) : (
@@ -499,18 +499,18 @@ export function BudgetsScreen({
             return (
               <div
                 key={goal.id}
-                className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2"
+                className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm flex flex-col gap-2"
               >
                 <div className="flex items-center gap-3">
                   {goal.imageUrl ? (
                     <img
                       alt={goal.title}
-                      className="w-11 h-11 rounded-xl object-cover shrink-0"
+                      className="w-11 h-11 rounded-[10px] object-cover shrink-0"
                       referrerPolicy="no-referrer"
                       src={goal.imageUrl}
                     />
                   ) : (
-                    <div className="w-11 h-11 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
                       <AppIcon name="flag" className="text-[22px]" />
                     </div>
                   )}
@@ -527,7 +527,7 @@ export function BudgetsScreen({
                     </div>
                     <p className="text-[12px] text-on-surface-variant tabular-nums">
                       {isBalanceHidden
-                        ? '•••• de ••••'
+                        ? 'â€¢â€¢â€¢â€¢ de â€¢â€¢â€¢â€¢'
                         : `${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`}
                     </p>
                   </div>
@@ -542,7 +542,7 @@ export function BudgetsScreen({
 
                 <div className="flex items-center justify-end gap-2">
                   <button
-                    className="px-3 py-1 rounded-lg bg-primary-fixed text-primary text-[11px] font-semibold hover:opacity-85 cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1 rounded-[10px] bg-primary-fixed text-primary text-[11px] font-semibold hover:opacity-85 cursor-pointer whitespace-nowrap"
                     onClick={() => {
                       setContributingGoal(goal);
                       setContributionInput('');
@@ -553,14 +553,14 @@ export function BudgetsScreen({
                   </button>
                   <button
                     aria-label={`Remover meta ${goal.title}`}
-                    className="w-7 h-7 rounded-lg bg-surface-container text-on-surface-variant hover:text-tertiary flex items-center justify-center cursor-pointer shrink-0"
+                    className="w-7 h-7 rounded-[10px] bg-surface-container text-on-surface-variant hover:text-tertiary flex items-center justify-center cursor-pointer shrink-0"
                     onClick={() =>
                       onRequestConfirm({
                         variant: 'danger',
                         icon: 'delete_forever',
                         title: 'Excluir Meta Financeira?',
                         message: 'Deseja remover permanentemente esta meta e o seu progresso?',
-                        details: `${goal.title} · ${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`,
+                        details: `${goal.title} Â· ${formatMoney(goal.current, currency)} de ${formatMoney(goal.target, currency)}`,
                         confirmLabel: 'Sim, Excluir',
                         cancelLabel: 'Voltar',
                         onConfirm: () => onDeleteGoal(goal.id),
@@ -578,7 +578,7 @@ export function BudgetsScreen({
         </div>
       </div>
 
-      {/* 5. Modal Interativo para Adicionar/Editar Orçamento */}
+      {/* 5. Modal Interativo para Adicionar/Editar OrÃ§amento */}
       {isBudgetModalOpen && (
         <div
           aria-labelledby="budgetModalTitle"
@@ -589,7 +589,7 @@ export function BudgetsScreen({
           }}
           role="dialog"
         >
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl p-space-lg shadow-xl space-y-space-md">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">
             <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-space-sm">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <div className="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0">
@@ -600,7 +600,7 @@ export function BudgetsScreen({
                     className="text-[16px] font-bold text-on-surface break-words"
                     id="budgetModalTitle"
                   >
-                    {editingBudget ? `Editar: ${editingBudget.category}` : 'Configurar Orçamento'}
+                    {editingBudget ? `Editar: ${editingBudget.category}` : 'Configurar OrÃ§amento'}
                   </h3>
                   <p className="text-[12px] text-on-surface-variant">
                     Ajuste os tetos da categoria
@@ -608,7 +608,7 @@ export function BudgetsScreen({
                 </div>
               </div>
               <button
-                aria-label="Fechar modal de orçamento"
+                aria-label="Fechar modal de orÃ§amento"
                 className="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
                 onClick={() => setIsBudgetModalOpen(false)}
                 type="button"
@@ -628,7 +628,7 @@ export function BudgetsScreen({
                   </label>
                   <div className="relative">
                     <select
-                      className="w-full h-12 px-3.5 bg-surface-container-low rounded-xl text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20"
                       id="categorySelect"
                       onChange={(e) => setSelectedCategory(e.target.value)}
                       value={selectedCategory}
@@ -658,7 +658,7 @@ export function BudgetsScreen({
                     </span>
                   )}
                   <input
-                    className={`w-full h-12 bg-surface-container-low rounded-xl text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                    className={`w-full h-12 bg-surface-container-low rounded-[10px] text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20 ${
                       cfg.position === 'left' ? 'pl-11 pr-3.5' : 'pl-3.5 pr-11'
                     }`}
                     id="budgetLimitInput"
@@ -683,7 +683,7 @@ export function BudgetsScreen({
                   className="font-label-sm text-label-sm text-on-surface"
                   htmlFor="spentInitialInput"
                 >
-                  Valor Já Gasto no Ciclo ({symbol})
+                  Valor JÃ¡ Gasto no Ciclo ({symbol})
                 </label>
                 <div className="relative flex items-center">
                   {cfg.position === 'left' && (
@@ -692,7 +692,7 @@ export function BudgetsScreen({
                     </span>
                   )}
                   <input
-                    className={`w-full h-12 bg-surface-container-low rounded-xl text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20 ${
+                    className={`w-full h-12 bg-surface-container-low rounded-[10px] text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20 ${
                       cfg.position === 'left' ? 'pl-11 pr-3.5' : 'pl-3.5 pr-11'
                     }`}
                     id="spentInitialInput"
@@ -714,14 +714,14 @@ export function BudgetsScreen({
 
               <div className="pt-2 flex gap-3">
                 <button
-                  className="flex-1 h-12 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md active:scale-95 transition-transform cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-surface-container text-on-surface font-label-md text-label-md active:scale-95 transition-transform cursor-pointer"
                   onClick={() => setIsBudgetModalOpen(false)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 active:scale-95 transition-transform cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 active:scale-95 transition-transform cursor-pointer"
                   type="submit"
                 >
                   Salvar Limite
@@ -743,7 +743,7 @@ export function BudgetsScreen({
           }}
           role="dialog"
         >
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl p-space-lg shadow-xl space-y-space-md">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">
             <div className="flex items-center justify-between border-b border-surface-container pb-space-sm">
               <h3 className="font-headline-sm text-headline-sm text-on-surface" id="goalModalTitle">
                 Nova Meta Financeira
@@ -763,7 +763,7 @@ export function BudgetsScreen({
                   Nome da Meta
                 </label>
                 <input
-                  className="w-full h-12 px-3.5 bg-surface-container-low rounded-xl text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
                   id="goalTitle"
                   onChange={(e) => setGoalTitle(e.target.value)}
                   placeholder={`Ex: Carro Novo ${cycleInfo.year + 1}`}
@@ -781,7 +781,7 @@ export function BudgetsScreen({
                     Valor Atual ({symbol})
                   </label>
                   <input
-                    className="w-full h-12 px-3.5 bg-surface-container-low rounded-xl text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
                     id="goalCurrent"
                     min="0"
                     onChange={(e) => setGoalCurrent(e.target.value)}
@@ -800,7 +800,7 @@ export function BudgetsScreen({
                     Meta Total ({symbol})
                   </label>
                   <input
-                    className="w-full h-12 px-3.5 bg-surface-container-low rounded-xl text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
                     id="goalTarget"
                     min="1"
                     onChange={(e) => setGoalTarget(e.target.value)}
@@ -814,14 +814,14 @@ export function BudgetsScreen({
               </div>
               <div className="pt-2 flex gap-3">
                 <button
-                  className="flex-1 h-12 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer"
                   onClick={() => setIsGoalModalOpen(false)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 cursor-pointer"
                   type="submit"
                 >
                   Criar Meta
@@ -843,7 +843,7 @@ export function BudgetsScreen({
           }}
           role="dialog"
         >
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl p-space-lg shadow-xl space-y-space-md">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-space-lg shadow-xl space-y-space-md">
             <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-space-sm">
               <h3
                 className="text-[16px] font-bold text-on-surface break-words min-w-0 flex-1"
@@ -869,7 +869,7 @@ export function BudgetsScreen({
                   Valor do Aporte ({symbol})
                 </label>
                 <input
-                  className="w-full h-12 px-3.5 bg-surface-container-low rounded-xl text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-currency-standard text-currency-standard focus:outline-none focus:ring-2 focus:ring-primary/20"
                   id="goalContributeInput"
                   min="0.01"
                   onChange={(e) => setContributionInput(e.target.value)}
@@ -882,14 +882,14 @@ export function BudgetsScreen({
               </div>
               <div className="pt-2 flex gap-3">
                 <button
-                  className="flex-1 h-12 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-surface-container text-on-surface font-label-md text-label-md cursor-pointer"
                   onClick={() => setContributingGoal(null)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 cursor-pointer"
+                  className="flex-1 h-12 rounded-[10px] bg-primary text-on-primary font-label-md text-label-md shadow-md shadow-primary/20 cursor-pointer"
                   type="submit"
                 >
                   Confirmar Aporte

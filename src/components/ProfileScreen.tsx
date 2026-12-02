@@ -42,10 +42,10 @@ interface ProfileScreenProps {
 async function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Não foi possível ler o ficheiro selecionado.'));
+    reader.onerror = () => reject(new Error('NÃ£o foi possÃ­vel ler o ficheiro selecionado.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('O ficheiro selecionado não é uma imagem válida.'));
+      img.onerror = () => reject(new Error('O ficheiro selecionado nÃ£o Ã© uma imagem vÃ¡lida.'));
       img.onload = () => {
         const size = 256;
         const canvas = document.createElement('canvas');
@@ -173,7 +173,7 @@ export function ProfileScreen({
       variant: 'warning',
       icon: 'no_photography',
       title: 'Remover Foto de Perfil?',
-      message: 'A foto atual será removida e substituída pelas suas iniciais.',
+      message: 'A foto atual serÃ¡ removida e substituÃ­da pelas suas iniciais.',
       confirmLabel: 'Sim, Remover',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -196,19 +196,19 @@ export function ProfileScreen({
     const trimmedAddress = address.trim();
 
     if (trimmedName.length < 2) {
-      setProfileError('Informe o seu nome completo (mínimo 2 caracteres).');
+      setProfileError('Informe o seu nome completo (mÃ­nimo 2 caracteres).');
       return;
     }
     if (!isValidPhoneMZ(trimmedPhone)) {
-      setProfileError('Informe um número de telemóvel válido (mínimo 9 dígitos).');
+      setProfileError('Informe um nÃºmero de telemÃ³vel vÃ¡lido (mÃ­nimo 9 dÃ­gitos).');
       return;
     }
     if (trimmedEmail && !isValidEmail(trimmedEmail)) {
-      setProfileError('O e-mail informado não é válido.');
+      setProfileError('O e-mail informado nÃ£o Ã© vÃ¡lido.');
       return;
     }
     if (trimmedAddress.length < 3) {
-      setProfileError('Informe o seu endereço (mínimo 3 caracteres).');
+      setProfileError('Informe o seu endereÃ§o (mÃ­nimo 3 caracteres).');
       return;
     }
 
@@ -217,8 +217,8 @@ export function ProfileScreen({
       variant: 'primary',
       icon: 'person',
       title: 'Guardar Dados do Perfil?',
-      message: 'Deseja atualizar as suas informações pessoais e preferências?',
-      details: `${trimmedName} · ${trimmedPhone}`,
+      message: 'Deseja atualizar as suas informaÃ§Ãµes pessoais e preferÃªncias?',
+      details: `${trimmedName} Â· ${trimmedPhone}`,
       confirmLabel: 'Sim, Guardar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -252,7 +252,7 @@ export function ProfileScreen({
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('A nova senha e a confirmação não coincidem.');
+      setPasswordError('A nova senha e a confirmaÃ§Ã£o nÃ£o coincidem.');
       return;
     }
 
@@ -261,7 +261,7 @@ export function ProfileScreen({
       variant: 'warning',
       icon: 'lock_reset',
       title: 'Alterar Senha de Acesso?',
-      message: 'Passará a utilizar a nova senha nos próximos inícios de sessão.',
+      message: 'PassarÃ¡ a utilizar a nova senha nos prÃ³ximos inÃ­cios de sessÃ£o.',
       confirmLabel: 'Sim, Alterar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -301,8 +301,8 @@ export function ProfileScreen({
       variant: 'primary',
       icon: 'support_agent',
       title: 'Enviar Pedido ao Suporte?',
-      message: 'A nossa equipa de Moçambique receberá a sua solicitação.',
-      details: `${supportCategory} · Via ${supportChannel}`,
+      message: 'A nossa equipa de MoÃ§ambique receberÃ¡ a sua solicitaÃ§Ã£o.',
+      details: `${supportCategory} Â· Via ${supportChannel}`,
       confirmLabel: 'Sim, Enviar',
       cancelLabel: 'Voltar',
       onConfirm: async () => {
@@ -333,7 +333,7 @@ export function ProfileScreen({
   return (
     <div className="flex flex-col w-full space-y-4 pb-4">
       {/* Top Profile Identity & Photo Upload Card */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-3">
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <div className="relative shrink-0">
             <div className="w-16 h-16 rounded-full overflow-hidden ring-2 ring-primary/20 bg-primary-fixed text-primary flex items-center justify-center font-bold text-[20px]">
@@ -365,7 +365,7 @@ export function ProfileScreen({
             </h2>
             <p className="text-[12px] text-on-surface-variant break-words">
               {user.phone}
-              {user.email ? ` · ${user.email}` : ''}
+              {user.email ? ` Â· ${user.email}` : ''}
             </p>
             <p className="text-[11px] text-primary font-semibold">
               Conta Pessoal Verificada
@@ -385,7 +385,7 @@ export function ProfileScreen({
 
         <div className="flex items-center gap-2 pt-0.5">
           <button
-            className="flex-1 h-10 rounded-xl bg-primary-fixed text-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 hover:bg-primary-fixed-dim/50 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            className="flex-1 h-10 rounded-[10px] bg-primary-fixed text-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 hover:bg-primary-fixed-dim/50 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
             onClick={() => fileInputRef.current?.click()}
             type="button"
           >
@@ -394,7 +394,7 @@ export function ProfileScreen({
           </button>
           {showPhoto && (
             <button
-              className="h-10 px-3 rounded-xl bg-surface-container text-on-surface-variant text-[12.5px] font-semibold flex items-center justify-center gap-1 hover:bg-error-container hover:text-tertiary transition-colors cursor-pointer whitespace-nowrap"
+              className="h-10 px-3 rounded-[10px] bg-surface-container text-on-surface-variant text-[12.5px] font-semibold flex items-center justify-center gap-1 hover:bg-error-container hover:text-tertiary transition-colors cursor-pointer whitespace-nowrap"
               onClick={handleRemovePhoto}
               type="button"
             >
@@ -406,9 +406,9 @@ export function ProfileScreen({
       </section>
 
       {/* SaaS Subscription Card */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-primary/20">
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-primary/20">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-[10px] bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <AppIcon name="workspace_premium" className="text-[26px]" />
           </div>
           <div className="min-w-0">
@@ -416,7 +416,7 @@ export function ProfileScreen({
               <span className="text-[14.5px] font-bold text-on-surface">
                 Plano{' '}
                 {subscription?.status === 'active' && subscription.plan === 'business'
-                  ? 'FinPro Negócios'
+                  ? 'FinPro NegÃ³cios'
                   : subscription?.status === 'active' && subscription.plan === 'pro'
                     ? 'FinPro Pessoal'
                     : 'Gratuito'}
@@ -437,7 +437,7 @@ export function ProfileScreen({
                 {subscription?.status === 'past_due' || subscription?.isTrialExpired
                   ? 'Expirado'
                   : subscription?.status === 'pending_approval'
-                    ? 'Em Análise'
+                    ? 'Em AnÃ¡lise'
                     : subscription?.status === 'active' && (subscription.plan === 'pro' || subscription.plan === 'business')
                       ? 'Ativo'
                       : 'Teste 7 Dias'}
@@ -447,20 +447,20 @@ export function ProfileScreen({
               {subscription?.status === 'pending_approval'
                 ? `Pedido para ${
                     (subscription.pendingPlan ?? subscription.plan) === 'business'
-                      ? 'FinPro Negócios'
+                      ? 'FinPro NegÃ³cios'
                       : 'FinPro Pessoal'
-                  } (${subscription.paymentMethod?.toUpperCase()} Ref: ${subscription.paymentReference}) aguarda aprovação do administrador.`
+                  } (${subscription.paymentMethod?.toUpperCase()} Ref: ${subscription.paymentReference}) aguarda aprovaÃ§Ã£o do administrador.`
                 : subscription?.status === 'past_due' || subscription?.isTrialExpired
-                  ? 'Período de teste de 7 dias expirado. Ative um plano pago para continuar.'
+                  ? 'PerÃ­odo de teste de 7 dias expirado. Ative um plano pago para continuar.'
                   : subscription?.status !== 'active' || subscription?.plan === 'free'
-                    ? 'Período de teste único de 7 dias (até 25 lançamentos). Faça upgrade para lançamentos ilimitados.'
-                    : `Cobrança ${subscription?.billingCycle === 'yearly' ? 'Anual (-10% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
+                    ? 'PerÃ­odo de teste Ãºnico de 7 dias (atÃ© 25 lanÃ§amentos). FaÃ§a upgrade para lanÃ§amentos ilimitados.'
+                    : `CobranÃ§a ${subscription?.billingCycle === 'yearly' ? 'Anual (-10% OFF)' : 'Mensal'} via ${subscription?.paymentMethod?.toUpperCase() ?? 'M-Pesa'}.`}
             </p>
           </div>
         </div>
 
         <button
-          className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-semibold transition-all cursor-pointer shadow-sm shrink-0 whitespace-nowrap self-stretch sm:self-auto flex items-center justify-center gap-1.5"
+          className="h-10 px-4 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-semibold transition-all cursor-pointer shadow-sm shrink-0 whitespace-nowrap self-stretch sm:self-auto flex items-center justify-center gap-1.5"
           onClick={onOpenPricing}
           type="button"
         >
@@ -469,10 +469,10 @@ export function ProfileScreen({
         </button>
       </section>
 
-      {/* Linha Responsiva: Dados do Perfil & Segurança */}
+      {/* Linha Responsiva: Dados do Perfil & SeguranÃ§a */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Dados Pessoais & Configurações */}
-        <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm space-y-3">
+        {/* Dados Pessoais & ConfiguraÃ§Ãµes */}
+        <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="manage_accounts" className="text-primary text-[20px]" />
           <h3 className="text-[14.5px] font-bold text-on-surface">Dados do Perfil</h3>
@@ -480,7 +480,7 @@ export function ProfileScreen({
 
         {profileError && (
           <div
-            className="p-2.5 rounded-xl bg-error-container text-on-error-container text-[12px] font-medium flex items-center gap-2"
+            className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[12px] font-medium flex items-center gap-2"
             role="alert"
           >
             <AppIcon name="error" className="text-[17px] shrink-0" />
@@ -494,7 +494,7 @@ export function ProfileScreen({
               Nome Completo *
             </label>
             <input
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
               id="pfName"
               onChange={(e) => setName(e.target.value)}
               required
@@ -505,10 +505,10 @@ export function ProfileScreen({
 
           <div className="space-y-1">
             <label className="text-[12px] font-semibold text-on-surface-variant block" htmlFor="pfPhone">
-              Número de Telemóvel *
+              NÃºmero de TelemÃ³vel *
             </label>
             <input
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
               id="pfPhone"
               onChange={(e) => setPhone(e.target.value)}
               required
@@ -526,7 +526,7 @@ export function ProfileScreen({
               <span className="text-[11px] font-normal text-outline">Opcional</span>
             </label>
             <input
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
               id="pfEmail"
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Opcional"
@@ -540,10 +540,10 @@ export function ProfileScreen({
               className="text-[12px] font-semibold text-on-surface-variant block"
               htmlFor="pfAddress"
             >
-              Endereço *
+              EndereÃ§o *
             </label>
             <input
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
               id="pfAddress"
               onChange={(e) => setAddress(e.target.value)}
               required
@@ -557,21 +557,21 @@ export function ProfileScreen({
               className="text-[12px] font-semibold text-on-surface-variant block"
               htmlFor="pfCurrency"
             >
-              Moeda Padrão
+              Moeda PadrÃ£o
             </label>
             <select
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
               id="pfCurrency"
               onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
               value={currency}
             >
-              <option value="MZN">MZN — Metical Moçambicano</option>
-              <option value="USD">USD — Dólar Americano</option>
+              <option value="MZN">MZN â€” Metical MoÃ§ambicano</option>
+              <option value="USD">USD â€” DÃ³lar Americano</option>
             </select>
           </div>
 
           <button
-            className="w-full h-11 rounded-xl bg-primary text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+            className="w-full h-11 rounded-[10px] bg-primary text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:bg-primary-container active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
             disabled={savingProfile}
             type="submit"
           >
@@ -581,16 +581,16 @@ export function ProfileScreen({
         </form>
       </section>
 
-      {/* Segurança & Alteração de Senha */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm space-y-3">
+      {/* SeguranÃ§a & AlteraÃ§Ã£o de Senha */}
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="lock" className="text-primary text-[20px]" />
-          <h3 className="text-[14.5px] font-bold text-on-surface">Segurança e Senha</h3>
+          <h3 className="text-[14.5px] font-bold text-on-surface">SeguranÃ§a e Senha</h3>
         </div>
 
         {passwordError && (
           <div
-            className="p-2.5 rounded-xl bg-error-container text-on-error-container text-[12px] font-medium flex items-center gap-2"
+            className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[12px] font-medium flex items-center gap-2"
             role="alert"
           >
             <AppIcon name="error" className="text-[17px] shrink-0" />
@@ -610,7 +610,7 @@ export function ProfileScreen({
               <div className="relative flex items-center">
                 <input
                   autoComplete="current-password"
-                  className="w-full h-10 pl-3 pr-10 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full h-10 pl-3 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
                   id="pfCurrentPassword"
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Digite a senha atual"
@@ -619,7 +619,7 @@ export function ProfileScreen({
                 />
                 <button
                   aria-label="Mostrar senha atual"
-                  className="absolute right-1.5 w-8 h-8 flex items-center justify-center rounded-lg text-outline hover:text-on-surface cursor-pointer"
+                  className="absolute right-1.5 w-8 h-8 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                   onClick={() => setShowCurrentPwd((v) => !v)}
                   type="button"
                 >
@@ -640,16 +640,16 @@ export function ProfileScreen({
               <div className="relative flex items-center">
                 <input
                   autoComplete="new-password"
-                  className="w-full h-10 pl-3 pr-10 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full h-10 pl-3 pr-10 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
                   id="pfNewPassword"
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Mín. 6 caracteres"
+                  placeholder="MÃ­n. 6 caracteres"
                   type={showNewPwd ? 'text' : 'password'}
                   value={newPassword}
                 />
                 <button
                   aria-label="Mostrar nova senha"
-                  className="absolute right-1.5 w-8 h-8 flex items-center justify-center rounded-lg text-outline hover:text-on-surface cursor-pointer"
+                  className="absolute right-1.5 w-8 h-8 flex items-center justify-center rounded-[10px] text-outline hover:text-on-surface cursor-pointer"
                   onClick={() => setShowNewPwd((v) => !v)}
                   type="button"
                 >
@@ -667,7 +667,7 @@ export function ProfileScreen({
               </label>
               <input
                 autoComplete="new-password"
-                className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
                 id="pfConfirmNewPassword"
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
@@ -678,7 +678,7 @@ export function ProfileScreen({
           </div>
 
           <button
-            className="w-full h-10 rounded-xl bg-surface-container-high text-primary text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-primary-fixed active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+            className="w-full h-10 rounded-[10px] bg-surface-container-high text-primary text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-primary-fixed active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
             disabled={savingPassword}
             type="submit"
           >
@@ -689,13 +689,13 @@ export function ProfileScreen({
       </section>
     </div>
 
-    {/* Linha Responsiva: Suporte & Sessão */}
+    {/* Linha Responsiva: Suporte & SessÃ£o */}
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       {/* Suporte ao Cliente */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm space-y-2.5 flex flex-col justify-between">
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2.5 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-secondary-container/70 text-secondary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-[10px] bg-secondary-container/70 text-secondary flex items-center justify-center shrink-0">
               <AppIcon name="support_agent" className="text-[21px]" />
             </div>
             <div className="min-w-0">
@@ -710,7 +710,7 @@ export function ProfileScreen({
         </div>
 
         <button
-          className="w-full h-11 rounded-xl bg-secondary text-on-secondary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+          className="w-full h-11 rounded-[10px] bg-secondary text-on-secondary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
           onClick={() => setSupportOpen(true)}
           type="button"
         >
@@ -719,17 +719,17 @@ export function ProfileScreen({
         </button>
       </section>
 
-      {/* Atalhos Rápidos & Administração do SaaS */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm space-y-3">
+      {/* Atalhos RÃ¡pidos & AdministraÃ§Ã£o do SaaS */}
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-3">
         <div className="flex items-center gap-2 border-b border-surface-container pb-2">
           <AppIcon name="settings_suggest" className="text-primary text-[20px]" />
-          <h3 className="text-[14.5px] font-bold text-on-surface">Plataforma & Navegação</h3>
+          <h3 className="text-[14.5px] font-bold text-on-surface">Plataforma & NavegaÃ§Ã£o</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {(user.isAdmin || user.isDemo) && (
             <button
-              className="w-full h-11 px-3 rounded-xl bg-primary-fixed/50 hover:bg-primary-fixed text-primary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-primary/20"
+              className="w-full h-11 px-3 rounded-[10px] bg-primary-fixed/50 hover:bg-primary-fixed text-primary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-primary/20"
               onClick={() => onNavigate?.('admin')}
               type="button"
             >
@@ -739,7 +739,7 @@ export function ProfileScreen({
           )}
 
           <button
-            className="w-full h-11 px-3 rounded-xl bg-primary-fixed/40 hover:bg-primary-fixed text-primary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full h-11 px-3 rounded-[10px] bg-primary-fixed/40 hover:bg-primary-fixed text-primary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             onClick={() => onNavigate?.('manual')}
             type="button"
           >
@@ -749,18 +749,18 @@ export function ProfileScreen({
 
           {onInstallApp && (
             <button
-              className="w-full h-11 px-3 rounded-xl bg-secondary-container/70 hover:bg-secondary-container text-secondary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 px-3 rounded-[10px] bg-secondary-container/70 hover:bg-secondary-container text-secondary text-[13px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               onClick={onInstallApp}
               type="button"
             >
               <AppIcon name="download" className="text-[19px]" />
-              <span>Instalar App no Telemóvel</span>
+              <span>Instalar App no TelemÃ³vel</span>
             </button>
           )}
 
           {onResetTips && (
             <button
-              className="w-full h-10 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               onClick={onResetTips}
               type="button"
             >
@@ -770,35 +770,35 @@ export function ProfileScreen({
           )}
 
           <button
-            className="w-full h-11 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full h-11 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             onClick={() => onNavigate?.('landing')}
             type="button"
           >
             <AppIcon name="public" className="text-[19px] text-primary" />
-            <span>Ver Página Pública (Landing)</span>
+            <span>Ver PÃ¡gina PÃºblica (Landing)</span>
           </button>
         </div>
       </section>
 
-      {/* Sessão & Manutenção */}
-      <section className="p-3.5 rounded-2xl bg-surface-container-lowest shadow-sm space-y-2 flex flex-col justify-between">
+      {/* SessÃ£o & ManutenÃ§Ã£o */}
+      <section className="p-3.5 rounded-[10px] bg-surface-container-lowest shadow-sm space-y-2 flex flex-col justify-between">
         <div>
           <h3 className="text-[14.5px] font-bold text-on-surface leading-tight mb-1">
-            Gestão de Sessão
+            GestÃ£o de SessÃ£o
           </h3>
           <p className="text-[11.5px] text-on-surface-variant">
-            Termine a sessão atual com segurança no seu navegador.
+            Termine a sessÃ£o atual com seguranÃ§a no seu navegador.
           </p>
         </div>
         <button
-          className="w-full h-11 rounded-xl bg-error-container/70 text-tertiary text-[13.5px] font-semibold flex items-center justify-center gap-2 hover:bg-error-container transition-colors cursor-pointer"
+          className="w-full h-11 rounded-[10px] bg-error-container/70 text-tertiary text-[13.5px] font-semibold flex items-center justify-center gap-2 hover:bg-error-container transition-colors cursor-pointer"
           onClick={() =>
             onRequestConfirm({
               variant: 'danger',
               icon: 'logout',
-              title: 'Terminar Sessão?',
+              title: 'Terminar SessÃ£o?',
               message: 'Deseja sair da sua conta FinTrack neste dispositivo?',
-              details: `${user.name} · ${user.phone}`,
+              details: `${user.name} Â· ${user.phone}`,
               confirmLabel: 'Sim, Sair',
               cancelLabel: 'Voltar',
               onConfirm: () => {
@@ -809,7 +809,7 @@ export function ProfileScreen({
           type="button"
         >
           <AppIcon name="logout" className="text-[19px]" />
-          <span>Terminar Sessão (Sair)</span>
+          <span>Terminar SessÃ£o (Sair)</span>
         </button>
       </section>
     </div>
@@ -825,10 +825,10 @@ export function ProfileScreen({
           }}
           role="dialog"
         >
-          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-surface-container pb-2.5 shrink-0">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                <div className="w-9 h-9 rounded-[10px] bg-secondary-container text-on-secondary-container flex items-center justify-center">
                   <AppIcon name="support_agent" className="text-[20px]" />
                 </div>
                 <div>
@@ -836,7 +836,7 @@ export function ProfileScreen({
                     Atendimento ao Cliente
                   </h3>
                   <p className="text-[11px] text-on-surface-variant">
-                    Maputo · Seg–Sex, 08:00–17:00 CAT
+                    Maputo Â· Segâ€“Sex, 08:00â€“17:00 CAT
                   </p>
                 </div>
               </div>
@@ -852,11 +852,11 @@ export function ProfileScreen({
 
             <div className="overflow-y-auto space-y-3 pr-0.5 flex-1">
               <div className="grid grid-cols-2 gap-2 text-[11.5px]">
-                <div className="p-2.5 rounded-xl bg-surface-container-low">
+                <div className="p-2.5 rounded-[10px] bg-surface-container-low">
                   <span className="text-on-surface-variant block">WhatsApp Suporte</span>
                   <strong className="text-on-surface tabular-nums">+258 84 000 1234</strong>
                 </div>
-                <div className="p-2.5 rounded-xl bg-surface-container-low">
+                <div className="p-2.5 rounded-[10px] bg-surface-container-low">
                   <span className="text-on-surface-variant block">E-mail Oficial</span>
                   <strong className="text-on-surface break-all">suporte@fintrack.co.mz</strong>
                 </div>
@@ -864,7 +864,7 @@ export function ProfileScreen({
 
               {supportError && (
                 <div
-                  className="p-2.5 rounded-xl bg-error-container text-on-error-container text-[12px] font-medium"
+                  className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[12px] font-medium"
                   role="alert"
                 >
                   {supportError}
@@ -881,15 +881,15 @@ export function ProfileScreen({
                       Categoria
                     </label>
                     <select
-                      className="w-full h-9 px-2.5 rounded-xl bg-surface-container-low text-on-surface text-[12.5px] cursor-pointer"
+                      className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-low text-on-surface text-[12.5px] cursor-pointer"
                       id="supCat"
                       onChange={(e) => setSupportCategory(e.target.value)}
                       value={supportCategory}
                     >
                       <option value="Conta e Acesso">Conta e Acesso</option>
-                      <option value="Transações & M-Pesa">Transações & M-Pesa</option>
-                      <option value="Relatórios PDF/CSV">Relatórios PDF/CSV</option>
-                      <option value="Sugestão ou Erro">Sugestão ou Erro</option>
+                      <option value="TransaÃ§Ãµes & M-Pesa">TransaÃ§Ãµes & M-Pesa</option>
+                      <option value="RelatÃ³rios PDF/CSV">RelatÃ³rios PDF/CSV</option>
+                      <option value="SugestÃ£o ou Erro">SugestÃ£o ou Erro</option>
                     </select>
                   </div>
                   <div className="space-y-1">
@@ -900,13 +900,13 @@ export function ProfileScreen({
                       Responder via
                     </label>
                     <select
-                      className="w-full h-9 px-2.5 rounded-xl bg-surface-container-low text-on-surface text-[12.5px] cursor-pointer"
+                      className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-low text-on-surface text-[12.5px] cursor-pointer"
                       id="supChannel"
                       onChange={(e) => setSupportChannel(e.target.value)}
                       value={supportChannel}
                     >
                       <option value="WhatsApp">WhatsApp</option>
-                      <option value="Chamada Telefónica">Chamada</option>
+                      <option value="Chamada TelefÃ³nica">Chamada</option>
                       <option value="E-mail">E-mail</option>
                     </select>
                   </div>
@@ -920,10 +920,10 @@ export function ProfileScreen({
                     Assunto
                   </label>
                   <input
-                    className="w-full h-10 px-3 rounded-xl bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full h-10 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30"
                     id="supSubject"
                     onChange={(e) => setSupportSubject(e.target.value)}
-                    placeholder="Ex: Dúvida sobre sincronização de saldo"
+                    placeholder="Ex: DÃºvida sobre sincronizaÃ§Ã£o de saldo"
                     required
                     type="text"
                     value={supportSubject}
@@ -938,7 +938,7 @@ export function ProfileScreen({
                     Mensagem
                   </label>
                   <textarea
-                    className="w-full min-h-[84px] p-3 rounded-xl bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                    className="w-full min-h-[84px] p-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
                     id="supMessage"
                     onChange={(e) => setSupportMessage(e.target.value)}
                     placeholder="Descreva como podemos ajudar..."
@@ -948,7 +948,7 @@ export function ProfileScreen({
                 </div>
 
                 <button
-                  className="w-full h-10 rounded-xl bg-primary text-on-primary text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full h-10 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   disabled={sendingSupport}
                   type="submit"
                 >
@@ -965,7 +965,7 @@ export function ProfileScreen({
                   {recentTickets.slice(0, 3).map((t) => (
                     <div
                       key={t.id}
-                      className="p-2 rounded-xl bg-surface-container-low flex items-center justify-between gap-2 text-[11.5px]"
+                      className="p-2 rounded-[10px] bg-surface-container-low flex items-center justify-between gap-2 text-[11.5px]"
                     >
                       <div className="min-w-0">
                         <span className="font-bold text-primary block">{t.code}</span>

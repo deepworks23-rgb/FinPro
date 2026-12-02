@@ -66,9 +66,9 @@ function formatAnnouncementTime(isoString: string): string {
     const diffMs = now.getTime() - d.getTime();
     const diffMinutes = Math.floor(diffMs / (1000 * 60));
     if (diffMinutes < 2) return 'Agora mesmo';
-    if (diffMinutes < 60) return `Há ${diffMinutes} min`;
+    if (diffMinutes < 60) return `HÃ¡ ${diffMinutes} min`;
     const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return `Há ${diffHours}h`;
+    if (diffHours < 24) return `HÃ¡ ${diffHours}h`;
     return d.toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short' });
   } catch {
     return 'Recente';
@@ -112,7 +112,7 @@ export function AnnouncementBanner({
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-[6px] text-[10px] font-black tracking-wider uppercase ${config.badgeBg}`}
+                      className={`px-2 py-0.5 rounded-[10px] text-[10px] font-black tracking-wider uppercase ${config.badgeBg}`}
                     >
                       {config.badgeLabel}
                     </span>
@@ -139,10 +139,10 @@ export function AnnouncementBanner({
                         <button
                           type="button"
                           onClick={onOpenPricing}
-                          className="px-2.5 py-1 rounded-[8px] bg-surface-container-lowest font-bold text-[11.5px] shadow-xs hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-[10px] bg-surface-container-lowest font-bold text-[11.5px] shadow-xs hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <AppIcon name="verified" className="text-[14px]" />
-                          <span>Ver Planos Disponíveis</span>
+                          <span>Ver Planos DisponÃ­veis</span>
                         </button>
                       )
                     ) : null}
@@ -154,7 +154,7 @@ export function AnnouncementBanner({
                         <button
                           type="button"
                           onClick={onOpenSupport}
-                          className="px-2.5 py-1 rounded-[8px] bg-surface-container-lowest font-bold text-[11.5px] shadow-xs hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-[10px] bg-surface-container-lowest font-bold text-[11.5px] shadow-xs hover:bg-surface-container transition-colors cursor-pointer flex items-center gap-1"
                         >
                           <AppIcon name="support_agent" className="text-[14px]" />
                           <span>Falar com Suporte</span>
@@ -169,7 +169,7 @@ export function AnnouncementBanner({
               <button
                 type="button"
                 onClick={() => onDismiss(item.id)}
-                className="w-7 h-7 rounded-[8px] bg-black/5 hover:bg-black/10 flex items-center justify-center shrink-0 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+                className="w-7 h-7 rounded-[10px] bg-black/5 hover:bg-black/10 flex items-center justify-center shrink-0 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
                 title="Dispensar aviso"
                 aria-label="Dispensar comunicado"
               >

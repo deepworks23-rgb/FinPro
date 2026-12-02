@@ -18,31 +18,31 @@ const SCREEN_TIPS: Partial<Record<AppScreen, ScreenTipDefinition>> = {
     screen: 'dashboard-inicio',
     title: 'Dica: Sincronize M-Pesa e e-Mola por SMS',
     description:
-      'Use "Sincronizar SMS" em Carteiras Móveis para colar os SMS de confirmação. O FinTrack cria o lançamento e atualiza o saldo real automaticamente.',
+      'Use "Sincronizar SMS" em Carteiras MÃƒÂ³veis para colar os SMS de confirmaÃƒÂ§ÃƒÂ£o. O FinTrack cria o lanÃƒÂ§amento e atualiza o saldo real automaticamente.',
     manualSection: 'carteiras',
   },
   transacoes: {
     id: 'tip_transactions_filters',
     screen: 'transacoes',
-    title: 'Dica: Filtre por Data, Mês, Ano ou Estado',
+    title: 'Dica: Filtre por Data, MÃƒÂªs, Ano ou Estado',
     description:
-      'Toque no estado de qualquer lançamento para alternar entre Concluído e Pendente, ou filtre por dia específico, mês e ano.',
+      'Toque no estado de qualquer lanÃƒÂ§amento para alternar entre ConcluÃƒÂ­do e Pendente, ou filtre por dia especÃƒÂ­fico, mÃƒÂªs e ano.',
     manualSection: 'transacoes',
   },
   orcamentos: {
     id: 'tip_budgets_limits',
     screen: 'orcamentos',
-    title: 'Dica: Tetos por categoria e metas de poupança',
+    title: 'Dica: Tetos por categoria e metas de poupanÃƒÂ§a',
     description:
-      'Cada despesa concluída atualiza a barra de orçamento do período selecionado e dispara alertas ao atingir 80% ou 100%.',
+      'Cada despesa concluÃƒÂ­da atualiza a barra de orÃƒÂ§amento do perÃƒÂ­odo selecionado e dispara alertas ao atingir 80% ou 100%.',
     manualSection: 'orcamentos',
   },
   relatorios: {
     id: 'tip_reports_export',
     screen: 'relatorios',
-    title: 'Dica: Exporte relatórios profissionais em PDF ou CSV',
+    title: 'Dica: Exporte relatÃƒÂ³rios profissionais em PDF ou CSV',
     description:
-      'Selecione Data, Mês e Ano ou um período personalizado e gere um extrato PDF ou CSV pronto para Excel.',
+      'Selecione Data, MÃƒÂªs e Ano ou um perÃƒÂ­odo personalizado e gere um extrato PDF ou CSV pronto para Excel.',
     manualSection: 'relatorios',
   },
   perfil: {
@@ -102,8 +102,8 @@ export function ContextualTipCard({
 
   return (
     <aside
-      aria-label="Dica rápida"
-      className="fixed bottom-22 right-3 sm:right-6 md:bottom-6 z-40 w-[calc(100vw-24px)] max-w-[350px] rounded-2xl bg-surface-container-lowest/95 backdrop-blur-md border border-primary/25 p-3.5 shadow-2xl animate-fade-in"
+      aria-label="Dica rÃƒÂ¡pida"
+      className="fixed bottom-22 right-3 sm:right-6 md:bottom-6 z-40 w-[calc(100vw-24px)] max-w-[350px] rounded-[10px] bg-surface-container-lowest/95 backdrop-blur-md border border-primary/25 p-3.5 shadow-2xl animate-fade-in"
       role="dialog"
     >
       <div className="flex items-start gap-2.5">
@@ -130,14 +130,14 @@ export function ContextualTipCard({
           </p>
           <div className="flex items-center justify-end gap-2 mt-3">
             <button
-              className="h-8 px-2.5 rounded-[8px] bg-primary-fixed/70 hover:bg-primary-fixed text-primary text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              className="h-8 px-2.5 rounded-[10px] bg-primary-fixed/70 hover:bg-primary-fixed text-primary text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
               onClick={() => onOpenManualSection(tip.manualSection)}
               type="button"
             >
               Ver no Manual
             </button>
             <button
-              className="h-8 px-3 rounded-[8px] bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              className="h-8 px-3 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
               onClick={() => {
                 setVisible(false);
                 onDismissTip(tip.id);

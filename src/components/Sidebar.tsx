@@ -44,9 +44,9 @@ export function Sidebar({
     icon: string;
   }> = [
     { screen: 'dashboard-inicio', label: 'Painel Geral', icon: 'dashboard' },
-    { screen: 'transacoes', label: 'Extrato & Transações', icon: 'receipt_long' },
-    { screen: 'orcamentos', label: 'Metas & Orçamentos', icon: 'pie_chart' },
-    { screen: 'relatorios', label: 'Relatórios & Análise', icon: 'analytics' },
+    { screen: 'transacoes', label: 'Extrato & TransaÃ§Ãµes', icon: 'receipt_long' },
+    { screen: 'orcamentos', label: 'Metas & OrÃ§amentos', icon: 'pie_chart' },
+    { screen: 'relatorios', label: 'RelatÃ³rios & AnÃ¡lise', icon: 'analytics' },
     { screen: 'perfil', label: 'Meu Perfil & Conta', icon: 'person' },
   ];
 
@@ -60,7 +60,7 @@ export function Sidebar({
 
   navItems.push({
     screen: 'landing',
-    label: 'Página Pública (Site)',
+    label: 'PÃ¡gina PÃºblica (Site)',
     icon: 'public',
   });
 
@@ -73,7 +73,7 @@ export function Sidebar({
     >
       {/* 1. Brand Logo */}
       <div className="h-16 px-6 flex items-center gap-3 border-b border-surface-container/60 shrink-0">
-        <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
+        <div className="w-10 h-10 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
           <AppIcon name="account_balance_wallet" className="text-[22px]" filled />
         </div>
         <div className="min-w-0">
@@ -81,20 +81,20 @@ export function Sidebar({
             FinTrack
           </span>
           <span className="text-[11px] font-medium text-on-surface-variant block leading-tight">
-            Gestão Financeira
+            GestÃ£o Financeira
           </span>
         </div>
       </div>
 
-      {/* 2. Primary CTA: Nova Transação */}
+      {/* 2. Primary CTA: Nova TransaÃ§Ã£o */}
       <div className="p-4 pb-2 shrink-0">
         <button
-          className="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
           onClick={onOpenNewTransaction}
           type="button"
         >
           <AppIcon name="add" className="text-[20px]" />
-          <span>Nova Transação</span>
+          <span>Nova TransaÃ§Ã£o</span>
         </button>
       </div>
 
@@ -106,7 +106,7 @@ export function Sidebar({
             <button
               key={item.screen}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer ${
+              className={`w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer ${
                 isActive
                   ? 'bg-primary-fixed text-primary font-bold shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -130,7 +130,7 @@ export function Sidebar({
         })}
 
         <button
-          className="w-full h-11 px-3.5 rounded-xl flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+          className="w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
           onClick={() => onNavigate('manual')}
           type="button"
         >
@@ -143,10 +143,10 @@ export function Sidebar({
       <div className="p-4 border-t border-surface-container/70 flex flex-col gap-3 shrink-0 bg-surface-container-low/30">
         {/* Currency Switcher & Notifications Row */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-xl border border-surface-container/80 text-[12px]">
+          <div className="flex items-center gap-1.5 bg-surface-container-lowest px-2.5 py-1.5 rounded-[10px] border border-surface-container/80 text-[12px]">
             <span className="text-[11px] font-semibold text-on-surface-variant">Moeda:</span>
             <button
-              className={`px-2 py-0.5 rounded-md font-bold text-[11px] transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-[10px] font-bold text-[11px] transition-colors cursor-pointer ${
                 currency === 'MZN'
                   ? 'bg-primary text-on-primary shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -157,7 +157,7 @@ export function Sidebar({
               MZN
             </button>
             <button
-              className={`px-2 py-0.5 rounded-md font-bold text-[11px] transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-[10px] font-bold text-[11px] transition-colors cursor-pointer ${
                 currency === 'USD'
                   ? 'bg-primary text-on-primary shadow-xs'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -170,8 +170,8 @@ export function Sidebar({
           </div>
 
           <button
-            aria-label="Abrir Notificações"
-            className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors cursor-pointer border border-surface-container/80 ${
+            aria-label="Abrir NotificaÃ§Ãµes"
+            className={`relative w-9 h-9 rounded-[10px] flex items-center justify-center transition-colors cursor-pointer border border-surface-container/80 ${
               hasCriticalAlert
                 ? 'bg-error-container text-tertiary'
                 : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
@@ -190,10 +190,10 @@ export function Sidebar({
 
         {/* SaaS Subscription Plan Indicator or Admin Role */}
         {user.isAdmin ? (
-          <div className="p-2.5 rounded-xl bg-primary-fixed/30 border border-primary/20 flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-[10px] bg-primary-fixed/30 border border-primary/20 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider block">
-                Privilégio
+                PrivilÃ©gio
               </span>
               <span className="text-[12px] font-black text-primary flex items-center gap-1 uppercase tracking-wide">
                 <AppIcon name="verified_user" className="text-[14px]" />
@@ -201,7 +201,7 @@ export function Sidebar({
               </span>
             </div>
             <button
-              className="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap shadow-xs hover:bg-primary-container"
+              className="px-2.5 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap shadow-xs hover:bg-primary-container"
               onClick={() => onNavigate('admin')}
               type="button"
             >
@@ -209,7 +209,7 @@ export function Sidebar({
             </button>
           </div>
         ) : (
-          <div className="p-2.5 rounded-xl bg-surface-container-low border border-primary/15 flex items-center justify-between gap-2">
+          <div className="p-2.5 rounded-[10px] bg-surface-container-low border border-primary/15 flex items-center justify-between gap-2">
             <div className="min-w-0">
               <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider block">
                 Plano FinPro
@@ -223,7 +223,7 @@ export function Sidebar({
               </span>
             </div>
             <button
-              className="px-2.5 py-1 rounded-lg bg-primary-fixed hover:bg-primary-fixed-dim text-primary text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap"
+              className="px-2.5 py-1 rounded-[10px] bg-primary-fixed hover:bg-primary-fixed-dim text-primary text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap"
               onClick={onOpenPricing}
               type="button"
             >
@@ -234,7 +234,7 @@ export function Sidebar({
 
         {onInstallApp && (
           <button
-            className="w-full py-2 px-3 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-surface-container/80 text-[12px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2 px-3 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-surface-container/80 text-[12px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
             onClick={onInstallApp}
             type="button"
           >
@@ -273,8 +273,8 @@ export function Sidebar({
           </button>
 
           <button
-            aria-label="Terminar Sessão"
-            className="w-8 h-8 rounded-lg text-on-surface-variant hover:text-tertiary hover:bg-error-container/40 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label="Terminar SessÃ£o"
+            className="w-8 h-8 rounded-[10px] text-on-surface-variant hover:text-tertiary hover:bg-error-container/40 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             onClick={onLogout}
             title="Sair da conta"
             type="button"

@@ -23,12 +23,12 @@ interface HeaderProps {
 }
 
 const SCREEN_TITLES: Record<AppScreen, string> = {
-  landing: 'Página Inicial FinTrack',
-  login: 'Autenticação',
+  landing: 'PÃ¡gina Inicial FinTrack',
+  login: 'AutenticaÃ§Ã£o',
   'dashboard-inicio': 'Painel Geral',
-  transacoes: 'Extrato de Transações',
-  orcamentos: 'Metas e Orçamentos',
-  relatorios: 'Relatórios Financeiros',
+  transacoes: 'Extrato de TransaÃ§Ãµes',
+  orcamentos: 'Metas e OrÃ§amentos',
+  relatorios: 'RelatÃ³rios Financeiros',
   perfil: 'Meu Perfil',
   admin: 'Painel Administrativo SaaS',
   manual: 'Manual de Uso',
@@ -87,13 +87,13 @@ export function Header({
           <div className="flex items-center gap-3">
             {/* SaaS Subscription Badge or Admin Badge */}
             {isAdmin ? (
-              <span className="h-9 px-3 rounded-xl flex items-center gap-1.5 text-[11px] font-black bg-primary-fixed text-primary border border-primary/25 shadow-xs uppercase tracking-wider">
+              <span className="h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[11px] font-black bg-primary-fixed text-primary border border-primary/25 shadow-xs uppercase tracking-wider">
                 <AppIcon name="admin_panel_settings" className="text-[17px]" />
                 <span>Admin Master</span>
               </span>
             ) : (
               <button
-                className={`h-9 px-3 rounded-xl flex items-center gap-1.5 text-[11.5px] font-bold transition-all cursor-pointer shadow-xs ${
+                className={`h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[11.5px] font-bold transition-all cursor-pointer shadow-xs ${
                   subscriptionPlan === 'business'
                     ? 'bg-amber-100 text-amber-900 border border-amber-300'
                     : subscriptionPlan === 'pro'
@@ -109,7 +109,7 @@ export function Header({
                     ? 'EMPRESAS'
                     : subscriptionPlan === 'pro'
                       ? 'PRO'
-                      : 'GRÁTIS'}
+                      : 'GRÃTIS'}
                 </span>
               </button>
             )}
@@ -120,13 +120,13 @@ export function Header({
                 Selecionar moeda
               </label>
               <select
-                className="appearance-none bg-surface-container-low hover:bg-surface-container text-on-surface text-[12px] font-bold pl-3 pr-7 h-9 rounded-xl ring-1 ring-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer"
+                className="appearance-none bg-surface-container-low hover:bg-surface-container text-on-surface text-[12px] font-bold pl-3 pr-7 h-9 rounded-[10px] ring-1 ring-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-colors cursor-pointer"
                 id="desktop-currency-selector"
                 onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
                 value={currency}
               >
                 <option value="MZN">MZN (Meticais)</option>
-                <option value="USD">USD (Dólares)</option>
+                <option value="USD">USD (DÃ³lares)</option>
               </select>
               <AppIcon
                 name="expand_more"
@@ -136,8 +136,8 @@ export function Header({
 
             {/* Notifications Button */}
             <button
-              aria-label="Notificações"
-              className={`relative w-9 h-9 flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
+              aria-label="NotificaÃ§Ãµes"
+              className={`relative w-9 h-9 flex items-center justify-center rounded-[10px] transition-colors cursor-pointer ${
                 hasCriticalAlert || balanceAlertStatus === 'critical'
                   ? 'bg-error-container/80 text-tertiary hover:bg-error-container'
                   : balanceAlertStatus === 'warning'
@@ -161,7 +161,7 @@ export function Header({
             {/* User Profile Pill */}
             <button
               aria-label="Abrir Perfil"
-              className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group"
+              className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-[10px] bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer group"
               onClick={onOpenProfile}
               type="button"
             >
@@ -217,12 +217,12 @@ export function Header({
               {headerDateLabel}
             </span>
             <h1 className="text-[16px] text-on-surface font-bold tracking-tight leading-snug">
-              Olá, {firstName}
+              OlÃ¡, {firstName}
             </h1>
           </div>
         )}
 
-        {/* Seletor de Moeda + Notificações + Avatar */}
+        {/* Seletor de Moeda + NotificaÃ§Ãµes + Avatar */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="relative">
             <label className="sr-only" htmlFor="currency-selector">
@@ -244,7 +244,7 @@ export function Header({
           </div>
 
           <button
-            aria-label="Notificações"
+            aria-label="NotificaÃ§Ãµes"
             className={`relative w-8 h-8 flex items-center justify-center rounded-full transition-colors cursor-pointer ${
               hasCriticalAlert || balanceAlertStatus === 'critical'
                 ? 'bg-error-container/60 text-tertiary hover:bg-error-container'
@@ -267,7 +267,7 @@ export function Header({
           </button>
 
           <button
-            aria-label="Abrir Página de Perfil"
+            aria-label="Abrir PÃ¡gina de Perfil"
             className={`w-8 h-8 rounded-full overflow-hidden ring-2 transition-all cursor-pointer shrink-0 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[11px] ${
               screen === 'perfil'
                 ? 'ring-primary'

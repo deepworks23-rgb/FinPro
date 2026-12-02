@@ -140,7 +140,7 @@ export function DashboardScreen({
 
   const formatSigned = (val: number, sign: '' | '+' | '-') => {
     if (isBalanceHidden) {
-      return sign === '' ? '••••••••' : `${sign}••••`;
+      return sign === '' ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : `${sign}Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢`;
     }
     return `${sign}${formatMoney(val, currency)}`;
   };
@@ -166,11 +166,11 @@ export function DashboardScreen({
   return (
     <div className="flex flex-col w-full space-y-4 pb-2">
       {/* Card Principal de Saldo Total */}
-      <section className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm relative overflow-hidden flex flex-col gap-2.5">
+      <section className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm relative overflow-hidden flex flex-col gap-2.5">
         <div className="absolute -right-12 -top-12 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-center justify-between gap-2 relative z-10">
           <span className="text-[12px] font-semibold text-on-surface-variant">
-            Saldo Total Líquido
+            Saldo Total LÃƒÂ­quido
           </span>
           <button
             aria-label={isBalanceHidden ? 'Mostrar valores' : 'Ocultar valores'}
@@ -196,11 +196,11 @@ export function DashboardScreen({
             data-testid="total-balance"
           >
             {isBalanceHidden
-              ? '••••••••'
+              ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢'
               : `${summary.netBalance < 0 ? '-' : ''}${formatMoney(Math.abs(summary.netBalance), currency)}`}
           </span>
           <span
-            className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[11px] font-bold whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-[10px] text-[11px] font-bold whitespace-nowrap shrink-0 ${
               momDelta.isPositive
                 ? 'bg-secondary-container text-on-secondary-container'
                 : 'bg-error-container text-on-error-container'
@@ -213,7 +213,7 @@ export function DashboardScreen({
 
         {(isCriticalBalance || isLowBalance) && (
           <button
-            className={`relative z-10 w-full text-left px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${
+            className={`relative z-10 w-full text-left px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 text-[11px] font-semibold cursor-pointer transition-opacity hover:opacity-90 ${
               isCriticalBalance
                 ? 'bg-error-container/70 text-on-error-container'
                 : 'bg-amber-100 text-amber-900'
@@ -225,8 +225,8 @@ export function DashboardScreen({
               <AppIcon name="warning" className="text-[15px] shrink-0" />
               <span className="break-words">
                 {isCriticalBalance
-                  ? 'Alerta crítico: saldo atingiu limite definido'
-                  : `Saldo a esgotar (margem: ${isBalanceHidden ? '••••' : formatMoney(alertSettings.lowBalanceThreshold, currency)})`}
+                  ? 'Alerta crÃƒÂ­tico: saldo atingiu limite definido'
+                  : `Saldo a esgotar (margem: ${isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : formatMoney(alertSettings.lowBalanceThreshold, currency)})`}
               </span>
             </span>
             <AppIcon name="chevron_right" className="text-[15px] shrink-0" />
@@ -236,7 +236,7 @@ export function DashboardScreen({
         {/* Flex Cards de Resumo */}
         <div className="flex flex-col gap-1.5 pt-0.5 relative z-10 md:grid md:grid-cols-3 md:gap-2.5">
           <div className="flex gap-2 md:contents">
-            <div className="flex-1 min-w-0 bg-surface-container-low p-2.5 rounded-xl flex flex-col justify-between gap-0.5">
+            <div className="flex-1 min-w-0 bg-surface-container-low p-2.5 rounded-[10px] flex flex-col justify-between gap-0.5">
               <div className="flex items-center gap-1 text-secondary text-[11px] font-semibold">
                 <AppIcon name="trending_up" className="text-[14px] shrink-0" />
                 <span className="whitespace-nowrap">Entradas</span>
@@ -249,15 +249,15 @@ export function DashboardScreen({
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.pendingIncome > 0
-                  ? `A receber: ${isBalanceHidden ? '••••' : formatMoney(summary.pendingIncome, currency)}`
+                  ? `A receber: ${isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : formatMoney(summary.pendingIncome, currency)}`
                   : `${summary.incomeCount} no extrato`}
               </span>
             </div>
 
-            <div className="flex-1 min-w-0 bg-surface-container-low p-2.5 rounded-xl flex flex-col justify-between gap-0.5">
+            <div className="flex-1 min-w-0 bg-surface-container-low p-2.5 rounded-[10px] flex flex-col justify-between gap-0.5">
               <div className="flex items-center gap-1 text-tertiary text-[11px] font-semibold">
                 <AppIcon name="trending_down" className="text-[14px] shrink-0" />
-                <span className="whitespace-nowrap">Saídas</span>
+                <span className="whitespace-nowrap">SaÃƒÂ­das</span>
               </div>
               <span
                 className="text-[14.5px] leading-snug tracking-tight text-tertiary font-bold tabular-nums break-words"
@@ -267,21 +267,21 @@ export function DashboardScreen({
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.pendingExpense > 0
-                  ? `A pagar: ${isBalanceHidden ? '••••' : formatMoney(summary.pendingExpense, currency)}`
-                  : `${summary.expenseCount} lançamentos`}
+                  ? `A pagar: ${isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : formatMoney(summary.pendingExpense, currency)}`
+                  : `${summary.expenseCount} lanÃƒÂ§amentos`}
               </span>
             </div>
           </div>
 
-          <div className="bg-primary-fixed/40 px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 md:flex-col md:items-start md:p-2.5 md:justify-between">
+          <div className="bg-primary-fixed/40 px-2.5 py-1.5 rounded-[10px] flex items-center justify-between gap-2 md:flex-col md:items-start md:p-2.5 md:justify-between">
             <div className="flex items-center gap-1.5 text-primary text-[11.5px] font-semibold min-w-0">
               <AppIcon name="savings" className="text-[15px] shrink-0" />
-              <span className="whitespace-nowrap">Poupança do Mês</span>
+              <span className="whitespace-nowrap">PoupanÃƒÂ§a do MÃƒÂªs</span>
             </div>
             <div className="flex items-center gap-1.5 text-[11.5px] shrink-0 whitespace-nowrap md:w-full md:justify-between">
               <span className="font-bold text-primary tabular-nums">{summary.savingRate}%</span>
               <span aria-hidden="true" className="text-primary/50 md:hidden">
-                ·
+                Ã‚Â·
               </span>
               <span className="text-primary/90 font-medium truncate">{savingNote}</span>
             </div>
@@ -289,16 +289,16 @@ export function DashboardScreen({
         </div>
       </section>
 
-      {/* Carteiras Móveis (M-Pesa / e-Mola) */}
-      <section className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2.5">
+      {/* Carteiras MÃƒÂ³veis (M-Pesa / e-Mola) */}
+      <section className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-[8px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
               <AppIcon name="account_balance_wallet" className="text-[16px]" />
             </div>
             <div className="min-w-0">
               <h2 className="text-[13.5px] font-bold text-on-surface leading-tight truncate">
-                Carteiras Móveis
+                Carteiras MÃƒÂ³veis
               </h2>
               <span className="text-[10.5px] text-on-surface-variant block leading-tight">
                 M-Pesa & e-Mola sincronizados por SMS
@@ -321,7 +321,7 @@ export function DashboardScreen({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {wallets.map((wallet) => (
               <button
-                className="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                className="p-2.5 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 key={wallet.id}
                 onClick={onOpenWalletSync}
                 type="button"
@@ -339,7 +339,7 @@ export function DashboardScreen({
                     {wallet.provider}
                   </span>
                   <span className="block text-[14px] font-extrabold text-on-surface tabular-nums truncate">
-                    {isBalanceHidden ? '••••••' : formatMoney(wallet.balance, currency)}
+                    {isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : formatMoney(wallet.balance, currency)}
                   </span>
                 </div>
                 <AppIcon name="chevron_right" className="text-[17px] text-on-surface-variant shrink-0" />
@@ -348,29 +348,29 @@ export function DashboardScreen({
           </div>
         ) : (
           <button
-            className="w-full p-2.5 rounded-xl border border-dashed border-surface-container-high hover:border-primary/40 bg-surface-container-low/50 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            className="w-full p-2.5 rounded-[10px] border border-dashed border-surface-container-high hover:border-primary/40 bg-surface-container-low/50 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
             onClick={onOpenWalletSync}
             type="button"
           >
             <span className="text-[11.5px] text-on-surface-variant">
-              Vincule o seu saldo M-Pesa ou e-Mola ou cole um SMS de confirmação para sincronizar automaticamente.
+              Vincule o seu saldo M-Pesa ou e-Mola ou cole um SMS de confirmaÃƒÂ§ÃƒÂ£o para sincronizar automaticamente.
             </span>
             <AppIcon name="add_circle" className="text-[18px] text-primary shrink-0" />
           </button>
         )}
       </section>
 
-      {/* Ações Rápidas */}
+      {/* AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas */}
       <section className="flex flex-col space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[15px] font-bold text-on-surface">Ações Rápidas</h2>
+          <h2 className="text-[15px] font-bold text-on-surface">AÃƒÂ§ÃƒÂµes RÃƒÂ¡pidas</h2>
           <span className="text-[11px] text-on-surface-variant whitespace-nowrap">
-            Atalhos dinâmicos
+            Atalhos dinÃƒÂ¢micos
           </span>
         </div>
         <div className="grid grid-cols-4 gap-2">
           <button
-            className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
+            className="flex flex-col items-center justify-center py-2 px-1 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
             onClick={() => onOpenNewTransaction('income')}
             type="button"
           >
@@ -383,7 +383,7 @@ export function DashboardScreen({
           </button>
 
           <button
-            className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
+            className="flex flex-col items-center justify-center py-2 px-1 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
             onClick={() => onOpenNewTransaction('expense')}
             type="button"
           >
@@ -396,10 +396,10 @@ export function DashboardScreen({
           </button>
 
           <button
-            className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
+            className="flex flex-col items-center justify-center py-2 px-1 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
             onClick={() => {
               onNavigate('orcamentos');
-              onNotify('Metas orçamentárias sincronizadas!');
+              onNotify('Metas orÃƒÂ§amentÃƒÂ¡rias sincronizadas!');
             }}
             type="button"
           >
@@ -412,7 +412,7 @@ export function DashboardScreen({
           </button>
 
           <button
-            className="flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
+            className="flex flex-col items-center justify-center py-2 px-1 rounded-[10px] bg-surface-container-lowest hover:bg-surface-container active:scale-95 shadow-sm transition-all group cursor-pointer min-w-0"
             onClick={onExportCSV}
             type="button"
           >
@@ -426,10 +426,10 @@ export function DashboardScreen({
         </div>
       </section>
 
-      {/* Linha Analítica Responsiva (Fluxo de Caixa + Despesas por Categoria) */}
+      {/* Linha AnalÃƒÂ­tica Responsiva (Fluxo de Caixa + Despesas por Categoria) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Gráfico de Fluxo de Caixa Interativo (Últimos 6 Meses) */}
-        <section className="lg:col-span-7 bg-surface-container-lowest rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col space-y-2.5">
+        {/* GrÃƒÂ¡fico de Fluxo de Caixa Interativo (ÃƒÅ¡ltimos 6 Meses) */}
+        <section className="lg:col-span-7 bg-surface-container-lowest rounded-[10px] p-3 sm:p-4 shadow-sm flex flex-col space-y-2.5">
           <div className="flex flex-col gap-0.5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[15px] font-bold text-on-surface">Fluxo de Caixa</h3>
@@ -438,18 +438,18 @@ export function DashboardScreen({
                 <span className="w-2 h-2 rounded-full bg-secondary shrink-0" /> Entradas
               </div>
               <div className="flex items-center gap-1 text-[11px] font-semibold text-on-surface-variant whitespace-nowrap">
-                <span className="w-2 h-2 rounded-full bg-error shrink-0" /> Saídas
+                <span className="w-2 h-2 rounded-full bg-error shrink-0" /> SaÃƒÂ­das
               </div>
             </div>
           </div>
           <p className="text-[11.5px] text-on-surface-variant">
-            Toque em um mês para inspecionar em tempo real
+            Toque em um mÃƒÂªs para inspecionar em tempo real
           </p>
         </div>
 
         <div className="relative w-full h-36 flex flex-col justify-end pt-2">
           <svg
-            aria-label="Gráfico de fluxo de caixa dos últimos 6 meses"
+            aria-label="GrÃƒÂ¡fico de fluxo de caixa dos ÃƒÂºltimos 6 meses"
             className="w-full h-full overflow-visible"
             preserveAspectRatio="none"
             viewBox="0 0 320 120"
@@ -541,7 +541,7 @@ export function DashboardScreen({
         </div>
 
         {activeFlowItem && (
-          <div className="bg-surface-container-low rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 flex-wrap text-[11px]">
+          <div className="bg-surface-container-low rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 flex-wrap text-[11px]">
             <span className="font-bold text-primary whitespace-nowrap">
               {activeFlowItem.month}/{activeFlowItem.year}
             </span>
@@ -561,15 +561,15 @@ export function DashboardScreen({
       </section>
 
         {/* Despesas por Categoria Interativo */}
-        <section className="lg:col-span-5 bg-surface-container-lowest rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col space-y-2.5">
+        <section className="lg:col-span-5 bg-surface-container-lowest rounded-[10px] p-3 sm:p-4 shadow-sm flex flex-col space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-[15px] font-bold text-on-surface">Despesas por Categoria</h3>
             <p className="text-[11.5px] text-on-surface-variant">{cycleInfo.monthYearLabel}</p>
           </div>
-          <div className="flex bg-surface-container-low p-0.5 rounded-lg shrink-0 text-[11px] font-semibold">
+          <div className="flex bg-surface-container-low p-0.5 rounded-[10px] shrink-0 text-[11px] font-semibold">
             <button
-              className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+              className={`px-2 py-1 rounded-[10px] cursor-pointer transition-colors ${
                 donutScope === 'all'
                   ? 'bg-surface-container-lowest text-primary shadow-xs'
                   : 'text-on-surface-variant'
@@ -580,7 +580,7 @@ export function DashboardScreen({
               Todas
             </button>
             <button
-              className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+              className={`px-2 py-1 rounded-[10px] cursor-pointer transition-colors ${
                 donutScope === 'completed'
                   ? 'bg-surface-container-lowest text-primary shadow-xs'
                   : 'text-on-surface-variant'
@@ -639,7 +639,7 @@ export function DashboardScreen({
                 return (
                   <button
                     key={item.name}
-                    className={`w-full text-left flex items-center justify-between gap-2 px-1.5 py-1 rounded-lg text-[11.5px] transition-colors cursor-pointer ${
+                    className={`w-full text-left flex items-center justify-between gap-2 px-1.5 py-1 rounded-[10px] text-[11.5px] transition-colors cursor-pointer ${
                       isActive ? 'bg-primary-fixed/50 font-semibold' : 'hover:bg-surface-container-low'
                     }`}
                     onClick={() =>
@@ -654,7 +654,7 @@ export function DashboardScreen({
                     <span className="font-bold text-on-surface shrink-0 tabular-nums">
                       {isActive
                         ? isBalanceHidden
-                          ? '••••'
+                          ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢'
                           : formatMoney(item.amount, currency)
                         : `${item.percentage}%`}
                     </span>
@@ -667,11 +667,11 @@ export function DashboardScreen({
       </section>
     </div>
 
-    {/* Últimas Transações */}
+    {/* ÃƒÅ¡ltimas TransaÃƒÂ§ÃƒÂµes */}
     <section className="flex flex-col space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
-            <h3 className="text-[15px] font-bold text-on-surface">Últimas Transações</h3>
+            <h3 className="text-[15px] font-bold text-on-surface">ÃƒÅ¡ltimas TransaÃƒÂ§ÃƒÂµes</h3>
             <span
               className="text-[12px] text-on-surface-variant font-semibold tabular-nums shrink-0"
               data-testid="trans-count-badge"
@@ -689,28 +689,28 @@ export function DashboardScreen({
         </div>
 
         {sortedRecentTransactions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-6 bg-surface-container-lowest rounded-2xl text-center space-y-2.5">
+          <div className="flex flex-col items-center justify-center p-6 bg-surface-container-lowest rounded-[10px] text-center space-y-2.5">
             <div className="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
               <AppIcon name="receipt_long" className="text-[28px]" />
             </div>
             <div className="flex flex-col">
-              <h4 className="text-[15px] font-bold text-on-surface">Nenhuma transação ainda</h4>
+              <h4 className="text-[15px] font-bold text-on-surface">Nenhuma transaÃƒÂ§ÃƒÂ£o ainda</h4>
               <p className="text-[12px] text-on-surface-variant max-w-xs mt-1">
                 Registre suas despesas ou receitas para manter sua vida financeira nos trilhos.
               </p>
             </div>
             <button
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary text-[12px] font-semibold hover:bg-primary-container active:scale-95 transition-all shadow-md shadow-primary/20 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-primary text-on-primary text-[12px] font-semibold hover:bg-primary-container active:scale-95 transition-all shadow-md shadow-primary/20 cursor-pointer whitespace-nowrap"
               onClick={() => onOpenNewTransaction('income')}
               type="button"
             >
               <AppIcon name="add" className="text-[18px]" /> Adicionar Primeira
-              Transação
+              TransaÃƒÂ§ÃƒÂ£o
             </button>
           </div>
         ) : (
           <div
-            className="bg-surface-container-lowest rounded-2xl shadow-sm divide-y divide-surface-container/60 overflow-hidden"
+            className="bg-surface-container-lowest rounded-[10px] shadow-sm divide-y divide-surface-container/60 overflow-hidden"
             data-testid="dashboard-transactions-list"
           >
             {sortedRecentTransactions.map((item) => {
@@ -734,7 +734,7 @@ export function DashboardScreen({
                 >
                   <button
                     aria-label={`Editar ${item.description}`}
-                    className={`w-9 h-9 rounded-xl ${catConfig.bg} ${catConfig.color} flex items-center justify-center shrink-0 cursor-pointer`}
+                    className={`w-9 h-9 rounded-[10px] ${catConfig.bg} ${catConfig.color} flex items-center justify-center shrink-0 cursor-pointer`}
                     onClick={() => onEditTransaction(item)}
                     type="button"
                   >
@@ -756,7 +756,7 @@ export function DashboardScreen({
                         }`}
                       >
                         {isBalanceHidden
-                          ? '••••'
+                          ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢'
                           : `${sign}${formatMoney(item.amount, currency)}`}
                       </span>
                     </button>
@@ -765,13 +765,13 @@ export function DashboardScreen({
                       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-on-surface-variant min-w-0 flex-1">
                         <span className="shrink-0">{dateDisplay}</span>
                         <span aria-hidden="true" className="shrink-0">
-                          ·
+                          Ã‚Â·
                         </span>
                         <span className="break-words">{item.account}</span>
                       </div>
                       <button
                         aria-label={`Alterar status de ${item.description}`}
-                        className={`shrink-0 h-6 px-2 rounded-md font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
+                        className={`shrink-0 h-6 px-2 rounded-[10px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
                           item.status === 'pending'
                             ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
                             : isIncome

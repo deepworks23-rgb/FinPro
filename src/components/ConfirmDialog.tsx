@@ -64,7 +64,7 @@ export function ConfirmDialog({ request, onClose }: ConfirmDialogProps) {
       }}
       role="dialog"
     >
-      <div className="bg-surface-container-lowest rounded-2xl p-4 max-w-xs w-full shadow-2xl flex flex-col items-center text-center gap-3">
+      <div className="bg-surface-container-lowest rounded-[10px] p-4 max-w-xs w-full shadow-2xl flex flex-col items-center text-center gap-3">
         <div
           className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${style.iconWrap}`}
         >
@@ -81,21 +81,21 @@ export function ConfirmDialog({ request, onClose }: ConfirmDialogProps) {
         </div>
 
         {request.details && (
-          <div className="w-full rounded-xl bg-surface-container-low px-3 py-2 text-[12px] font-semibold text-on-surface break-words">
+          <div className="w-full rounded-[10px] bg-surface-container-low px-3 py-2 text-[12px] font-semibold text-on-surface break-words">
             {request.details}
           </div>
         )}
 
         <div className="flex gap-2 w-full pt-0.5">
           <button
-            className="flex-1 h-10 rounded-xl bg-surface-container text-on-surface text-[13px] font-semibold hover:bg-surface-container-high transition-colors cursor-pointer"
+            className="flex-1 h-10 rounded-[10px] bg-surface-container text-on-surface text-[13px] font-semibold hover:bg-surface-container-high transition-colors cursor-pointer"
             onClick={onClose}
             type="button"
           >
             {request.cancelLabel ?? 'Cancelar'}
           </button>
           <button
-            className={`flex-1 h-10 rounded-xl text-[13px] font-semibold active:scale-95 transition-all cursor-pointer ${style.confirmBtn}`}
+            className={`flex-1 h-10 rounded-[10px] text-[13px] font-semibold active:scale-95 transition-all cursor-pointer ${style.confirmBtn}`}
             onClick={() => {
               const run = request.onConfirm;
               onClose();

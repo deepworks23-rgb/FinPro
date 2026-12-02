@@ -124,6 +124,14 @@
   --text-currency-standard: 16px;
   --text-currency-standard--line-height: 22px;
   --text-currency-standard--font-weight: 600;
+
+  /* Global Border Radius Standard (10px) */
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
 }
 
 @layer base {

@@ -88,7 +88,7 @@ export function WalletSyncModal({
   const handleConfirmSmsSync = () => {
     const fresh = itemsWithStatus.filter((i) => !i.isDuplicate);
     if (fresh.length === 0) {
-      onNotify('Nenhum SMS novo válido encontrado para sincronizar.');
+      onNotify('Nenhum SMS novo vÃƒÂ¡lido encontrado para sincronizar.');
       return;
     }
 
@@ -110,7 +110,7 @@ export function WalletSyncModal({
           : `Sincronizado via SMS ${item.provider}`,
     }));
 
-    // Atualizar ou criar carteiras móveis com base nos SMS importados
+    // Atualizar ou criar carteiras mÃƒÂ³veis com base nos SMS importados
     const nextWallets = [...wallets];
     const nowIso = now.toISOString();
 
@@ -153,7 +153,7 @@ export function WalletSyncModal({
     e.preventDefault();
     const numericBalance = Number.parseFloat(balanceInput.replace(',', '.'));
     if (!Number.isFinite(numericBalance) || numericBalance < 0) {
-      onNotify('Informe um saldo inicial válido (ex: 2500.00).');
+      onNotify('Informe um saldo inicial vÃƒÂ¡lido (ex: 2500.00).');
       return;
     }
 
@@ -197,12 +197,12 @@ export function WalletSyncModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in"
       role="dialog"
     >
-      <div className="w-full max-w-2xl bg-surface-container-lowest rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto space-y-4">
+      <div className="w-full max-w-2xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto space-y-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[10.5px] font-bold uppercase tracking-wider mb-1">
-              <AppIcon name="account_balance_wallet" className="text-[13px]" /> Carteiras Móveis
+              <AppIcon name="account_balance_wallet" className="text-[13px]" /> Carteiras MÃƒÂ³veis
             </div>
             <h2
               className="text-[18px] sm:text-[20px] font-bold text-on-surface tracking-tight"
@@ -211,7 +211,7 @@ export function WalletSyncModal({
               Sincronizar M-Pesa & e-Mola
             </h2>
             <p className="text-[12px] text-on-surface-variant mt-0.5">
-              Cole os SMS de confirmação recebidos para atualizar o saldo real e registar transações automaticamente.
+              Cole os SMS de confirmaÃƒÂ§ÃƒÂ£o recebidos para atualizar o saldo real e registar transaÃƒÂ§ÃƒÂµes automaticamente.
             </p>
           </div>
           <button
@@ -225,7 +225,7 @@ export function WalletSyncModal({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface-container-low">
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-[10px] bg-surface-container-low">
           <button
             className={`h-9 rounded-[10px] text-[12.5px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'sms'
@@ -273,10 +273,10 @@ export function WalletSyncModal({
             {itemsWithStatus.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11.5px] font-bold text-on-surface-variant">
-                  <span>Pré-visualização ({newItemsCount} novos)</span>
+                  <span>PrÃƒÂ©-visualizaÃƒÂ§ÃƒÂ£o ({newItemsCount} novos)</span>
                   {itemsWithStatus.some((i) => i.isDuplicate) && (
                     <span className="text-amber-700">
-                      Duplicados por referência serão ignorados
+                      Duplicados por referÃƒÂªncia serÃƒÂ£o ignorados
                     </span>
                   )}
                 </div>
@@ -306,7 +306,7 @@ export function WalletSyncModal({
                           </span>
                           {item.isDuplicate && (
                             <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">
-                              Já registado
+                              JÃƒÂ¡ registado
                             </span>
                           )}
                         </div>
@@ -395,7 +395,7 @@ export function WalletSyncModal({
                     </div>
                     <button
                       aria-label={`Remover carteira ${w.provider}`}
-                      className="w-8 h-8 rounded-[8px] bg-error-container/60 text-on-error-container hover:bg-error-container flex items-center justify-center cursor-pointer"
+                      className="w-8 h-8 rounded-[10px] bg-error-container/60 text-on-error-container hover:bg-error-container flex items-center justify-center cursor-pointer"
                       onClick={() => handleRemoveWallet(w.id)}
                       type="button"
                     >
@@ -406,11 +406,11 @@ export function WalletSyncModal({
               </div>
             ) : (
               <div className="p-4 rounded-[10px] bg-surface-container-low text-center text-[12px] text-on-surface-variant">
-                Nenhuma carteira móvel vinculada ainda. Adicione abaixo ou importe um SMS.
+                Nenhuma carteira mÃƒÂ³vel vinculada ainda. Adicione abaixo ou importe um SMS.
               </div>
             )}
 
-            {/* Formulário para vincular / atualizar saldo */}
+            {/* FormulÃƒÂ¡rio para vincular / atualizar saldo */}
             <form
               className="p-3.5 rounded-[10px] bg-surface-container-low/70 border border-surface-container space-y-3"
               onSubmit={handleSaveWalletSubmit}
@@ -437,7 +437,7 @@ export function WalletSyncModal({
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold text-on-surface-variant block mb-1">
-                    Nº Telemóvel (opcional)
+                    NÃ‚Âº TelemÃƒÂ³vel (opcional)
                   </label>
                   <input
                     className="w-full h-10 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-on-surface text-[12.5px] focus:outline-none focus:ring-2 focus:ring-primary/25"

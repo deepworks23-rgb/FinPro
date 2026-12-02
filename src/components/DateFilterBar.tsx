@@ -49,7 +49,7 @@ export function DateFilterBar({
           className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[14px] text-primary"
         />
         <select
-          className="w-full h-9 pl-7 pr-6 rounded-xl bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer tabular-nums"
+          className="w-full h-9 pl-7 pr-6 rounded-[10px] bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer tabular-nums"
           id="filterDaySelect"
           onChange={(e) => {
             const val = e.target.value;
@@ -70,17 +70,17 @@ export function DateFilterBar({
         />
       </div>
 
-      {/* Mês */}
+      {/* MÃªs */}
       <div className="relative flex-1 min-w-[120px]">
         <label className="sr-only" htmlFor="filterMonthSelect">
-          Selecionar mês
+          Selecionar mÃªs
         </label>
         <AppIcon
           name="calendar_month"
           className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[15px] text-primary"
         />
         <select
-          className="w-full h-9 pl-8 pr-6 rounded-xl bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
+          className="w-full h-9 pl-8 pr-6 rounded-[10px] bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
           id="filterMonthSelect"
           onChange={(e) => {
             const val = e.target.value;
@@ -107,7 +107,7 @@ export function DateFilterBar({
           Selecionar ano
         </label>
         <select
-          className="w-full h-9 pl-3 pr-6 rounded-xl bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer tabular-nums"
+          className="w-full h-9 pl-3 pr-6 rounded-[10px] bg-surface-container-low text-on-surface text-[12px] font-bold appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer tabular-nums"
           id="filterYearSelect"
           onChange={(e) => {
             const val = e.target.value;
@@ -130,7 +130,7 @@ export function DateFilterBar({
 
       {!isCurrentPeriod && onResetToday && (
         <button
-          className="h-9 px-2.5 rounded-xl bg-primary-fixed text-primary text-[11.5px] font-bold hover:opacity-85 cursor-pointer whitespace-nowrap shrink-0"
+          className="h-9 px-2.5 rounded-[10px] bg-primary-fixed text-primary text-[11.5px] font-bold hover:opacity-85 cursor-pointer whitespace-nowrap shrink-0"
           onClick={onResetToday}
           type="button"
         >

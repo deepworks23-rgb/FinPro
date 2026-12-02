@@ -23,7 +23,7 @@ interface NotificationsModalProps {
 }
 
 function maskCurrencyInText(text: string): string {
-  return text.replace(/-?\d[\d.,]*\s*MT|-?\$\s*\d[\d.,]*/g, '••••');
+  return text.replace(/-?\d[\d.,]*\s*MT|-?\$\s*\d[\d.,]*/g, 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢');
 }
 
 const SEVERITY_STYLES: Record<
@@ -35,14 +35,14 @@ const SEVERITY_STYLES: Record<
     iconBg: 'bg-error-container',
     iconColor: 'text-tertiary',
     badgeBg: 'bg-tertiary-container text-on-tertiary',
-    badgeLabel: 'Crítico',
+    badgeLabel: 'CrÃƒÂ­tico',
   },
   warning: {
     bg: 'bg-amber-50 ring-1 ring-amber-300/60',
     iconBg: 'bg-amber-100',
     iconColor: 'text-amber-800',
     badgeBg: 'bg-amber-200 text-amber-950',
-    badgeLabel: 'Atenção',
+    badgeLabel: 'AtenÃƒÂ§ÃƒÂ£o',
   },
   info: {
     bg: 'bg-surface-container-low',
@@ -56,7 +56,7 @@ const SEVERITY_STYLES: Record<
     iconBg: 'bg-secondary-container/70',
     iconColor: 'text-secondary',
     badgeBg: 'bg-secondary-container text-on-secondary-container',
-    badgeLabel: 'Concluída',
+    badgeLabel: 'ConcluÃƒÂ­da',
   },
 };
 
@@ -117,7 +117,7 @@ export function NotificationsModal({
       icon: 'tune',
       title: 'Guardar Limites de Alerta?',
       message: 'Deseja aplicar estes limites para os alertas em tempo real?',
-      details: `Saldo a esgotar: ${formatMoney(nextLowBase, currency)} · Negativo: ${negFormatted}`,
+      details: `Saldo a esgotar: ${formatMoney(nextLowBase, currency)} Ã‚Â· Negativo: ${negFormatted}`,
       confirmLabel: 'Sim, Guardar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -142,11 +142,11 @@ export function NotificationsModal({
       }}
       role="dialog"
     >
-      <div className="w-full max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+      <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-2.5 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
               <AppIcon name="notifications_active" className="text-[20px]" />
             </div>
             <div className="min-w-0">
@@ -156,13 +156,13 @@ export function NotificationsModal({
               <p className="text-[11.5px] text-on-surface-variant">
                 Saldo atual:{' '}
                 <strong className="text-on-surface tabular-nums">
-                  {isBalanceHidden ? '••••••••' : signedNetText}
+                  {isBalanceHidden ? 'Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢' : signedNetText}
                 </strong>
               </p>
             </div>
           </div>
           <button
-            aria-label="Fechar notificações"
+            aria-label="Fechar notificaÃƒÂ§ÃƒÂµes"
             className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0"
             onClick={onClose}
             type="button"
@@ -172,9 +172,9 @@ export function NotificationsModal({
         </div>
 
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 bg-surface-container-low p-1 rounded-xl shrink-0">
+        <div className="grid grid-cols-2 gap-1.5 bg-surface-container-low p-1 rounded-[10px] shrink-0">
           <button
-            className={`h-8 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`h-8 rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'alerts'
                 ? 'bg-surface-container-lowest text-primary shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
@@ -186,7 +186,7 @@ export function NotificationsModal({
             <span>Alertas ({alerts.length})</span>
           </button>
           <button
-            className={`h-8 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`h-8 rounded-[10px] text-[12px] font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'settings'
                 ? 'bg-surface-container-lowest text-primary shadow-xs'
                 : 'text-on-surface-variant hover:text-on-surface'
@@ -204,7 +204,7 @@ export function NotificationsModal({
             {alerts.length > 0 && unreadCount > 0 && (
               <div className="flex items-center justify-between px-1 text-[11.5px] shrink-0">
                 <span className="text-on-surface-variant font-medium">
-                  {unreadCount} alerta{unreadCount === 1 ? '' : 's'} não lido{unreadCount === 1 ? '' : 's'}
+                  {unreadCount} alerta{unreadCount === 1 ? '' : 's'} nÃƒÂ£o lido{unreadCount === 1 ? '' : 's'}
                 </span>
                 <button
                   className="text-primary font-semibold hover:underline cursor-pointer flex items-center gap-1"
@@ -235,7 +235,7 @@ export function NotificationsModal({
                           {ann.title}
                         </span>
                         <span
-                          className={`text-[9.5px] font-black px-1.5 py-0.5 rounded-[5px] uppercase ${
+                          className={`text-[9.5px] font-black px-1.5 py-0.5 rounded-[10px] uppercase ${
                             ann.severity === 'critical'
                               ? 'bg-rose-100 text-rose-800'
                               : ann.severity === 'warning'
@@ -243,7 +243,7 @@ export function NotificationsModal({
                                 : 'bg-blue-100 text-blue-800'
                           }`}
                         >
-                          {ann.severity === 'critical' ? 'Urgente' : ann.severity === 'warning' ? 'Atenção' : 'Aviso'}
+                          {ann.severity === 'critical' ? 'Urgente' : ann.severity === 'warning' ? 'AtenÃƒÂ§ÃƒÂ£o' : 'Aviso'}
                         </span>
                       </div>
                       <p className="text-[12px] text-on-surface-variant leading-relaxed whitespace-pre-line">
@@ -271,7 +271,7 @@ export function NotificationsModal({
                     Tudo sob controlo em tempo real!
                   </p>
                   <p className="text-[12px] text-on-surface-variant">
-                    Nenhum alerta de saldo, meta, orçamento ou conta pendente no momento.
+                    Nenhum alerta de saldo, meta, orÃƒÂ§amento ou conta pendente no momento.
                   </p>
                 </div>
               ) : (
@@ -281,7 +281,7 @@ export function NotificationsModal({
                   return (
                     <button
                       key={alert.id}
-                      className={`w-full text-left p-2.5 rounded-xl transition-all flex items-start gap-2.5 cursor-pointer ${
+                      className={`w-full text-left p-2.5 rounded-[10px] transition-all flex items-start gap-2.5 cursor-pointer ${
                         style.bg
                       } ${isRead ? 'opacity-65' : ''}`}
                       onClick={() => {
@@ -292,7 +292,7 @@ export function NotificationsModal({
                       type="button"
                     >
                       <div
-                        className={`w-9 h-9 rounded-lg ${style.iconBg} ${style.iconColor} flex items-center justify-center shrink-0 mt-0.5`}
+                        className={`w-9 h-9 rounded-[10px] ${style.iconBg} ${style.iconColor} flex items-center justify-center shrink-0 mt-0.5`}
                       >
                         <AppIcon name={alert.icon} className="text-[18px]" />
                       </div>
@@ -321,7 +321,7 @@ export function NotificationsModal({
           </>
         ) : (
           <form className="space-y-3 overflow-y-auto pr-0.5 flex-1" onSubmit={handleSaveThresholds}>
-            <div className="p-3 rounded-xl bg-surface-container-low space-y-2">
+            <div className="p-3 rounded-[10px] bg-surface-container-low space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   className="text-[12px] font-bold text-on-surface"
@@ -332,7 +332,7 @@ export function NotificationsModal({
                 <span className="text-[10.5px] text-amber-800 font-semibold">Aviso preventivo</span>
               </div>
               <input
-                className="w-full h-10 px-3 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25"
+                className="w-full h-10 px-3 rounded-[10px] bg-surface-container-lowest text-on-surface text-[14px] font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25"
                 id="lowBalanceThresholdInput"
                 onChange={(e) => setLowBalanceInput(e.target.value)}
                 step="any"
@@ -345,7 +345,7 @@ export function NotificationsModal({
                   return (
                     <button
                       key={valBase}
-                      className="px-2 py-0.5 rounded-md bg-surface-container-lowest text-[11px] font-semibold text-primary hover:bg-primary-fixed cursor-pointer"
+                      className="px-2 py-0.5 rounded-[10px] bg-surface-container-lowest text-[11px] font-semibold text-primary hover:bg-primary-fixed cursor-pointer"
                       onClick={() => setLowBalanceInput(String(displayVal))}
                       type="button"
                     >
@@ -356,7 +356,7 @@ export function NotificationsModal({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-error-container/25 ring-1 ring-error/15 space-y-2">
+            <div className="p-3 rounded-[10px] bg-error-container/25 ring-1 ring-error/15 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <label
                   className="text-[12px] font-bold text-on-surface"
@@ -364,10 +364,10 @@ export function NotificationsModal({
                 >
                   Limite de Valor Negativo ({cfg.symbol})
                 </label>
-                <span className="text-[10.5px] text-tertiary font-semibold">Alerta crítico</span>
+                <span className="text-[10.5px] text-tertiary font-semibold">Alerta crÃƒÂ­tico</span>
               </div>
               <input
-                className="w-full h-10 px-3 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-error/30"
+                className="w-full h-10 px-3 rounded-[10px] bg-surface-container-lowest text-on-surface text-[14px] font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-error/30"
                 id="negativeThresholdInput"
                 onChange={(e) => setNegativeLimitInput(e.target.value)}
                 placeholder="Ex: -2000 ou 0"
@@ -376,7 +376,7 @@ export function NotificationsModal({
                 value={negativeLimitInput}
               />
               <p className="text-[11px] text-on-surface-variant leading-snug">
-                Dispara alerta crítico quando o saldo atingir ou ficar abaixo de{' '}
+                Dispara alerta crÃƒÂ­tico quando o saldo atingir ou ficar abaixo de{' '}
                 <strong className="text-tertiary">{signedNegPreview}</strong> (pode usar valores
                 negativos como -1.000 ou -5.000).
               </p>
@@ -387,7 +387,7 @@ export function NotificationsModal({
                   return (
                     <button
                       key={valBase}
-                      className="px-2 py-0.5 rounded-md bg-surface-container-lowest text-[11px] font-semibold text-tertiary hover:bg-error-container cursor-pointer"
+                      className="px-2 py-0.5 rounded-[10px] bg-surface-container-lowest text-[11px] font-semibold text-tertiary hover:bg-error-container cursor-pointer"
                       onClick={() => setNegativeLimitInput(String(displayVal))}
                       type="button"
                     >
@@ -398,7 +398,7 @@ export function NotificationsModal({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-surface-container-low space-y-2">
+            <div className="p-3 rounded-[10px] bg-surface-container-low space-y-2">
               <span className="text-[11.5px] font-bold text-on-surface block">
                 Monitoramento Ativo
               </span>
@@ -413,7 +413,7 @@ export function NotificationsModal({
                 },
                 {
                   key: 'enableBudgetAlerts' as const,
-                  label: 'Limites de orçamento (>= 75%)',
+                  label: 'Limites de orÃƒÂ§amento (>= 75%)',
                 },
                 {
                   key: 'enablePendingAlerts' as const,
@@ -441,10 +441,10 @@ export function NotificationsModal({
             </div>
 
             <button
-              className="w-full h-10 rounded-xl bg-primary text-on-primary text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary-container transition-colors cursor-pointer"
+              className="w-full h-10 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold shadow-md shadow-primary/20 hover:bg-primary-container transition-colors cursor-pointer"
               type="submit"
             >
-              Guardar Configurações de Alerta
+              Guardar ConfiguraÃƒÂ§ÃƒÂµes de Alerta
             </button>
           </form>
         )}

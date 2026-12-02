@@ -23,7 +23,7 @@ interface AdminScreenProps {
   onLogout?: () => Promise<void>;
 }
 
-// Ordem estrita solicitada: Painel Geral, Clientes, Subscrições, Financeiro, Relatórios, Comunicados, Suporte, Configurações
+// Ordem estrita solicitada: Painel Geral, Clientes, SubscriÃ§Ãµes, Financeiro, RelatÃ³rios, Comunicados, Suporte, ConfiguraÃ§Ãµes
 type AdminTab =
   | 'dashboard'
   | 'users'
@@ -59,14 +59,14 @@ export function AdminScreen({
   const [userStatusFilter, setUserStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
 
-  // Filtros de Subscrição
+  // Filtros de SubscriÃ§Ã£o
   const [subStatusFilter, setSubStatusFilter] = useState<'all' | 'pending_approval' | 'trialing' | 'active' | 'past_due'>('all');
 
   // Filtros de Suporte
   const [ticketStatusFilter, setTicketStatusFilter] = useState<'all' | 'aberto' | 'resolvido'>('all');
   const [ticketSearch, setTicketSearch] = useState('');
 
-  // Modais de Gestão (CRUD)
+  // Modais de GestÃ£o (CRUD)
   const [resetPwdModalUser, setResetPwdModalUser] = useState<AdminUserItem | null>(null);
   const [newPasswordVal, setNewPasswordVal] = useState('');
   const [isResettingPassword, setIsResettingPassword] = useState(false);
@@ -78,7 +78,7 @@ export function AdminScreen({
   const [newAnnSeverity, setNewAnnSeverity] = useState<'info' | 'warning' | 'critical'>('info');
   const [isPublishingAnn, setIsPublishingAnn] = useState(false);
 
-  // Sub-abas de Configurações
+  // Sub-abas de ConfiguraÃ§Ãµes
   const [settingsSubTab, setSettingsSubTab] = useState<'plans' | 'users' | 'infra'>('plans');
 
   // Modal de Criar Administrador
@@ -89,7 +89,7 @@ export function AdminScreen({
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
 
-  // Modal de Planos de Subscrição (CRUD de Planos)
+  // Modal de Planos de SubscriÃ§Ã£o (CRUD de Planos)
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<SubscriptionPlanItem | null>(null);
   const [planName, setPlanName] = useState('');
@@ -104,7 +104,7 @@ export function AdminScreen({
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Carregamento de Dados 100% Reais com suporte a sincronização silenciosa em tempo real
+  // Carregamento de Dados 100% Reais com suporte a sincronizaÃ§Ã£o silenciosa em tempo real
   const loadData = async (silent = false) => {
     if (!silent) setLoading(true);
     else setIsLiveSyncing(true);
@@ -133,7 +133,7 @@ export function AdminScreen({
     }
   };
 
-  // Sincronização em tempo real (Polling a cada 6 segundos e ao focar a janela)
+  // SincronizaÃ§Ã£o em tempo real (Polling a cada 6 segundos e ao focar a janela)
   useEffect(() => {
     void loadData(false);
 
@@ -150,25 +150,25 @@ export function AdminScreen({
     };
   }, [authToken]);
 
-  // Taxa de Conversão Real
+  // Taxa de ConversÃ£o Real
   const conversionRate = useMemo(() => {
     if (!stats || stats.totalUsers === 0) return 0;
     const paid = (stats.proUsersCount || 0) + (stats.businessUsersCount || 0);
     return Math.round((paid / stats.totalUsers) * 100);
   }, [stats]);
 
-  // ARPU Real (Ticket Médio por Cliente Pagante)
+  // ARPU Real (Ticket MÃ©dio por Cliente Pagante)
   const arpuReal = useMemo(() => {
     const paidCount = (stats?.proUsersCount || 0) + (stats?.businessUsersCount || 0);
     if (!stats || paidCount === 0) return 0;
     return Math.round((stats.mrrMzn || 0) / paidCount);
   }, [stats]);
 
-  // Exportação Real de Relatórios em CSV
+  // ExportaÃ§Ã£o Real de RelatÃ³rios em CSV
   const handleExportUsersCSV = () => {
     const clientsOnly = users.filter((u) => !u.isAdmin);
     if (clientsOnly.length === 0) {
-      onNotify('Não existem registos de clientes para exportar.');
+      onNotify('NÃ£o existem registos de clientes para exportar.');
       return;
     }
     const headers = ['Nome', 'Telefone', 'Email', 'Plano Atual', 'Estado da Conta', 'Data de Registo', 'Referencia Pagamento'];
@@ -189,15 +189,15 @@ export function AdminScreen({
     a.download = `relatorio-clientes-saas-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('Relatório de clientes exportado em formato CSV com sucesso!');
+    onNotify('RelatÃ³rio de clientes exportado em formato CSV com sucesso!');
   };
 
   const handleExportFinancialCSV = () => {
     if (subscriptions.length === 0) {
-      onNotify('Não existem transações de subscrições para exportar.');
+      onNotify('NÃ£o existem transaÃ§Ãµes de subscriÃ§Ãµes para exportar.');
       return;
     }
-    const headers = ['ID Subscrição', 'Cliente', 'Telefone', 'Plano', 'Valor Pago (MT)', 'Ciclo', 'Referência M-Pesa', 'Estado', 'Data Início'];
+    const headers = ['ID SubscriÃ§Ã£o', 'Cliente', 'Telefone', 'Plano', 'Valor Pago (MT)', 'Ciclo', 'ReferÃªncia M-Pesa', 'Estado', 'Data InÃ­cio'];
     const rows = subscriptions.map((s) => [
       `"${s.id}"`,
       `"${s.userName.replace(/"/g, '""')}"`,
@@ -217,12 +217,12 @@ export function AdminScreen({
     a.download = `relatorio-financeiro-fintrack-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('Relatório financeiro exportado com sucesso!');
+    onNotify('RelatÃ³rio financeiro exportado com sucesso!');
   };
 
   const handleExportTicketsCSV = () => {
     if (tickets.length === 0) {
-      onNotify('Não existem chamados de suporte para exportar.');
+      onNotify('NÃ£o existem chamados de suporte para exportar.');
       return;
     }
     const headers = ['Protocolo', 'Cliente', 'Telefone', 'Assunto', 'Categoria', 'Canal', 'Mensagem', 'Estado', 'Data Abertura'];
@@ -245,10 +245,10 @@ export function AdminScreen({
     a.download = `relatorio-suporte-fintrack-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    onNotify('Relatório de suporte exportado com sucesso!');
+    onNotify('RelatÃ³rio de suporte exportado com sucesso!');
   };
 
-  // Ações de Clientes
+  // AÃ§Ãµes de Clientes
   const handleToggleUserSuspension = async (user: AdminUserItem) => {
     try {
       setUpdatingUserId(user.id);
@@ -284,7 +284,7 @@ export function AdminScreen({
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAdminName || !newAdminPhone || newAdminPassword.length < 6) {
-      onNotify('Preencha o nome, telefone e uma senha de no mínimo 6 caracteres.');
+      onNotify('Preencha o nome, telefone e uma senha de no mÃ­nimo 6 caracteres.');
       return;
     }
     try {
@@ -323,7 +323,7 @@ export function AdminScreen({
       onNotify(res.message);
       void loadData(true);
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao aprovar subscrição.');
+      onNotify(err instanceof Error ? err.message : 'Erro ao aprovar subscriÃ§Ã£o.');
     }
   };
 
@@ -342,7 +342,7 @@ export function AdminScreen({
   const handleResetPasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!resetPwdModalUser || newPasswordVal.length < 6) {
-      onNotify('A nova senha deve ter no mínimo 6 caracteres.');
+      onNotify('A nova senha deve ter no mÃ­nimo 6 caracteres.');
       return;
     }
     setIsResettingPassword(true);
@@ -391,7 +391,7 @@ export function AdminScreen({
     }
   };
 
-  // CRUD de Planos de Subscrição
+  // CRUD de Planos de SubscriÃ§Ã£o
   const handleOpenPlanModal = (planToEdit?: SubscriptionPlanItem) => {
     if (planToEdit) {
       setEditingPlan(planToEdit);
@@ -420,7 +420,7 @@ export function AdminScreen({
   const handleSavePlanSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!planName.trim()) {
-      onNotify('O nome do plano é obrigatório.');
+      onNotify('O nome do plano Ã© obrigatÃ³rio.');
       return;
     }
     setIsSavingPlan(true);
@@ -465,7 +465,7 @@ export function AdminScreen({
   };
 
   const handleDeletePlan = async (planId: string, planName: string) => {
-    if (!confirm(`Tem certeza que deseja eliminar o plano "${planName}"? Esta ação removerá o plano do site público.`)) {
+    if (!confirm(`Tem certeza que deseja eliminar o plano "${planName}"? Esta aÃ§Ã£o removerÃ¡ o plano do site pÃºblico.`)) {
       return;
     }
     try {
@@ -493,12 +493,12 @@ export function AdminScreen({
     }
   };
 
-  // Administradores do Sistema (Geridos em Configurações -> Utilizadores)
+  // Administradores do Sistema (Geridos em ConfiguraÃ§Ãµes -> Utilizadores)
   const adminUsers = useMemo(() => {
     return users.filter((u) => u.isAdmin);
   }, [users]);
 
-  // Filtros de Clientes (Administradores são geridos exclusivamente em Configurações -> Utilizadores)
+  // Filtros de Clientes (Administradores sÃ£o geridos exclusivamente em ConfiguraÃ§Ãµes -> Utilizadores)
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
       if (u.isAdmin) return false;
@@ -516,7 +516,7 @@ export function AdminScreen({
     });
   }, [users, userSearch, planFilter, userStatusFilter]);
 
-  // Filtros de Subscrições
+  // Filtros de SubscriÃ§Ãµes
   const filteredSubscriptions = useMemo(() => {
     return subscriptions.filter((s) => {
       if (subStatusFilter === 'all') return true;
@@ -542,7 +542,7 @@ export function AdminScreen({
     });
   }, [tickets, ticketSearch, ticketStatusFilter]);
 
-  // Gráfico com Faturamento Semanal Real
+  // GrÃ¡fico com Faturamento Semanal Real
   const chartBars = useMemo(() => {
     if (stats?.weeklyRevenue && stats.weeklyRevenue.length > 0) {
       return stats.weeklyRevenue;
@@ -554,7 +554,7 @@ export function AdminScreen({
       { label: 'Qua', val: 0 },
       { label: 'Qui', val: 0 },
       { label: 'Sex', val: 0 },
-      { label: 'Sáb', val: 0 },
+      { label: 'SÃ¡b', val: 0 },
     ];
   }, [stats?.weeklyRevenue]);
 
@@ -565,7 +565,7 @@ export function AdminScreen({
 
   return (
     <div className="h-screen w-full bg-surface-container-low/40 flex text-on-surface overflow-hidden">
-      {/* 1. BARRA LATERAL ESQUERDA (Ordem Estrita: Painel Geral, Clientes, Subscrições, Financeiro, Relatórios, Comunicados, Suporte, Configurações) */}
+      {/* 1. BARRA LATERAL ESQUERDA (Ordem Estrita: Painel Geral, Clientes, SubscriÃ§Ãµes, Financeiro, RelatÃ³rios, Comunicados, Suporte, ConfiguraÃ§Ãµes) */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-60 lg:w-64 bg-surface-container-lowest border-r border-surface-container flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 h-screen shrink-0 ${
           mobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
@@ -597,7 +597,7 @@ export function AdminScreen({
             </button>
           </div>
 
-          {/* Menus de Navegação Estruturados Conforme Solicitado */}
+          {/* Menus de NavegaÃ§Ã£o Estruturados Conforme Solicitado */}
           <nav className="p-3 space-y-1 flex-1 overflow-y-auto no-scrollbar">
             {/* 1. Painel Geral */}
             <button
@@ -634,7 +634,7 @@ export function AdminScreen({
               <span className="text-[10.5px] font-bold opacity-80">{users.filter((u) => !u.isAdmin).length}</span>
             </button>
 
-            {/* 3. Subscrições */}
+            {/* 3. SubscriÃ§Ãµes */}
             <button
               className={`w-full h-10 px-3.5 rounded-[10px] flex items-center gap-3 text-[13px] font-semibold transition-all text-left cursor-pointer ${
                 activeTab === 'subscriptions'
@@ -648,9 +648,9 @@ export function AdminScreen({
               type="button"
             >
               <AppIcon name="receipt_long" className="text-[19px]" filled={activeTab === 'subscriptions'} />
-              <span className="flex-1">Subscrições</span>
+              <span className="flex-1">SubscriÃ§Ãµes</span>
               {subscriptions.filter((s) => s.status === 'pending_approval' || (s.status === 'trialing' && s.plan !== 'free')).length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-[6px] bg-amber-200 text-amber-950 text-[9.5px] font-black animate-pulse">
+                <span className="px-1.5 py-0.5 rounded-[10px] bg-amber-200 text-amber-950 text-[9.5px] font-black animate-pulse">
                   {subscriptions.filter((s) => s.status === 'pending_approval' || (s.status === 'trialing' && s.plan !== 'free')).length}
                 </span>
               )}
@@ -673,7 +673,7 @@ export function AdminScreen({
               <span>Financeiro</span>
             </button>
 
-            {/* 5. Relatórios */}
+            {/* 5. RelatÃ³rios */}
             <button
               className={`w-full h-10 px-3.5 rounded-[10px] flex items-center gap-3 text-[13px] font-semibold transition-all text-left cursor-pointer ${
                 activeTab === 'reports'
@@ -687,7 +687,7 @@ export function AdminScreen({
               type="button"
             >
               <AppIcon name="analytics" className="text-[19px]" filled={activeTab === 'reports'} />
-              <span>Relatórios</span>
+              <span>RelatÃ³rios</span>
             </button>
 
             {/* 6. Comunicados */}
@@ -723,13 +723,13 @@ export function AdminScreen({
               <AppIcon name="support_agent" className="text-[19px]" filled={activeTab === 'support'} />
               <span className="flex-1">Suporte</span>
               {tickets.filter((t) => t.status === 'aberto').length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-[6px] bg-error-container text-on-error-container text-[9.5px] font-bold">
+                <span className="px-1.5 py-0.5 rounded-[10px] bg-error-container text-on-error-container text-[9.5px] font-bold">
                   {tickets.filter((t) => t.status === 'aberto').length}
                 </span>
               )}
             </button>
 
-            {/* 8. Configurações */}
+            {/* 8. ConfiguraÃ§Ãµes */}
             <button
               className={`w-full h-10 px-3.5 rounded-[10px] flex items-center gap-3 text-[13px] font-semibold transition-all text-left cursor-pointer ${
                 activeTab === 'settings'
@@ -743,12 +743,12 @@ export function AdminScreen({
               type="button"
             >
               <AppIcon name="settings" className="text-[19px]" filled={activeTab === 'settings'} />
-              <span>Configurações</span>
+              <span>ConfiguraÃ§Ãµes</span>
             </button>
           </nav>
         </div>
 
-        {/* Rodapé: Perfil e Terminar Sessão */}
+        {/* RodapÃ©: Perfil e Terminar SessÃ£o */}
         <div className="p-3 border-t border-surface-container/70 space-y-2 bg-surface-container-low/30 shrink-0">
           <div className="flex items-center gap-2.5 px-2 py-1">
             <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary font-black text-[12px] flex items-center justify-center shrink-0 ring-1 ring-primary/20">
@@ -779,7 +779,7 @@ export function AdminScreen({
               type="button"
             >
               <AppIcon name="logout" className="text-[17px]" />
-              <span>Terminar Sessão</span>
+              <span>Terminar SessÃ£o</span>
             </button>
           )}
         </div>
@@ -793,9 +793,9 @@ export function AdminScreen({
         />
       )}
 
-      {/* 2. ÁREA CENTRAL DE CONTEÚDO (100% Largura com Scroll Interno) */}
+      {/* 2. ÃREA CENTRAL DE CONTEÃšDO (100% Largura com Scroll Interno) */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-surface-container-low/20">
-        {/* Cabeçalho Fixo */}
+        {/* CabeÃ§alho Fixo */}
         <header className="h-16 px-4 sm:px-6 border-b border-surface-container flex items-center justify-between bg-surface-container-lowest/90 backdrop-blur-md shrink-0 z-20">
           <div className="flex items-center gap-3">
             <button
@@ -812,27 +812,27 @@ export function AdminScreen({
                   {activeTab === 'dashboard'
                     ? 'Painel Geral'
                     : activeTab === 'users'
-                      ? 'Gestão de Clientes'
+                      ? 'GestÃ£o de Clientes'
                       : activeTab === 'subscriptions'
-                        ? 'Gestão de Subscrições'
+                        ? 'GestÃ£o de SubscriÃ§Ãµes'
                         : activeTab === 'financial'
-                          ? 'Gestão Financeira SaaS'
+                          ? 'GestÃ£o Financeira SaaS'
                           : activeTab === 'reports'
-                            ? 'Central de Relatórios'
+                            ? 'Central de RelatÃ³rios'
                             : activeTab === 'announcements'
                               ? 'Avisos & Comunicados'
                               : activeTab === 'support'
                                 ? 'Central de Suporte & Atendimento'
-                                : 'Configurações da Plataforma'}
+                                : 'ConfiguraÃ§Ãµes da Plataforma'}
                 </h1>
                 {/* Indicador de Tempo Real */}
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[10px] bg-emerald-100 text-emerald-800 text-[10px] font-bold">
                   <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${isLiveSyncing ? 'animate-ping' : 'animate-pulse'}`} />
                   <span>Em tempo real</span>
                 </span>
               </div>
               <span className="text-[11px] font-medium text-on-surface-variant block leading-tight mt-0.5">
-                FinTrack Backoffice Master · Maputo
+                FinTrack Backoffice Master Â· Maputo
               </span>
             </div>
           </div>
@@ -842,11 +842,11 @@ export function AdminScreen({
               <button
                 className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer hidden sm:flex"
                 onClick={onNavigateToLanding}
-                title="Abrir Site Público"
+                title="Abrir Site PÃºblico"
                 type="button"
               >
                 <AppIcon name="public" className="text-[16px] text-primary" />
-                <span>Site Público</span>
+                <span>Site PÃºblico</span>
               </button>
             )}
 
@@ -891,7 +891,7 @@ export function AdminScreen({
           </div>
         )}
 
-        {/* 3. CONTEÚDO COM SCROLL INTERNO (Cada Aba 100% Funcional e Não-Vazia) */}
+        {/* 3. CONTEÃšDO COM SCROLL INTERNO (Cada Aba 100% Funcional e NÃ£o-Vazia) */}
         <main className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto w-full">
           {/* TAB 1: PAINEL GERAL */}
           {activeTab === 'dashboard' && (
@@ -900,7 +900,7 @@ export function AdminScreen({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[8px] bg-primary-fixed/50 text-primary text-[10.5px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] bg-primary-fixed/50 text-primary text-[10.5px] font-bold">
                       <AppIcon name="monetization_on" className="text-[13px]" />
                       <span>Faturamento Mensal</span>
                     </span>
@@ -918,9 +918,9 @@ export function AdminScreen({
 
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[8px] bg-secondary-container/50 text-on-secondary-container text-[10.5px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] bg-secondary-container/50 text-on-secondary-container text-[10.5px] font-bold">
                       <AppIcon name="trending_up" className="text-[13px]" />
-                      <span>Previsão Anual</span>
+                      <span>PrevisÃ£o Anual</span>
                     </span>
                     <span className="text-[10.5px] font-bold text-on-surface-variant">ARR</span>
                   </div>
@@ -936,9 +936,9 @@ export function AdminScreen({
 
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[8px] bg-tertiary-container/50 text-on-tertiary-container text-[10.5px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] bg-tertiary-container/50 text-on-tertiary-container text-[10.5px] font-bold">
                       <AppIcon name="pie_chart" className="text-[13px]" />
-                      <span>Conversão</span>
+                      <span>ConversÃ£o</span>
                     </span>
                     <span className="text-[10.5px] font-bold text-secondary">
                       {conversionRate}%
@@ -963,12 +963,12 @@ export function AdminScreen({
                       {subscriptions.filter((s) => s.status === 'active').length} Ativas
                     </span>
                     <p className="text-[11px] text-on-primary/85 mt-1 leading-snug">
-                      {subscriptions.filter((s) => s.status === 'trialing').length} subscrições pendentes de validação.
+                      {subscriptions.filter((s) => s.status === 'trialing').length} subscriÃ§Ãµes pendentes de validaÃ§Ã£o.
                     </p>
                   </div>
                   <div className="mt-3 pt-2.5 border-t border-on-primary/20 flex items-center justify-between relative z-10">
                     <button
-                      className="px-3 py-1.5 rounded-[8px] bg-surface-container-lowest text-primary text-[11px] font-bold transition-transform active:scale-95 cursor-pointer"
+                      className="px-3 py-1.5 rounded-[10px] bg-surface-container-lowest text-primary text-[11px] font-bold transition-transform active:scale-95 cursor-pointer"
                       onClick={() => setActiveTab('subscriptions')}
                       type="button"
                     >
@@ -981,7 +981,7 @@ export function AdminScreen({
                 </div>
               </div>
 
-              {/* Linha Central: Gráfico Semanal Real + Distribuição + Alerta de Suporte */}
+              {/* Linha Central: GrÃ¡fico Semanal Real + DistribuiÃ§Ã£o + Alerta de Suporte */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div className="lg:col-span-6 p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div className="flex items-center justify-between">
@@ -994,7 +994,7 @@ export function AdminScreen({
                       </span>
                     </div>
                     <button
-                      className="px-3 py-1 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                       onClick={handleExportFinancialCSV}
                       type="button"
                     >
@@ -1014,7 +1014,7 @@ export function AdminScreen({
                             </span>
                             <div
                               style={{ height: `${heightPct}%` }}
-                              className={`w-full max-w-[26px] rounded-t-[6px] transition-all ${
+                              className={`w-full max-w-[26px] rounded-t-[10px] transition-all ${
                                 bar.val > 0
                                   ? 'bg-primary shadow-xs shadow-primary/30'
                                   : 'bg-surface-container-high'
@@ -1033,7 +1033,7 @@ export function AdminScreen({
                 <div className="lg:col-span-3 p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div>
                     <h2 className="text-[16px] font-black text-on-surface tracking-tight">
-                      Distribuição de Planos
+                      DistribuiÃ§Ã£o de Planos
                     </h2>
                     <span className="text-[11.5px] font-medium text-on-surface-variant">
                       Clientes por modalidade
@@ -1045,12 +1045,12 @@ export function AdminScreen({
                         onClick={() => setActiveTab('users')}
                       >
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-[8px] bg-primary text-on-primary flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-[10px] bg-primary text-on-primary flex items-center justify-center">
                             <AppIcon name="workspace_premium" className="text-[15px]" />
                           </div>
                           <div>
                             <span className="text-[12.5px] font-bold text-on-surface block leading-tight">
-                              Pro & Negócios
+                              Pro & NegÃ³cios
                             </span>
                             <span className="text-[10.5px] text-on-surface-variant leading-tight">
                               {(stats?.proUsersCount || 0) + (stats?.businessUsersCount || 0)} Assinantes Pagantes
@@ -1065,7 +1065,7 @@ export function AdminScreen({
                         onClick={() => setActiveTab('users')}
                       >
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-[8px] bg-surface-container-high text-on-surface flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-[10px] bg-surface-container-high text-on-surface flex items-center justify-center">
                             <AppIcon name="person" className="text-[15px]" />
                           </div>
                           <div>
@@ -1087,7 +1087,7 @@ export function AdminScreen({
                     onClick={() => setActiveTab('settings')}
                     type="button"
                   >
-                    <span>Configurar Planos & Preços</span>
+                    <span>Configurar Planos & PreÃ§os</span>
                     <AppIcon name="arrow_forward" className="text-[13px]" />
                   </button>
                 </div>
@@ -1095,7 +1095,7 @@ export function AdminScreen({
                 <div className="lg:col-span-3 p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-[8px] bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-[10px] bg-secondary-container text-on-secondary-container flex items-center justify-center">
                         <AppIcon name="forum" className="text-[15px]" />
                       </div>
                       <h2 className="text-[16px] font-black text-on-surface tracking-tight">
@@ -1108,12 +1108,12 @@ export function AdminScreen({
                         <span className="text-[11.5px] font-bold text-on-surface">
                           Chamados em Espera
                         </span>
-                        <span className="px-2 py-0.5 rounded-[6px] bg-error-container text-on-error-container text-[10.5px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded-[10px] bg-error-container text-on-error-container text-[10.5px] font-extrabold">
                           {tickets.filter((t) => t.status === 'aberto').length} Abertos
                         </span>
                       </div>
                       <p className="text-[11px] text-on-surface-variant leading-snug">
-                        Dúvidas de clientes ou solicitações de validação de depósito M-Pesa.
+                        DÃºvidas de clientes ou solicitaÃ§Ãµes de validaÃ§Ã£o de depÃ³sito M-Pesa.
                       </p>
                     </div>
                   </div>
@@ -1129,21 +1129,21 @@ export function AdminScreen({
                 </div>
               </div>
 
-              {/* Linha Inferior: Subscrições Recentes & Membros Recentes */}
+              {/* Linha Inferior: SubscriÃ§Ãµes Recentes & Membros Recentes */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div className="lg:col-span-8 p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-[16px] font-black text-on-surface tracking-tight">
-                        Últimas Subscrições Submetidas
+                        Ãšltimas SubscriÃ§Ãµes Submetidas
                       </h2>
                       <span className="text-[11.5px] font-medium text-on-surface-variant">
-                        Clientes aguardando ativação ou recentemente aprovados
+                        Clientes aguardando ativaÃ§Ã£o ou recentemente aprovados
                       </span>
                     </div>
 
                     <button
-                      className="h-8 px-3 rounded-[8px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+                      className="h-8 px-3 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                       onClick={() => setActiveTab('subscriptions')}
                       type="button"
                     >
@@ -1157,16 +1157,16 @@ export function AdminScreen({
                         <tr className="border-b border-surface-container text-[10.5px] font-bold text-on-surface-variant uppercase tracking-wider">
                           <th className="py-2.5 px-3">Cliente</th>
                           <th className="py-2.5 px-3">Plano</th>
-                          <th className="py-2.5 px-3">Referência M-Pesa</th>
+                          <th className="py-2.5 px-3">ReferÃªncia M-Pesa</th>
                           <th className="py-2.5 px-3">Estado</th>
-                          <th className="py-2.5 px-3 text-right">Ação</th>
+                          <th className="py-2.5 px-3 text-right">AÃ§Ã£o</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-surface-container/60 font-medium">
                         {subscriptions.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="py-6 text-center text-on-surface-variant text-[12px]">
-                              Nenhuma subscrição registada.
+                              Nenhuma subscriÃ§Ã£o registada.
                             </td>
                           </tr>
                         ) : (
@@ -1177,16 +1177,16 @@ export function AdminScreen({
                                 <span className="text-[11px] text-on-surface-variant block">{sub.userPhone}</span>
                               </td>
                               <td className="py-2.5 px-3">
-                                <span className="px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
+                                <span className="px-2 py-0.5 rounded-[10px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
                                   {sub.plan}
                                 </span>
                               </td>
                               <td className="py-2.5 px-3 font-mono font-bold text-on-surface">
-                                {sub.paymentReference || 'Sem referência'}
+                                {sub.paymentReference || 'Sem referÃªncia'}
                               </td>
                               <td className="py-2.5 px-3">
                                 <span
-                                  className={`px-2 py-0.5 rounded-[6px] text-[10px] font-bold ${
+                                  className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
                                     sub.status === 'active'
                                       ? 'bg-emerald-100 text-emerald-800'
                                       : 'bg-amber-100 text-amber-900'
@@ -1198,7 +1198,7 @@ export function AdminScreen({
                               <td className="py-2.5 px-3 text-right">
                                 {sub.status !== 'active' ? (
                                   <button
-                                    className="px-2.5 py-1 rounded-[6px] bg-primary text-on-primary text-[11px] font-bold cursor-pointer hover:bg-primary-container"
+                                    className="px-2.5 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-bold cursor-pointer hover:bg-primary-container"
                                     onClick={() => handleApproveSubscription(sub)}
                                     type="button"
                                   >
@@ -1222,7 +1222,7 @@ export function AdminScreen({
                       Membros Recentes
                     </h2>
                     <span className="text-[11.5px] font-medium text-on-surface-variant">
-                      Últimos registos na plataforma
+                      Ãšltimos registos na plataforma
                     </span>
 
                     <div className="mt-3 space-y-2">
@@ -1235,7 +1235,7 @@ export function AdminScreen({
                             className="p-2.5 rounded-[10px] bg-surface-container-low flex items-center justify-between gap-2.5"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-8 h-8 rounded-[8px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                              <div className="w-8 h-8 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
                                 {getUserInitials(member.name)}
                               </div>
                               <div className="min-w-0">
@@ -1249,8 +1249,8 @@ export function AdminScreen({
                             </div>
 
                             <a
-                              className="w-7 h-7 rounded-[8px] bg-emerald-100 text-emerald-800 flex items-center justify-center hover:bg-emerald-200 transition-colors shrink-0"
-                              href={`https://wa.me/${member.phone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(member.name)},%20suporte%20FinTrack.`}
+                              className="w-7 h-7 rounded-[10px] bg-emerald-100 text-emerald-800 flex items-center justify-center hover:bg-emerald-200 transition-colors shrink-0"
+                              href={`https://wa.me/${member.phone.replace(/\D/g, '')}?text=OlÃ¡%20${encodeURIComponent(member.name)},%20suporte%20FinTrack.`}
                               rel="noopener noreferrer"
                               target="_blank"
                               title="Conversar no WhatsApp"
@@ -1282,7 +1282,7 @@ export function AdminScreen({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                    Gestão Completa de Clientes
+                    GestÃ£o Completa de Clientes
                   </h2>
                   <p className="text-[11.5px] text-on-surface-variant">
                     Consulte clientes em tempo real, altere planos, suspenda contas ou inicie suporte via WhatsApp.
@@ -1291,7 +1291,7 @@ export function AdminScreen({
 
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
-                    className="h-9 px-3 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
                     onClick={handleExportUsersCSV}
                     type="button"
                   >
@@ -1300,7 +1300,7 @@ export function AdminScreen({
                   </button>
 
                   <input
-                    className="h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                    className="h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Pesquisar cliente..."
                     type="text"
@@ -1308,7 +1308,7 @@ export function AdminScreen({
                   />
 
                   <select
-                    className="h-9 px-2.5 rounded-[8px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
+                    className="h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
                     onChange={(e) => setPlanFilter(e.target.value as any)}
                     value={planFilter}
                   >
@@ -1318,7 +1318,7 @@ export function AdminScreen({
                   </select>
 
                   <select
-                    className="h-9 px-2.5 rounded-[8px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
+                    className="h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
                     onChange={(e) => setUserStatusFilter(e.target.value as any)}
                     value={userStatusFilter}
                   >
@@ -1338,7 +1338,7 @@ export function AdminScreen({
                       <th className="py-2.5 px-3">Plano Atual</th>
                       <th className="py-2.5 px-3">Alterar Plano</th>
                       <th className="py-2.5 px-3">Estado</th>
-                      <th className="py-2.5 px-3 text-right">Ações</th>
+                      <th className="py-2.5 px-3 text-right">AÃ§Ãµes</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-surface-container/60 font-medium">
@@ -1353,7 +1353,7 @@ export function AdminScreen({
                         <tr key={user.id} className="hover:bg-surface-container-low/40">
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-[8px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
                                 {getUserInitials(user.name)}
                               </div>
                               <span className="font-bold text-on-surface">{user.name}</span>
@@ -1361,13 +1361,13 @@ export function AdminScreen({
                           </td>
                           <td className="py-2.5 px-3 text-on-surface-variant">{user.phone}</td>
                           <td className="py-2.5 px-3">
-                            <span className="px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
+                            <span className="px-2 py-0.5 rounded-[10px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
                               {user.plan}
                             </span>
                           </td>
                           <td className="py-2.5 px-3">
                             <select
-                              className="h-7 px-2 rounded-[6px] bg-surface-container text-on-surface text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
+                              className="h-7 px-2 rounded-[10px] bg-surface-container text-on-surface text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
                               disabled={updatingUserId === user.id}
                               onChange={(e) => handleChangeUserPlan(user.id, e.target.value as SubscriptionPlan)}
                               value={user.plan}
@@ -1378,7 +1378,7 @@ export function AdminScreen({
                           </td>
                           <td className="py-2.5 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded-[6px] text-[10px] font-bold ${
+                              className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
                                 user.isSuspended
                                   ? 'bg-error-container text-on-error-container'
                                   : 'bg-emerald-100 text-emerald-800'
@@ -1389,8 +1389,8 @@ export function AdminScreen({
                           </td>
                           <td className="py-2.5 px-3 text-right space-x-1.5">
                             <a
-                              className="inline-flex items-center justify-center w-7 h-7 rounded-[6px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors align-middle"
-                              href={`https://wa.me/${user.phone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(user.name)},%20contacto%20do%20FinTrack.`}
+                              className="inline-flex items-center justify-center w-7 h-7 rounded-[10px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors align-middle"
+                              href={`https://wa.me/${user.phone.replace(/\D/g, '')}?text=OlÃ¡%20${encodeURIComponent(user.name)},%20contacto%20do%20FinTrack.`}
                               rel="noopener noreferrer"
                               target="_blank"
                               title="Conversar no WhatsApp"
@@ -1398,14 +1398,14 @@ export function AdminScreen({
                               <AppIcon name="chat" className="text-[14px]" />
                             </a>
                             <button
-                              className="px-2 py-1 rounded-[6px] bg-surface-container text-on-surface text-[10.5px] font-bold hover:bg-surface-container-high cursor-pointer align-middle"
+                              className="px-2 py-1 rounded-[10px] bg-surface-container text-on-surface text-[10.5px] font-bold hover:bg-surface-container-high cursor-pointer align-middle"
                               onClick={() => setResetPwdModalUser(user)}
                               type="button"
                             >
                               Senha
                             </button>
                             <button
-                              className={`px-2 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer align-middle ${
+                              className={`px-2 py-1 rounded-[10px] text-[10.5px] font-bold cursor-pointer align-middle ${
                                 user.isSuspended
                                   ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
                                   : 'bg-error-container text-on-error-container hover:opacity-90'
@@ -1425,34 +1425,34 @@ export function AdminScreen({
             </div>
           )}
 
-          {/* TAB 3: SUBSCRIÇÕES */}
+          {/* TAB 3: SUBSCRIÃ‡Ã•ES */}
           {activeTab === 'subscriptions' && (
             <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                    Gestão de Subscrições & Ativação M-Pesa
+                    GestÃ£o de SubscriÃ§Ãµes & AtivaÃ§Ã£o M-Pesa
                   </h2>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Valide códigos M-Pesa e ative instantaneamente o acesso dos clientes.
+                    Valide cÃ³digos M-Pesa e ative instantaneamente o acesso dos clientes.
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <select
-                    className="h-9 px-2.5 rounded-[8px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
+                    className="h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
                     onChange={(e) => setSubStatusFilter(e.target.value as any)}
                     value={subStatusFilter}
                   >
-                    <option value="all">Todas as Subscrições</option>
-                    <option value="pending_approval">Aprovação Pendente (M-Pesa)</option>
-                    <option value="trialing">Em Período de Teste (7 Dias)</option>
-                    <option value="active">Subscrições Ativas</option>
+                    <option value="all">Todas as SubscriÃ§Ãµes</option>
+                    <option value="pending_approval">AprovaÃ§Ã£o Pendente (M-Pesa)</option>
+                    <option value="trialing">Em PerÃ­odo de Teste (7 Dias)</option>
+                    <option value="active">SubscriÃ§Ãµes Ativas</option>
                     <option value="past_due">Expiradas / Bloqueadas</option>
                   </select>
 
                   <button
-                    className="h-9 px-3 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
                     onClick={handleExportFinancialCSV}
                     type="button"
                   >
@@ -1468,18 +1468,18 @@ export function AdminScreen({
                     <tr className="border-b border-surface-container text-[10.5px] font-bold text-on-surface-variant uppercase">
                       <th className="py-2.5 px-3">Cliente</th>
                       <th className="py-2.5 px-3">Plano</th>
-                      <th className="py-2.5 px-3">Referência M-Pesa</th>
+                      <th className="py-2.5 px-3">ReferÃªncia M-Pesa</th>
                       <th className="py-2.5 px-3">Valor</th>
                       <th className="py-2.5 px-3">Ciclo</th>
                       <th className="py-2.5 px-3">Estado</th>
-                      <th className="py-2.5 px-3 text-right">Ação</th>
+                      <th className="py-2.5 px-3 text-right">AÃ§Ã£o</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-surface-container/60 font-medium">
                     {filteredSubscriptions.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-6 text-center text-on-surface-variant text-[12px]">
-                          Nenhuma subscrição encontrada neste filtro.
+                          Nenhuma subscriÃ§Ã£o encontrada neste filtro.
                         </td>
                       </tr>
                     ) : (
@@ -1490,10 +1490,10 @@ export function AdminScreen({
                             <div className="text-[11px] text-on-surface-variant font-normal">{sub.userPhone}</div>
                           </td>
                           <td className="py-2.5 px-3 uppercase font-extrabold text-primary">
-                            {sub.pendingPlan ? `${sub.plan} → ${sub.pendingPlan}` : sub.plan}
+                            {sub.pendingPlan ? `${sub.plan} â†’ ${sub.pendingPlan}` : sub.plan}
                           </td>
                           <td className="py-2.5 px-3 font-mono font-bold text-on-surface">
-                            {sub.paymentReference || 'Sem referência'}
+                            {sub.paymentReference || 'Sem referÃªncia'}
                           </td>
                           <td className="py-2.5 px-3 font-bold">{formatMoney(sub.pricePaid, currency)}</td>
                           <td className="py-2.5 px-3 text-[11.5px]">
@@ -1501,7 +1501,7 @@ export function AdminScreen({
                           </td>
                           <td className="py-2.5 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded-[6px] text-[10px] font-bold ${
+                              className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
                                 sub.status === 'active'
                                   ? 'bg-emerald-100 text-emerald-800'
                                   : sub.status === 'pending_approval'
@@ -1514,7 +1514,7 @@ export function AdminScreen({
                               {sub.status === 'active'
                                 ? 'Ativo'
                                 : sub.status === 'pending_approval'
-                                  ? 'Aprovação Pendente'
+                                  ? 'AprovaÃ§Ã£o Pendente'
                                   : sub.status === 'trialing'
                                     ? 'Teste 7 Dias'
                                     : 'Expirado / Bloqueado'}
@@ -1523,7 +1523,7 @@ export function AdminScreen({
                           <td className="py-2.5 px-3 text-right">
                             {sub.status !== 'active' ? (
                               <button
-                                className="px-3 py-1 rounded-[8px] bg-primary text-on-primary text-[11px] font-bold shadow-xs hover:bg-primary-container cursor-pointer"
+                                className="px-3 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-bold shadow-xs hover:bg-primary-container cursor-pointer"
                                 onClick={() => handleApproveSubscription(sub)}
                                 type="button"
                               >
@@ -1548,19 +1548,19 @@ export function AdminScreen({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                    Gestão Financeira & Receitas SaaS
+                    GestÃ£o Financeira & Receitas SaaS
                   </h2>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Métricas reais de faturação, ticket médio (ARPU) e projeções de fluxo de caixa recorrente.
+                    MÃ©tricas reais de faturaÃ§Ã£o, ticket mÃ©dio (ARPU) e projeÃ§Ãµes de fluxo de caixa recorrente.
                   </p>
                 </div>
                 <button
-                  className="h-9 px-3 rounded-[8px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="h-9 px-3 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
                   onClick={handleExportFinancialCSV}
                   type="button"
                 >
                   <AppIcon name="download" className="text-[15px]" />
-                  <span>Exportar Relatório Financeiro (CSV)</span>
+                  <span>Exportar RelatÃ³rio Financeiro (CSV)</span>
                 </button>
               </div>
 
@@ -1572,12 +1572,12 @@ export function AdminScreen({
                     {formatMoney(stats?.mrrMzn ?? 0, currency)}
                   </span>
                   <span className="text-[10.5px] text-emerald-700 font-semibold block mt-0.5">
-                    Faturação recorrente ativa
+                    FaturaÃ§Ã£o recorrente ativa
                   </span>
                 </div>
 
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container">
-                  <span className="text-[11px] font-bold text-on-surface-variant uppercase">Projeção Anual (ARR)</span>
+                  <span className="text-[11px] font-bold text-on-surface-variant uppercase">ProjeÃ§Ã£o Anual (ARR)</span>
                   <span className="text-[22px] font-black text-on-surface block mt-1">
                     {formatMoney((stats?.mrrMzn ?? 0) * 12, currency)}
                   </span>
@@ -1587,7 +1587,7 @@ export function AdminScreen({
                 </div>
 
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container">
-                  <span className="text-[11px] font-bold text-on-surface-variant uppercase">Ticket Médio (ARPU)</span>
+                  <span className="text-[11px] font-bold text-on-surface-variant uppercase">Ticket MÃ©dio (ARPU)</span>
                   <span className="text-[22px] font-black text-on-surface block mt-1">
                     {formatMoney(arpuReal, currency)}
                   </span>
@@ -1612,7 +1612,7 @@ export function AdminScreen({
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container">
                   <div className="flex items-center justify-between pb-2 border-b border-surface-container">
                     <span className="font-bold text-[13.5px] text-on-surface">Plano FinPro Pessoal</span>
-                    <span className="text-[11px] font-bold text-primary">399 MT / mês</span>
+                    <span className="text-[11px] font-bold text-primary">399 MT / mÃªs</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-[12px]">
                     <div className="flex justify-between">
@@ -1633,32 +1633,32 @@ export function AdminScreen({
             </div>
           )}
 
-          {/* TAB 5: RELATÓRIOS */}
+          {/* TAB 5: RELATÃ“RIOS */}
           {activeTab === 'reports' && (
             <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-5 animate-fade-in">
               <div>
                 <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                  Central de Relatórios & Auditoria SaaS
+                  Central de RelatÃ³rios & Auditoria SaaS
                 </h2>
                 <p className="text-[11.5px] text-on-surface-variant">
-                  Gere e descarregue relatórios consolidados em formato CSV para gestão contabilística e auditoria.
+                  Gere e descarregue relatÃ³rios consolidados em formato CSV para gestÃ£o contabilÃ­stica e auditoria.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* Relatório 1: Clientes */}
+                {/* RelatÃ³rio 1: Clientes */}
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col justify-between">
                   <div className="space-y-1.5">
-                    <div className="w-8 h-8 rounded-[8px] bg-primary text-on-primary flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-[10px] bg-primary text-on-primary flex items-center justify-center">
                       <AppIcon name="group" className="text-[17px]" />
                     </div>
-                    <h3 className="text-[14px] font-bold text-on-surface pt-1">Relatório de Clientes</h3>
+                    <h3 className="text-[14px] font-bold text-on-surface pt-1">RelatÃ³rio de Clientes</h3>
                     <p className="text-[11.5px] text-on-surface-variant">
-                      Lista completa de utilizadores registados, contactos telefónicos, e-mails, planos e data de adesão.
+                      Lista completa de utilizadores registados, contactos telefÃ³nicos, e-mails, planos e data de adesÃ£o.
                     </p>
                   </div>
                   <button
-                    className="w-full h-9 mt-4 rounded-[8px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    className="w-full h-9 mt-4 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     onClick={handleExportUsersCSV}
                     type="button"
                   >
@@ -1667,19 +1667,19 @@ export function AdminScreen({
                   </button>
                 </div>
 
-                {/* Relatório 2: Financeiro */}
+                {/* RelatÃ³rio 2: Financeiro */}
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col justify-between">
                   <div className="space-y-1.5">
-                    <div className="w-8 h-8 rounded-[8px] bg-secondary-container text-on-secondary-container flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-[10px] bg-secondary-container text-on-secondary-container flex items-center justify-center">
                       <AppIcon name="payments" className="text-[17px]" />
                     </div>
-                    <h3 className="text-[14px] font-bold text-on-surface pt-1">Relatório Financeiro</h3>
+                    <h3 className="text-[14px] font-bold text-on-surface pt-1">RelatÃ³rio Financeiro</h3>
                     <p className="text-[11.5px] text-on-surface-variant">
-                      Extrato de todas as transações, referências M-Pesa/e-Mola validadas, planos ativados e montantes recebidos.
+                      Extrato de todas as transaÃ§Ãµes, referÃªncias M-Pesa/e-Mola validadas, planos ativados e montantes recebidos.
                     </p>
                   </div>
                   <button
-                    className="w-full h-9 mt-4 rounded-[8px] bg-secondary text-on-secondary text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    className="w-full h-9 mt-4 rounded-[10px] bg-secondary text-on-secondary text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     onClick={handleExportFinancialCSV}
                     type="button"
                   >
@@ -1688,19 +1688,19 @@ export function AdminScreen({
                   </button>
                 </div>
 
-                {/* Relatório 3: Suporte */}
+                {/* RelatÃ³rio 3: Suporte */}
                 <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col justify-between">
                   <div className="space-y-1.5">
-                    <div className="w-8 h-8 rounded-[8px] bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-[10px] bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
                       <AppIcon name="support_agent" className="text-[17px]" />
                     </div>
-                    <h3 className="text-[14px] font-bold text-on-surface pt-1">Relatório de Atendimento</h3>
+                    <h3 className="text-[14px] font-bold text-on-surface pt-1">RelatÃ³rio de Atendimento</h3>
                     <p className="text-[11.5px] text-on-surface-variant">
-                      Histórico de chamados de suporte, protocolos emitidos, canais de contacto e estado de resolução.
+                      HistÃ³rico de chamados de suporte, protocolos emitidos, canais de contacto e estado de resoluÃ§Ã£o.
                     </p>
                   </div>
                   <button
-                    className="w-full h-9 mt-4 rounded-[8px] bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full h-9 mt-4 rounded-[10px] bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     onClick={handleExportTicketsCSV}
                     type="button"
                   >
@@ -1725,7 +1725,7 @@ export function AdminScreen({
                   </p>
                 </div>
                 <button
-                  className="h-9 px-3.5 rounded-[8px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="h-9 px-3.5 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
                   onClick={() => setAnnouncementModalOpen(true)}
                   type="button"
                 >
@@ -1749,7 +1749,7 @@ export function AdminScreen({
                             {ann.title}
                           </span>
                           <span
-                            className={`px-1.5 py-0.2 rounded-[4px] text-[9.5px] font-bold uppercase ${
+                            className={`px-1.5 py-0.2 rounded-[10px] text-[9.5px] font-bold uppercase ${
                               ann.severity === 'critical'
                                 ? 'bg-error-container text-on-error-container'
                                 : ann.severity === 'warning'
@@ -1768,7 +1768,7 @@ export function AdminScreen({
                         </span>
                       </div>
                       <button
-                        className="px-2.5 py-1 rounded-[6px] bg-error-container text-on-error-container text-[11px] font-bold cursor-pointer hover:opacity-90 shrink-0"
+                        className="px-2.5 py-1 rounded-[10px] bg-error-container text-on-error-container text-[11px] font-bold cursor-pointer hover:opacity-90 shrink-0"
                         onClick={() => handleDeleteAnnouncement(ann.id)}
                         type="button"
                       >
@@ -1796,7 +1796,7 @@ export function AdminScreen({
 
                 <div className="flex items-center gap-2">
                   <input
-                    className="h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                    className="h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                     onChange={(e) => setTicketSearch(e.target.value)}
                     placeholder="Pesquisar protocolo ou cliente..."
                     type="text"
@@ -1804,7 +1804,7 @@ export function AdminScreen({
                   />
 
                   <select
-                    className="h-9 px-2.5 rounded-[8px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
+                    className="h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
                     onChange={(e) => setTicketStatusFilter(e.target.value as any)}
                     value={ticketStatusFilter}
                   >
@@ -1814,7 +1814,7 @@ export function AdminScreen({
                   </select>
 
                   <button
-                    className="h-9 px-3 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
                     onClick={handleExportTicketsCSV}
                     type="button"
                   >
@@ -1866,17 +1866,17 @@ export function AdminScreen({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono font-bold text-primary text-[11.5px] px-1.5 py-0.5 rounded-[4px] bg-primary-fixed">
+                          <span className="font-mono font-bold text-primary text-[11.5px] px-1.5 py-0.5 rounded-[10px] bg-primary-fixed">
                             {ticket.code}
                           </span>
                           <span className="text-[13px] font-bold text-on-surface">
                             {ticket.subject}
                           </span>
-                          <span className="px-2 py-0.5 rounded-[6px] bg-secondary-container text-on-secondary-container text-[9.5px] font-bold">
+                          <span className="px-2 py-0.5 rounded-[10px] bg-secondary-container text-on-secondary-container text-[9.5px] font-bold">
                             {ticket.category}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-[6px] text-[9.5px] font-bold ${
+                            className={`px-2 py-0.5 rounded-[10px] text-[9.5px] font-bold ${
                               ticket.status === 'resolvido'
                                 ? 'bg-emerald-100 text-emerald-800'
                                 : 'bg-error-container text-on-error-container'
@@ -1889,14 +1889,14 @@ export function AdminScreen({
                           {ticket.message}
                         </p>
                         <span className="text-[10.5px] text-outline block">
-                          Cliente: <strong>{ticket.userName}</strong> ({ticket.userPhone}) · Aberto em: {new Date(ticket.createdAt).toLocaleString('pt-MZ')}
+                          Cliente: <strong>{ticket.userName}</strong> ({ticket.userPhone}) Â· Aberto em: {new Date(ticket.createdAt).toLocaleString('pt-MZ')}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
                         <a
-                          className="h-8 px-2.5 rounded-[8px] bg-emerald-100 text-emerald-800 text-[11.5px] font-bold flex items-center gap-1.5 hover:bg-emerald-200 transition-colors"
-                          href={`https://wa.me/${ticket.userPhone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(ticket.userName)},%20suporte%20FinTrack%20sobre%20o%20chamado%20${ticket.code}:%20${encodeURIComponent(ticket.subject)}`}
+                          className="h-8 px-2.5 rounded-[10px] bg-emerald-100 text-emerald-800 text-[11.5px] font-bold flex items-center gap-1.5 hover:bg-emerald-200 transition-colors"
+                          href={`https://wa.me/${ticket.userPhone.replace(/\D/g, '')}?text=OlÃ¡%20${encodeURIComponent(ticket.userName)},%20suporte%20FinTrack%20sobre%20o%20chamado%20${ticket.code}:%20${encodeURIComponent(ticket.subject)}`}
                           rel="noopener noreferrer"
                           target="_blank"
                         >
@@ -1906,7 +1906,7 @@ export function AdminScreen({
 
                         {ticket.status !== 'resolvido' && (
                           <button
-                            className="h-8 px-2.5 rounded-[8px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold cursor-pointer"
+                            className="h-8 px-2.5 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold cursor-pointer"
                             onClick={() => handleUpdateTicketStatus(ticket.id, 'resolvido')}
                             type="button"
                           >
@@ -1921,33 +1921,33 @@ export function AdminScreen({
             </div>
           )}
 
-          {/* TAB 8: CONFIGURAÇÕES (CRUD de Planos, Gestão de Utilizadores Administradores & Infraestrutura) */}
+          {/* TAB 8: CONFIGURAÃ‡Ã•ES (CRUD de Planos, GestÃ£o de Utilizadores Administradores & Infraestrutura) */}
           {activeTab === 'settings' && (
             <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                    Configurações do Sistema
+                    ConfiguraÃ§Ãµes do Sistema
                   </h2>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Personalize os planos de subscrição, faça a gestão de administradores e confira a saúde dos servidores.
+                    Personalize os planos de subscriÃ§Ã£o, faÃ§a a gestÃ£o de administradores e confira a saÃºde dos servidores.
                   </p>
                 </div>
 
                 {settingsSubTab === 'plans' && (
                   <button
-                    className="h-9 px-4 rounded-[8px] bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-primary-container"
+                    className="h-9 px-4 rounded-[10px] bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-primary-container"
                     onClick={() => handleOpenPlanModal()}
                     type="button"
                   >
                     <AppIcon name="add" className="text-[16px]" />
-                    <span>Novo Plano de Subscrição</span>
+                    <span>Novo Plano de SubscriÃ§Ã£o</span>
                   </button>
                 )}
 
                 {settingsSubTab === 'users' && (
                   <button
-                    className="h-9 px-4 rounded-[8px] bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-primary-container"
+                    className="h-9 px-4 rounded-[10px] bg-primary text-on-primary text-[12px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer hover:bg-primary-container"
                     onClick={() => setCreateAdminModalOpen(true)}
                     type="button"
                   >
@@ -1957,23 +1957,23 @@ export function AdminScreen({
                 )}
               </div>
 
-              {/* Sub-abas de Navegação */}
+              {/* Sub-abas de NavegaÃ§Ã£o */}
               <div className="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-[10px] w-fit">
                 <button
                   type="button"
                   onClick={() => setSettingsSubTab('plans')}
-                  className={`px-3 py-1.5 rounded-[8px] text-[12px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-bold transition-all cursor-pointer ${
                     settingsSubTab === 'plans'
                       ? 'bg-surface-container-lowest text-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  Planos de Subscrição ({plans.length})
+                  Planos de SubscriÃ§Ã£o ({plans.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setSettingsSubTab('users')}
-                  className={`px-3 py-1.5 rounded-[8px] text-[12px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     settingsSubTab === 'users'
                       ? 'bg-surface-container-lowest text-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -1985,7 +1985,7 @@ export function AdminScreen({
                 <button
                   type="button"
                   onClick={() => setSettingsSubTab('infra')}
-                  className={`px-3 py-1.5 rounded-[8px] text-[12px] font-bold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-bold transition-all cursor-pointer ${
                     settingsSubTab === 'infra'
                       ? 'bg-surface-container-lowest text-primary shadow-xs'
                       : 'text-on-surface-variant hover:text-on-surface'
@@ -1995,12 +1995,12 @@ export function AdminScreen({
                 </button>
               </div>
 
-              {/* SUB-ABA 1: PLANOS DE SUBSCRIÇÃO */}
+              {/* SUB-ABA 1: PLANOS DE SUBSCRIÃ‡ÃƒO */}
               {settingsSubTab === 'plans' && (
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
                     <h3 className="text-[14px] font-bold text-on-surface">
-                      Planos Ativos no Site Público ({plans.length})
+                      Planos Ativos no Site PÃºblico ({plans.length})
                     </h3>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -2022,12 +2022,12 @@ export function AdminScreen({
                             </span>
                             <div className="flex items-center gap-1.5">
                               {p.isPopular && (
-                                <span className="px-2 py-0.5 rounded-[6px] bg-primary-fixed text-primary text-[10px] font-bold">
-                                  Destaque ⭐
+                                <span className="px-2 py-0.5 rounded-[10px] bg-primary-fixed text-primary text-[10px] font-bold">
+                                  Destaque â­
                                 </span>
                               )}
                               <span
-                                className={`px-2 py-0.5 rounded-[6px] text-[10px] font-bold ${
+                                className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
                                   p.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-surface-container text-on-surface-variant'
                                 }`}
                               >
@@ -2040,7 +2040,7 @@ export function AdminScreen({
                             <span className="text-[22px] font-black text-on-surface">
                               {Number(p.priceMonthly).toLocaleString('pt-MZ')} MT
                             </span>
-                            <span className="text-[11px] text-on-surface-variant ml-1 font-semibold">/ mês</span>
+                            <span className="text-[11px] text-on-surface-variant ml-1 font-semibold">/ mÃªs</span>
                             {Number(p.priceYearly) > 0 && (
                               <span className="text-[10.5px] text-secondary font-bold block mt-0.5">
                                 {Number(p.priceYearly).toLocaleString('pt-MZ')} MT / ano
@@ -2049,7 +2049,7 @@ export function AdminScreen({
                           </div>
 
                           <p className="text-[11.5px] text-on-surface-variant mb-3 leading-snug">
-                            {p.description || 'Sem descrição cadastrada.'}
+                            {p.description || 'Sem descriÃ§Ã£o cadastrada.'}
                           </p>
 
                           <div className="space-y-1.5 border-t border-surface-container/60 pt-2.5">
@@ -2069,7 +2069,7 @@ export function AdminScreen({
 
                         <div className="mt-4 pt-3 border-t border-surface-container/60 flex items-center justify-between gap-2">
                           <button
-                            className="flex-1 h-8 px-2.5 rounded-[6px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold cursor-pointer"
+                            className="flex-1 h-8 px-2.5 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11px] font-bold cursor-pointer"
                             onClick={() => handleOpenPlanModal(p)}
                             type="button"
                           >
@@ -2077,7 +2077,7 @@ export function AdminScreen({
                           </button>
 
                           <button
-                            className={`h-8 px-2.5 rounded-[6px] text-[11px] font-bold cursor-pointer ${
+                            className={`h-8 px-2.5 rounded-[10px] text-[11px] font-bold cursor-pointer ${
                               p.isActive
                                 ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
                                 : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
@@ -2090,7 +2090,7 @@ export function AdminScreen({
 
                           {p.slug !== 'free' && (
                             <button
-                              className="w-8 h-8 rounded-[6px] bg-error-container text-on-error-container flex items-center justify-center hover:opacity-90 cursor-pointer"
+                              className="w-8 h-8 rounded-[10px] bg-error-container text-on-error-container flex items-center justify-center hover:opacity-90 cursor-pointer"
                               onClick={() => handleDeletePlan(p.id, p.name)}
                               title="Eliminar este plano"
                               type="button"
@@ -2114,7 +2114,7 @@ export function AdminScreen({
                         Contas Administrativas ({adminUsers.length})
                       </h3>
                       <p className="text-[11.5px] text-on-surface-variant">
-                        Utilizadores com privilégios de gestão total e suporte no FinTrack.
+                        Utilizadores com privilÃ©gios de gestÃ£o total e suporte no FinTrack.
                       </p>
                     </div>
                   </div>
@@ -2126,9 +2126,9 @@ export function AdminScreen({
                           <th className="py-2.5 px-3">Administrador</th>
                           <th className="py-2.5 px-3">Telefone</th>
                           <th className="py-2.5 px-3">E-mail</th>
-                          <th className="py-2.5 px-3">Nível de Acesso</th>
+                          <th className="py-2.5 px-3">NÃ­vel de Acesso</th>
                           <th className="py-2.5 px-3">Estado</th>
-                          <th className="py-2.5 px-3 text-right">Ações</th>
+                          <th className="py-2.5 px-3 text-right">AÃ§Ãµes</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-surface-container/60 font-medium">
@@ -2145,7 +2145,7 @@ export function AdminScreen({
                               <tr key={admin.id} className="hover:bg-surface-container-low/40">
                                 <td className="py-2.5 px-3">
                                   <div className="flex items-center gap-2">
-                                    <div className="w-7 h-7 rounded-[8px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
+                                    <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
                                       {getUserInitials(admin.name)}
                                     </div>
                                     <div>
@@ -2161,16 +2161,16 @@ export function AdminScreen({
                                   </div>
                                 </td>
                                 <td className="py-2.5 px-3 text-on-surface-variant">{admin.phone}</td>
-                                <td className="py-2.5 px-3 text-on-surface-variant">{admin.email || '—'}</td>
+                                <td className="py-2.5 px-3 text-on-surface-variant">{admin.email || 'â€”'}</td>
                                 <td className="py-2.5 px-3">
-                                  <span className="px-2 py-0.5 rounded-[6px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary flex items-center gap-1 w-fit">
+                                  <span className="px-2 py-0.5 rounded-[10px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary flex items-center gap-1 w-fit">
                                     <AppIcon name="verified_user" className="text-[12px]" />
                                     <span>Administrador</span>
                                   </span>
                                 </td>
                                 <td className="py-2.5 px-3">
                                   <span
-                                    className={`px-2 py-0.5 rounded-[6px] text-[10px] font-bold ${
+                                    className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
                                       admin.isSuspended
                                         ? 'bg-error-container text-on-error-container'
                                         : 'bg-emerald-100 text-emerald-800'
@@ -2181,7 +2181,7 @@ export function AdminScreen({
                                 </td>
                                 <td className="py-2.5 px-3 text-right space-x-1.5">
                                   <button
-                                    className="px-2.5 py-1 rounded-[6px] bg-surface-container text-on-surface text-[10.5px] font-bold hover:bg-surface-container-high cursor-pointer align-middle"
+                                    className="px-2.5 py-1 rounded-[10px] bg-surface-container text-on-surface text-[10.5px] font-bold hover:bg-surface-container-high cursor-pointer align-middle"
                                     onClick={() => setResetPwdModalUser(admin)}
                                     type="button"
                                     title="Alterar senha deste administrador"
@@ -2189,14 +2189,14 @@ export function AdminScreen({
                                     Senha
                                   </button>
                                   <button
-                                    className={`px-2.5 py-1 rounded-[6px] text-[10.5px] font-bold cursor-pointer align-middle disabled:opacity-40 disabled:cursor-not-allowed ${
+                                    className={`px-2.5 py-1 rounded-[10px] text-[10.5px] font-bold cursor-pointer align-middle disabled:opacity-40 disabled:cursor-not-allowed ${
                                       admin.isSuspended
                                         ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
                                         : 'bg-error-container text-on-error-container hover:opacity-90'
                                     }`}
                                     disabled={isSelf}
                                     onClick={() => handleToggleUserSuspension(admin)}
-                                    title={isSelf ? 'Não pode suspender a sua própria sessão atual' : undefined}
+                                    title={isSelf ? 'NÃ£o pode suspender a sua prÃ³pria sessÃ£o atual' : undefined}
                                     type="button"
                                   >
                                     {admin.isSuspended ? 'Reativar' : 'Suspender'}
@@ -2222,7 +2222,7 @@ export function AdminScreen({
                     <div className="p-3.5 rounded-[10px] bg-surface-container-low flex items-center justify-between">
                       <div>
                         <span className="text-[12.5px] font-bold text-on-surface block">Neon Postgres Database</span>
-                        <span className="text-[11px] text-emerald-700 font-semibold">Conectado · Latência 38ms</span>
+                        <span className="text-[11px] text-emerald-700 font-semibold">Conectado Â· LatÃªncia 38ms</span>
                       </div>
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                     </div>
@@ -2238,7 +2238,7 @@ export function AdminScreen({
                     <div className="p-3.5 rounded-[10px] bg-surface-container-low flex items-center justify-between">
                       <div>
                         <span className="text-[12.5px] font-bold text-on-surface block">Vercel Edge & Functions</span>
-                        <span className="text-[11px] text-emerald-700 font-semibold">Região CDG1 · Operacional</span>
+                        <span className="text-[11px] text-emerald-700 font-semibold">RegiÃ£o CDG1 Â· Operacional</span>
                       </div>
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                     </div>
@@ -2246,7 +2246,7 @@ export function AdminScreen({
                     <div className="p-3.5 rounded-[10px] bg-surface-container-low flex items-center justify-between">
                       <div>
                         <span className="text-[12.5px] font-bold text-on-surface block">M-Pesa Webhook & Processamento</span>
-                        <span className="text-[11px] text-emerald-700 font-semibold">Ativo com Notificações</span>
+                        <span className="text-[11px] text-emerald-700 font-semibold">Ativo com NotificaÃ§Ãµes</span>
                       </div>
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                     </div>
@@ -2258,24 +2258,24 @@ export function AdminScreen({
         </main>
       </div>
 
-      {/* MODAL: CRIAR OU EDITAR PLANO DE SUBSCRIÇÃO */}
+      {/* MODAL: CRIAR OU EDITAR PLANO DE SUBSCRIÃ‡ÃƒO */}
       {planModalOpen && (
         <div className="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-surface-container-lowest p-5 rounded-[10px] shadow-2xl border border-surface-container space-y-3.5 max-h-[90vh] overflow-y-auto">
             <h3 className="text-[16px] font-black text-on-surface">
-              {editingPlan ? `Editar Plano: ${editingPlan.name}` : 'Criar Novo Plano de Subscrição'}
+              {editingPlan ? `Editar Plano: ${editingPlan.name}` : 'Criar Novo Plano de SubscriÃ§Ã£o'}
             </h3>
             <p className="text-[11.5px] text-on-surface-variant">
-              Configure as propriedades e valores. O plano será exibido no site público imediatamente após guardar.
+              Configure as propriedades e valores. O plano serÃ¡ exibido no site pÃºblico imediatamente apÃ³s guardar.
             </p>
 
             <form onSubmit={handleSavePlanSubmit} className="space-y-3">
               <div>
                 <label className="text-[11.5px] font-bold text-on-surface block mb-1">Nome do Plano</label>
                 <input
-                  className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   onChange={(e) => setPlanName(e.target.value)}
-                  placeholder="Ex: FinPro Negócios Plus"
+                  placeholder="Ex: FinPro NegÃ³cios Plus"
                   required
                   type="text"
                   value={planName}
@@ -2284,9 +2284,9 @@ export function AdminScreen({
 
               {!editingPlan && (
                 <div>
-                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">Identificador Único (Slug)</label>
+                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">Identificador Ãšnico (Slug)</label>
                   <input
-                    className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                    className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                     onChange={(e) => setPlanSlug(e.target.value)}
                     placeholder="Ex: negocios-plus"
                     type="text"
@@ -2297,9 +2297,9 @@ export function AdminScreen({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">Preço Mensal (MT)</label>
+                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">PreÃ§o Mensal (MT)</label>
                   <input
-                    className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                    className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                     min={0}
                     onChange={(e) => setPlanPriceMonthly(Number(e.target.value))}
                     required
@@ -2308,9 +2308,9 @@ export function AdminScreen({
                   />
                 </div>
                 <div>
-                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">Preço Anual (MT)</label>
+                  <label className="text-[11.5px] font-bold text-on-surface block mb-1">PreÃ§o Anual (MT)</label>
                   <input
-                    className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                    className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                     min={0}
                     onChange={(e) => setPlanPriceYearly(Number(e.target.value))}
                     required
@@ -2321,11 +2321,11 @@ export function AdminScreen({
               </div>
 
               <div>
-                <label className="text-[11.5px] font-bold text-on-surface block mb-1">Descrição Curta</label>
+                <label className="text-[11.5px] font-bold text-on-surface block mb-1">DescriÃ§Ã£o Curta</label>
                 <input
-                  className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   onChange={(e) => setPlanDescription(e.target.value)}
-                  placeholder="Ex: Para microempresas e escritórios que exigem contabilidade rigorosa."
+                  placeholder="Ex: Para microempresas e escritÃ³rios que exigem contabilidade rigorosa."
                   type="text"
                   value={planDescription}
                 />
@@ -2333,12 +2333,12 @@ export function AdminScreen({
 
               <div>
                 <label className="text-[11.5px] font-bold text-on-surface block mb-1">
-                  Funcionalidades Incluídas (uma por linha)
+                  Funcionalidades IncluÃ­das (uma por linha)
                 </label>
                 <textarea
-                  className="w-full h-24 p-2.5 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30 resize-none"
+                  className="w-full h-24 p-2.5 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30 resize-none"
                   onChange={(e) => setPlanFeaturesText(e.target.value)}
-                  placeholder="Transações Ilimitadas&#10;Relatórios em PDF e CSV&#10;Suporte VIP no WhatsApp"
+                  placeholder="TransaÃ§Ãµes Ilimitadas&#10;RelatÃ³rios em PDF e CSV&#10;Suporte VIP no WhatsApp"
                   value={planFeaturesText}
                 />
               </div>
@@ -2351,7 +2351,7 @@ export function AdminScreen({
                     onChange={(e) => setPlanIsPopular(e.target.checked)}
                     className="rounded text-primary"
                   />
-                  <span>Destacar como "Mais Escolhido" ⭐</span>
+                  <span>Destacar como "Mais Escolhido" â­</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer text-[12px] font-semibold text-on-surface">
@@ -2361,20 +2361,20 @@ export function AdminScreen({
                     onChange={(e) => setPlanIsActive(e.target.checked)}
                     className="rounded text-primary"
                   />
-                  <span>Ativo no Site Público</span>
+                  <span>Ativo no Site PÃºblico</span>
                 </label>
               </div>
 
               <div className="flex items-center gap-2 pt-2 border-t border-surface-container/60">
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
+                  className="flex-1 h-9 rounded-[10px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
                   onClick={() => setPlanModalOpen(false)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
+                  className="flex-1 h-9 rounded-[10px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
                   disabled={isSavingPlan}
                   type="submit"
                 >
@@ -2399,23 +2399,23 @@ export function AdminScreen({
 
             <form onSubmit={handleResetPasswordSubmit} className="space-y-3">
               <input
-                className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                 onChange={(e) => setNewPasswordVal(e.target.value)}
-                placeholder="Nova senha (mínimo 6 caracteres)..."
+                placeholder="Nova senha (mÃ­nimo 6 caracteres)..."
                 required
                 type="text"
                 value={newPasswordVal}
               />
               <div className="flex items-center gap-2 pt-1">
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
+                  className="flex-1 h-9 rounded-[10px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
                   onClick={() => setResetPwdModalUser(null)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
+                  className="flex-1 h-9 rounded-[10px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
                   disabled={isResettingPassword}
                   type="submit"
                 >
@@ -2435,21 +2435,21 @@ export function AdminScreen({
               Publicar Comunicado Global
             </h3>
             <p className="text-[11.5px] text-on-surface-variant">
-              Esta mensagem aparecerá para todos os utilizadores no topo dos seus aplicativos.
+              Esta mensagem aparecerÃ¡ para todos os utilizadores no topo dos seus aplicativos.
             </p>
 
             <form onSubmit={handleCreateAnnouncement} className="space-y-3">
               <input
-                className="w-full h-10 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                className="w-full h-10 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                 onChange={(e) => setNewAnnTitle(e.target.value)}
-                placeholder="Título do comunicado (ex: Manutenção Programada)..."
+                placeholder="TÃ­tulo do comunicado (ex: ManutenÃ§Ã£o Programada)..."
                 required
                 type="text"
                 value={newAnnTitle}
               />
 
               <textarea
-                className="w-full h-20 p-2.5 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30 resize-none"
+                className="w-full h-20 p-2.5 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30 resize-none"
                 onChange={(e) => setNewAnnMessage(e.target.value)}
                 placeholder="Mensagem do comunicado..."
                 required
@@ -2457,25 +2457,25 @@ export function AdminScreen({
               />
 
               <select
-                className="w-full h-9 px-2.5 rounded-[8px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
+                className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
                 onChange={(e) => setNewAnnSeverity(e.target.value as any)}
                 value={newAnnSeverity}
               >
                 <option value="info">Informativo (Azul)</option>
-                <option value="warning">Alerta Importante (Âmbar)</option>
-                <option value="critical">Urgente / Manutenção (Vermelho)</option>
+                <option value="warning">Alerta Importante (Ã‚mbar)</option>
+                <option value="critical">Urgente / ManutenÃ§Ã£o (Vermelho)</option>
               </select>
 
               <div className="flex items-center gap-2 pt-1">
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
+                  className="flex-1 h-9 rounded-[10px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
                   onClick={() => setAnnouncementModalOpen(false)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
+                  className="flex-1 h-9 rounded-[10px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
                   disabled={isPublishingAnn}
                   type="submit"
                 >
@@ -2499,13 +2499,13 @@ export function AdminScreen({
               <button
                 type="button"
                 onClick={() => setCreateAdminModalOpen(false)}
-                className="w-7 h-7 rounded-[6px] bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer"
+                className="w-7 h-7 rounded-[10px] bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer"
               >
                 <AppIcon name="close" className="text-[16px]" />
               </button>
             </div>
             <p className="text-[11.5px] text-on-surface-variant leading-snug">
-              Cadastre um novo operador com privilégios administrativos. Ele terá acesso total ao painel de gestão do FinTrack.
+              Cadastre um novo operador com privilÃ©gios administrativos. Ele terÃ¡ acesso total ao painel de gestÃ£o do FinTrack.
             </p>
 
             <form onSubmit={handleCreateAdmin} className="space-y-3">
@@ -2514,7 +2514,7 @@ export function AdminScreen({
                   Nome Completo
                 </label>
                 <input
-                  className="w-full h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   onChange={(e) => setNewAdminName(e.target.value)}
                   placeholder="ex: Carlos Alberto"
                   required
@@ -2525,10 +2525,10 @@ export function AdminScreen({
 
               <div>
                 <label className="text-[11px] font-bold text-on-surface block mb-1">
-                  Telefone / WhatsApp (Moçambique)
+                  Telefone / WhatsApp (MoÃ§ambique)
                 </label>
                 <input
-                  className="w-full h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   onChange={(e) => setNewAdminPhone(e.target.value)}
                   placeholder="+258 84 000 0000"
                   required
@@ -2542,7 +2542,7 @@ export function AdminScreen({
                   E-mail (Opcional)
                 </label>
                 <input
-                  className="w-full h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   onChange={(e) => setNewAdminEmail(e.target.value)}
                   placeholder="admin@fintrack.co.mz"
                   type="email"
@@ -2552,13 +2552,13 @@ export function AdminScreen({
 
               <div>
                 <label className="text-[11px] font-bold text-on-surface block mb-1">
-                  Senha Inicial (mínimo 6 caracteres)
+                  Senha Inicial (mÃ­nimo 6 caracteres)
                 </label>
                 <input
-                  className="w-full h-9 px-3 rounded-[8px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
+                  className="w-full h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
                   minLength={6}
                   onChange={(e) => setNewAdminPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   required
                   type="password"
                   value={newAdminPassword}
@@ -2567,14 +2567,14 @@ export function AdminScreen({
 
               <div className="flex items-center gap-2 pt-2">
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
+                  className="flex-1 h-9 rounded-[10px] bg-surface-container text-on-surface font-bold text-[11.5px] cursor-pointer"
                   onClick={() => setCreateAdminModalOpen(false)}
                   type="button"
                 >
                   Cancelar
                 </button>
                 <button
-                  className="flex-1 h-9 rounded-[8px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
+                  className="flex-1 h-9 rounded-[10px] bg-primary text-on-primary font-bold text-[11.5px] shadow-xs cursor-pointer disabled:opacity-60"
                   disabled={creatingAdmin}
                   type="submit"
                 >

@@ -83,12 +83,12 @@ export function PricingModal({
     if (!selectedPlan) return;
 
     if (!authToken) {
-      setErrorMsg('Inicie sessão ou crie uma conta para assinar o plano.');
+      setErrorMsg('Inicie sessÃ£o ou crie uma conta para assinar o plano.');
       return;
     }
 
     if (paymentMethod !== 'card' && !isValidPhoneMZ(phone)) {
-      setErrorMsg('Informe um número de telemóvel válido para cobrança (+258 84/85/86/87...).');
+      setErrorMsg('Informe um nÃºmero de telemÃ³vel vÃ¡lido para cobranÃ§a (+258 84/85/86/87...).');
       return;
     }
 
@@ -124,7 +124,7 @@ export function PricingModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in"
       role="dialog"
     >
-      <div className="w-full max-w-4xl bg-surface-container-lowest rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-4xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-4">
           <div className="min-w-0 flex-1">
@@ -138,7 +138,7 @@ export function PricingModal({
               Escolha o Plano Ideal para o Seu Bolso ou Empresa
             </h2>
             <p className="text-[12.5px] text-on-surface-variant mt-0.5">
-              Assine com M-Pesa, e-Mola ou Cartão. Cancele ou mude de plano a qualquer momento.
+              Assine com M-Pesa, e-Mola ou CartÃ£o. Cancele ou mude de plano a qualquer momento.
             </p>
           </div>
           <button
@@ -159,21 +159,21 @@ export function PricingModal({
             </div>
             <div>
               <h3 className="text-[20px] font-bold text-on-surface">
-                Pedido de Subscrição Enviado!
+                Pedido de SubscriÃ§Ã£o Enviado!
               </h3>
               <p className="text-[13px] text-on-surface-variant max-w-md mx-auto mt-1">
                 {successInfo.msg}
               </p>
-              <div className="inline-flex items-center gap-2 mt-3 px-3.5 py-2 rounded-xl bg-surface-container-low text-[12px] font-mono text-on-surface font-semibold border border-surface-container">
-                <span>Referência:</span>
+              <div className="inline-flex items-center gap-2 mt-3 px-3.5 py-2 rounded-[10px] bg-surface-container-low text-[12px] font-mono text-on-surface font-semibold border border-surface-container">
+                <span>ReferÃªncia:</span>
                 <span className="text-primary font-bold">{successInfo.ref}</span>
               </div>
               <p className="text-[12px] text-on-surface-variant max-w-sm mx-auto mt-2.5">
-                O seu pagamento será conferido pela administração e o seu plano ativado em instantes. A tela atualizará automaticamente!
+                O seu pagamento serÃ¡ conferido pela administraÃ§Ã£o e o seu plano ativado em instantes. A tela atualizarÃ¡ automaticamente!
               </p>
             </div>
             <button
-              className="h-11 px-6 rounded-xl bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container cursor-pointer shadow-md"
+              className="h-11 px-6 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container cursor-pointer shadow-md"
               onClick={onClose}
               type="button"
             >
@@ -190,10 +190,10 @@ export function PricingModal({
                 }`}
                 onClick={() => setBillingCycle('monthly')}
               >
-                Cobrança Mensal
+                CobranÃ§a Mensal
               </span>
               <button
-                aria-label="Alternar ciclo de faturação"
+                aria-label="Alternar ciclo de faturaÃ§Ã£o"
                 className="w-12 h-6 rounded-full bg-surface-container-high p-1 relative transition-colors cursor-pointer"
                 onClick={() =>
                   setBillingCycle((prev) => (prev === 'monthly' ? 'yearly' : 'monthly'))
@@ -212,7 +212,7 @@ export function PricingModal({
                 }`}
                 onClick={() => setBillingCycle('yearly')}
               >
-                <span>Cobrança Anual</span>
+                <span>CobranÃ§a Anual</span>
                 <span className="px-1.5 py-0.5 rounded-full bg-secondary-container text-secondary text-[10.5px] font-bold">
                   -10% OFF
                 </span>
@@ -223,7 +223,7 @@ export function PricingModal({
             <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-4 pt-1 pb-4">
               {/* Plano 1: Gratuito */}
               <div
-                className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                className={`p-4 rounded-[10px] border transition-all flex flex-col justify-between ${
                   currentPlan === 'free'
                     ? 'border-primary/40 bg-surface-container-low/50 shadow-sm'
                     : 'border-surface-container bg-surface-container-lowest'
@@ -243,16 +243,16 @@ export function PricingModal({
                     <span className="text-[12px] font-bold text-on-surface-variant">MT / 7 dias</span>
                   </div>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Para experimentar o FinTrack por 7 dias (uso único por utilizador).
+                    Para experimentar o FinTrack por 7 dias (uso Ãºnico por utilizador).
                   </p>
                   <ul className="space-y-2 text-[12px] text-on-surface-variant pt-2 border-t border-surface-container/60">
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Até 25 lançamentos no período de teste</span>
+                      <span>AtÃ© 25 lanÃ§amentos no perÃ­odo de teste</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>3 categorias de orçamento</span>
+                      <span>3 categorias de orÃ§amento</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
@@ -260,14 +260,14 @@ export function PricingModal({
                     </li>
                     <li className="flex items-center gap-2 text-on-surface-variant/80">
                       <AppIcon name="info" className="text-[16px] shrink-0 text-primary" />
-                      <span>Uso único de 7 dias por utilizador</span>
+                      <span>Uso Ãºnico de 7 dias por utilizador</span>
                     </li>
                   </ul>
                 </div>
 
                 <div className="pt-4">
                   <button
-                    className={`w-full h-10 rounded-xl text-[12.5px] font-semibold transition-all ${
+                    className={`w-full h-10 rounded-[10px] text-[12.5px] font-semibold transition-all ${
                       isTrialExpired
                         ? 'bg-rose-100 text-rose-800 border border-rose-300 cursor-not-allowed opacity-90'
                         : 'bg-surface-container-high text-on-surface cursor-default opacity-80'
@@ -276,12 +276,12 @@ export function PricingModal({
                     type="button"
                   >
                     {isTrialExpired
-                      ? 'Período de Teste Esgotado'
+                      ? 'PerÃ­odo de Teste Esgotado'
                       : currentPlan === 'free'
                         ? daysRemaining === 1
                           ? 'Plano Ativo (Resta 1 dia)'
                           : `Plano Ativo (Restam ${daysRemaining} dias)`
-                        : 'Plano Básico'}
+                        : 'Plano BÃ¡sico'}
                   </button>
                   {isTrialExpired && (
                     <p className="text-[11px] text-rose-600 font-semibold mt-1.5 text-center">
@@ -293,7 +293,7 @@ export function PricingModal({
 
               {/* Plano 2: FinPro Pessoal (Destaque) */}
               <div
-                className={`p-4 rounded-2xl border-2 transition-all flex flex-col justify-between relative ${
+                className={`p-4 rounded-[10px] border-2 transition-all flex flex-col justify-between relative ${
                   selectedPlan === 'pro'
                     ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
                     : isProActive
@@ -317,7 +317,7 @@ export function PricingModal({
                       </span>
                     ) : isProPending ? (
                       <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold">
-                        Aguardando Aprovação
+                        Aguardando AprovaÃ§Ã£o
                       </span>
                     ) : null}
                   </div>
@@ -325,7 +325,7 @@ export function PricingModal({
                     <span className="text-[26px] font-extrabold text-on-surface">
                       {billingCycle === 'monthly' ? '399' : '359'}
                     </span>
-                    <span className="text-[12px] font-bold text-on-surface-variant">MT / mês</span>
+                    <span className="text-[12px] font-bold text-on-surface-variant">MT / mÃªs</span>
                     {billingCycle === 'yearly' && (
                       <span className="text-[10px] text-secondary font-bold block">
                         (4.309 MT / ano)
@@ -333,16 +333,16 @@ export function PricingModal({
                     )}
                   </div>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Liberdade total para organizar todas as suas finanças pessoais e poupança.
+                    Liberdade total para organizar todas as suas finanÃ§as pessoais e poupanÃ§a.
                   </p>
                   <ul className="space-y-2 text-[12px] text-on-surface pt-2 border-t border-surface-container/60">
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span className="font-semibold">Lançamentos ilimitados</span>
+                      <span className="font-semibold">LanÃ§amentos ilimitados</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Orçamentos e Metas ilimitados</span>
+                      <span>OrÃ§amentos e Metas ilimitados</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
@@ -350,22 +350,22 @@ export function PricingModal({
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Relatórios PDF/CSV com carimbo profissional</span>
+                      <span>RelatÃ³rios PDF/CSV com carimbo profissional</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Acesso Web e App instalável no Android</span>
+                      <span>Acesso Web e App instalÃ¡vel no Android</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Suporte prioritário via WhatsApp</span>
+                      <span>Suporte prioritÃ¡rio via WhatsApp</span>
                     </li>
                   </ul>
                 </div>
 
                 <div className="pt-4">
                   <button
-                    className={`w-full h-10 rounded-xl text-[12.5px] font-semibold transition-all cursor-pointer shadow-sm ${
+                    className={`w-full h-10 rounded-[10px] text-[12.5px] font-semibold transition-all cursor-pointer shadow-sm ${
                       selectedPlan === 'pro'
                         ? 'bg-primary text-on-primary ring-2 ring-primary'
                         : 'bg-primary text-on-primary hover:bg-primary-container'
@@ -373,14 +373,14 @@ export function PricingModal({
                     onClick={() => handleSelectPlan('pro')}
                     type="button"
                   >
-                    {isProActive ? 'Renovar / Manter Pro' : isProPending ? 'Pedido em Análise' : 'Escolher FinPro Pessoal'}
+                    {isProActive ? 'Renovar / Manter Pro' : isProPending ? 'Pedido em AnÃ¡lise' : 'Escolher FinPro Pessoal'}
                   </button>
                 </div>
               </div>
             </div>
 
             {/* Aviso discreto Plano Business em breve */}
-            <div className="max-w-3xl mx-auto p-3.5 rounded-2xl bg-surface-container-low/80 border border-surface-container text-center">
+            <div className="max-w-3xl mx-auto p-3.5 rounded-[10px] bg-surface-container-low/80 border border-surface-container text-center">
               <div className="inline-flex items-center gap-2 mb-1">
                 <span className="text-[12.5px] font-bold text-on-surface">Plano Business</span>
                 <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider">
@@ -388,19 +388,19 @@ export function PricingModal({
                 </span>
               </div>
               <p className="text-[11.5px] text-on-surface-variant max-w-lg mx-auto">
-                Edição dedicada a empresas em preparação — será lançada assim que o FinPro atingir 100 utilizadores ativos recorrentes.
+                EdiÃ§Ã£o dedicada a empresas em preparaÃ§Ã£o â€” serÃ¡ lanÃ§ada assim que o FinPro atingir 100 utilizadores ativos recorrentes.
               </p>
             </div>
 
             {/* Checkout Drawer (se plano selecionado) */}
             {selectedPlan && (
               <form
-                className="mt-2 p-4 rounded-2xl bg-surface-container-low/70 border border-primary/20 space-y-3 animate-fade-in"
+                className="mt-2 p-4 rounded-[10px] bg-surface-container-low/70 border border-primary/20 space-y-3 animate-fade-in"
                 onSubmit={handleCheckoutSubmit}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-bold text-on-surface">
-                    Confirmar Assinatura: {selectedPlan === 'pro' ? 'FinPro Pessoal' : 'FinPro Negócios'} (
+                    Confirmar Assinatura: {selectedPlan === 'pro' ? 'FinPro Pessoal' : 'FinPro NegÃ³cios'} (
                     {billingCycle === 'yearly' ? 'Anual' : 'Mensal'})
                   </span>
                   <span className="text-[14px] font-bold text-primary tabular-nums">
@@ -414,14 +414,14 @@ export function PricingModal({
                   </span>
                 </div>
 
-                {/* Seletor de Método de Pagamento */}
+                {/* Seletor de MÃ©todo de Pagamento */}
                 <div className="space-y-1.5">
                   <label className="text-[11.5px] font-semibold text-on-surface-variant block">
                     Forma de Pagamento
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
-                      className={`h-11 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
                         paymentMethod === 'mpesa'
                           ? 'border-error bg-error/10 text-error font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -434,7 +434,7 @@ export function PricingModal({
                     </button>
 
                     <button
-                      className={`h-11 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
                         paymentMethod === 'emola'
                           ? 'border-amber-600 bg-amber-500/10 text-amber-700 font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -447,7 +447,7 @@ export function PricingModal({
                     </button>
 
                     <button
-                      className={`h-11 rounded-xl flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
                         paymentMethod === 'card'
                           ? 'border-primary bg-primary/10 text-primary font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -456,22 +456,22 @@ export function PricingModal({
                       type="button"
                     >
                       <AppIcon name="credit_card" className="text-[16px]" />
-                      <span>Cartão Bancário</span>
+                      <span>CartÃ£o BancÃ¡rio</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Telefone para Carteira Móvel */}
+                {/* Telefone para Carteira MÃ³vel */}
                 {paymentMethod !== 'card' ? (
                   <div className="space-y-1">
                     <label
                       className="text-[11.5px] font-semibold text-on-surface-variant block"
                       htmlFor="subPhoneInput"
                     >
-                      Nº de Telemóvel para Confirmação ({paymentMethod === 'mpesa' ? 'M-Pesa Vodacom' : 'e-Mola Movitel'})
+                      NÂº de TelemÃ³vel para ConfirmaÃ§Ã£o ({paymentMethod === 'mpesa' ? 'M-Pesa Vodacom' : 'e-Mola Movitel'})
                     </label>
                     <input
-                      className="w-full h-10 px-3 rounded-xl bg-surface-container-lowest border border-surface-container text-on-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/25"
+                      className="w-full h-10 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-on-surface text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/25"
                       id="subPhoneInput"
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="Ex: 84 123 4567 ou 86 987 6543"
@@ -480,24 +480,24 @@ export function PricingModal({
                       value={phone}
                     />
                     <p className="text-[10.5px] text-on-surface-variant">
-                      Você receberá uma notificação na tela do telemóvel para autorizar a operação com o PIN.
+                      VocÃª receberÃ¡ uma notificaÃ§Ã£o na tela do telemÃ³vel para autorizar a operaÃ§Ã£o com o PIN.
                     </p>
                   </div>
                 ) : (
-                  <p className="text-[11.5px] text-on-surface-variant bg-surface-container-lowest p-2.5 rounded-xl border border-surface-container">
-                    Ambiente seguro e encriptado com suporte a VISA, Mastercard e cartões de débito internacionais.
+                  <p className="text-[11.5px] text-on-surface-variant bg-surface-container-lowest p-2.5 rounded-[10px] border border-surface-container">
+                    Ambiente seguro e encriptado com suporte a VISA, Mastercard e cartÃµes de dÃ©bito internacionais.
                   </p>
                 )}
 
                 {errorMsg && (
-                  <div className="p-2.5 rounded-xl bg-error-container text-on-error-container text-[12px] font-semibold">
+                  <div className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[12px] font-semibold">
                     {errorMsg}
                   </div>
                 )}
 
                 <div className="flex items-center gap-2 pt-1">
                   <button
-                    className="flex-1 h-11 rounded-xl bg-secondary hover:bg-secondary/90 text-on-secondary text-[13px] font-bold transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                    className="flex-1 h-11 rounded-[10px] bg-secondary hover:bg-secondary/90 text-on-secondary text-[13px] font-bold transition-all shadow-md active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
                     disabled={isSubmitting}
                     type="submit"
                   >
@@ -511,7 +511,7 @@ export function PricingModal({
                     )}
                   </button>
                   <button
-                    className="h-11 px-4 rounded-xl bg-surface-container text-on-surface text-[12.5px] font-semibold hover:bg-surface-container-high cursor-pointer"
+                    className="h-11 px-4 rounded-[10px] bg-surface-container text-on-surface text-[12.5px] font-semibold hover:bg-surface-container-high cursor-pointer"
                     onClick={() => setSelectedPlan(null)}
                     type="button"
                   >

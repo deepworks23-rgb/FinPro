@@ -110,7 +110,7 @@ export function TransactionsScreen({
   const grouped = useMemo(() => groupTransactionsByDate(filtered), [filtered]);
 
   const periodTitleLabel = useMemo(() => {
-    if (selectedMonth === 'all' && selectedYear === 'all') return 'Todo o Histórico';
+    if (selectedMonth === 'all' && selectedYear === 'all') return 'Todo o HistÃ³rico';
     if (selectedMonth === 'all') return `Ano ${selectedYear}`;
     if (selectedYear === 'all') {
       return `${monthDropdownOptions[selectedMonth]?.label ?? ''} (Todos os anos)`;
@@ -147,8 +147,8 @@ export function TransactionsScreen({
     <div className="flex flex-col w-full pb-2">
       {/* Top Balance Quick View & Date/Month/Year Dropdowns */}
       <section className="pt-1 pb-2.5">
-        <div className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm space-y-2.5">
-          {/* Date Period Dropdown Controls: Data · Mês · Ano */}
+        <div className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm space-y-2.5">
+          {/* Date Period Dropdown Controls: Data Â· MÃªs Â· Ano */}
           <DateFilterBar
             isCurrentPeriod={isCurrentMonth}
             onChangeDay={setSelectedDay}
@@ -162,30 +162,30 @@ export function TransactionsScreen({
           />
 
           <div className="flex gap-2">
-            <div className="flex-1 min-w-0 bg-secondary/5 rounded-xl p-2.5 flex flex-col justify-between gap-0.5">
+            <div className="flex-1 min-w-0 bg-secondary/5 rounded-[10px] p-2.5 flex flex-col justify-between gap-0.5">
               <div className="flex items-center gap-1 text-secondary">
                 <AppIcon name="arrow_downward_alt" className="text-[15px] shrink-0" />
                 <span className="text-[11.5px] font-semibold whitespace-nowrap">Entradas</span>
               </div>
               <span className="text-[14.5px] leading-snug text-secondary font-bold tabular-nums tracking-tight break-words">
-                {isBalanceHidden ? '+••••' : `+${formatMoney(summary.totalIncome, currency)}`}
+                {isBalanceHidden ? '+â€¢â€¢â€¢â€¢' : `+${formatMoney(summary.totalIncome, currency)}`}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.incomeCount} recebidas
               </span>
             </div>
 
-            <div className="flex-1 min-w-0 bg-tertiary-container/10 rounded-xl p-2.5 flex flex-col justify-between gap-0.5">
+            <div className="flex-1 min-w-0 bg-tertiary-container/10 rounded-[10px] p-2.5 flex flex-col justify-between gap-0.5">
               <div className="flex items-center gap-1 text-tertiary">
                 <AppIcon name="arrow_upward_alt" className="text-[15px] shrink-0" />
-                <span className="text-[11.5px] font-semibold whitespace-nowrap">Saídas</span>
+                <span className="text-[11.5px] font-semibold whitespace-nowrap">SaÃ­das</span>
               </div>
               <span className="text-[14.5px] leading-snug text-tertiary font-bold tabular-nums tracking-tight break-words">
-                {isBalanceHidden ? '-••••' : `-${formatMoney(summary.totalExpense, currency)}`}
+                {isBalanceHidden ? '-â€¢â€¢â€¢â€¢' : `-${formatMoney(summary.totalExpense, currency)}`}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
                 {summary.expenseCount} registadas
-                {summary.pendingCount > 0 ? ` · ${summary.pendingCount} pendente` : ''}
+                {summary.pendingCount > 0 ? ` Â· ${summary.pendingCount} pendente` : ''}
               </span>
             </div>
           </div>
@@ -197,13 +197,13 @@ export function TransactionsScreen({
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
             <label className="sr-only" htmlFor="searchTransactionsInput">
-              Buscar por descrição
+              Buscar por descriÃ§Ã£o
             </label>
             <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-on-surface-variant">
               <AppIcon name="search" className="text-[20px]" />
             </span>
             <input
-              className="w-full h-11 pl-10 pr-10 bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 rounded-xl text-[14px] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full h-11 pl-10 pr-10 bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/60 rounded-[10px] text-[14px] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
               id="searchTransactionsInput"
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar no extrato..."
@@ -222,7 +222,7 @@ export function TransactionsScreen({
             )}
           </div>
           <button
-            className="h-11 px-3.5 rounded-xl bg-primary text-on-primary text-[13px] font-semibold flex items-center justify-center gap-1 shadow-md shadow-primary/20 active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap"
+            className="h-11 px-3.5 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold flex items-center justify-center gap-1 shadow-md shadow-primary/20 active:scale-95 transition-all shrink-0 cursor-pointer whitespace-nowrap"
             onClick={onOpenNew}
             type="button"
           >
@@ -238,7 +238,7 @@ export function TransactionsScreen({
               Filtrar por tipo ou estado
             </label>
             <select
-              className="w-full h-9 pl-3 pr-7 rounded-xl bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
+              className="w-full h-9 pl-3 pr-7 rounded-[10px] bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
               id="filterTypeStatus"
               onChange={(e) =>
                 setTypeStatusFilter(e.target.value as TransactionDropdownFilters['typeStatus'])
@@ -259,7 +259,7 @@ export function TransactionsScreen({
               Filtrar por categoria
             </label>
             <select
-              className="w-full h-9 pl-3 pr-7 rounded-xl bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
+              className="w-full h-9 pl-3 pr-7 rounded-[10px] bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
               id="filterCategorySelect"
               onChange={(e) => setCategoryFilter(e.target.value)}
               value={categoryFilter}
@@ -279,7 +279,7 @@ export function TransactionsScreen({
               Filtrar por conta ou carteira
             </label>
             <select
-              className="w-full h-9 pl-3 pr-7 rounded-xl bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
+              className="w-full h-9 pl-3 pr-7 rounded-[10px] bg-surface-container-lowest text-on-surface text-[12px] font-semibold shadow-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer"
               id="filterAccountSelect"
               onChange={(e) => setAccountFilter(e.target.value)}
               value={accountFilter}
@@ -298,7 +298,7 @@ export function TransactionsScreen({
         {hasActiveFilters && (
           <div className="flex items-center justify-between px-1 text-[11.5px]">
             <span className="text-on-surface-variant font-medium">
-              {filtered.length} lançamento{filtered.length === 1 ? '' : 's'} encontrado
+              {filtered.length} lanÃ§amento{filtered.length === 1 ? '' : 's'} encontrado
               {filtered.length === 1 ? '' : 's'}
             </span>
             <button
@@ -320,15 +320,15 @@ export function TransactionsScreen({
             <AppIcon name="savings" className="text-[32px]" />
           </div>
           <h3 className="text-[15.5px] font-bold text-on-surface mb-1">
-            Nenhuma movimentação encontrada
+            Nenhuma movimentaÃ§Ã£o encontrada
           </h3>
           <p className="text-[12.5px] text-on-surface-variant max-w-xs mb-4">
-            Não há transações para {periodTitleLabel} com os filtros selecionados.
+            NÃ£o hÃ¡ transaÃ§Ãµes para {periodTitleLabel} com os filtros selecionados.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {hasActiveFilters && (
               <button
-                className="h-10 px-4 rounded-xl bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-10 px-4 rounded-[10px] bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 onClick={handleClearFilters}
                 type="button"
               >
@@ -337,20 +337,20 @@ export function TransactionsScreen({
             )}
             {!isCurrentMonth && (
               <button
-                className="h-10 px-4 rounded-xl bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="h-10 px-4 rounded-[10px] bg-surface-container text-on-surface text-[12.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                 onClick={handleResetToCurrentMonth}
                 type="button"
               >
-                <span>Voltar para Mês Atual</span>
+                <span>Voltar para MÃªs Atual</span>
               </button>
             )}
             <button
-              className="h-10 px-4 rounded-xl bg-primary text-on-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              className="h-10 px-4 rounded-[10px] bg-primary text-on-primary text-[12.5px] font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               onClick={onOpenNew}
               type="button"
             >
               <AppIcon name="add_circle" className="text-[18px]" />
-              <span>Adicionar Transação</span>
+              <span>Adicionar TransaÃ§Ã£o</span>
             </button>
           </div>
         </section>
@@ -366,7 +366,7 @@ export function TransactionsScreen({
                   {group.label}
                 </span>
                 <span className="text-[11px] text-on-surface-variant/80">
-                  {group.items.length} transaç{group.items.length > 1 ? 'ões' : 'ão'}
+                  {group.items.length} transaÃ§{group.items.length > 1 ? 'Ãµes' : 'Ã£o'}
                 </span>
               </div>
 
@@ -392,12 +392,12 @@ export function TransactionsScreen({
                   return (
                     <article
                       key={tx.id}
-                      className="bg-surface-container-lowest rounded-2xl p-3 shadow-sm flex flex-col gap-2 hover:shadow-md transition-shadow"
+                      className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm flex flex-col gap-2 hover:shadow-md transition-shadow"
                     >
                       {/* Top Row: Icon + Title/Meta + Amount */}
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-10 h-10 rounded-xl ${meta.bg} ${meta.color} flex items-center justify-center shrink-0`}
+                          className={`w-10 h-10 rounded-[10px] ${meta.bg} ${meta.color} flex items-center justify-center shrink-0`}
                         >
                           <AppIcon name={meta.icon} className="text-[20px]" />
                         </div>
@@ -408,7 +408,7 @@ export function TransactionsScreen({
                           </span>
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-on-surface-variant">
                             <span className="font-medium text-on-surface/80">{tx.account}</span>
-                            <span aria-hidden="true">·</span>
+                            <span aria-hidden="true">Â·</span>
                             <span>{tx.category}</span>
                           </div>
                         </div>
@@ -420,13 +420,13 @@ export function TransactionsScreen({
                             }`}
                           >
                             {isBalanceHidden
-                              ? `${isIncome ? '+' : '-'}••••`
+                              ? `${isIncome ? '+' : '-'}â€¢â€¢â€¢â€¢`
                               : `${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
                           </span>
                           {(tx.time || tx.paymentMethod) && (
                             <span className="text-[10.5px] text-on-surface-variant tabular-nums whitespace-nowrap">
                               {tx.time && tx.paymentMethod
-                                ? `${tx.time} · ${tx.paymentMethod}`
+                                ? `${tx.time} Â· ${tx.paymentMethod}`
                                 : tx.time || tx.paymentMethod}
                             </span>
                           )}
@@ -435,7 +435,7 @@ export function TransactionsScreen({
 
                       {/* Optional Extra Details Strip */}
                       {hasExtraDetails && (
-                        <div className="rounded-xl bg-surface-container-low/80 px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant">
+                        <div className="rounded-[10px] bg-surface-container-low/80 px-2.5 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-on-surface-variant">
                           {tx.recurrence && tx.recurrence !== 'none' && (
                             <span className="inline-flex items-center gap-1 text-primary font-semibold">
                               <AppIcon name="repeat" className="text-[13px]" />
@@ -457,7 +457,7 @@ export function TransactionsScreen({
                       <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-container/60">
                         <button
                           aria-label={`Alterar status de ${tx.description} (atual: ${statusText})`}
-                          className={`h-7 px-2.5 rounded-lg text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                          className={`h-7 px-2.5 rounded-[10px] text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                             isPending
                               ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
                               : isIncome
@@ -475,7 +475,7 @@ export function TransactionsScreen({
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             aria-label={`Editar ${tx.description}`}
-                            className="h-7 px-2.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-primary-fixed/60 text-[11.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                            className="h-7 px-2.5 rounded-[10px] bg-surface-container-low text-on-surface-variant hover:text-primary hover:bg-primary-fixed/60 text-[11.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                             onClick={() => onEditTransaction(tx)}
                             type="button"
                           >
@@ -484,14 +484,14 @@ export function TransactionsScreen({
                           </button>
                           <button
                             aria-label={`Excluir ${tx.description}`}
-                            className="w-7 h-7 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-tertiary hover:bg-error-container/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            className="w-7 h-7 rounded-[10px] bg-surface-container-low text-on-surface-variant hover:text-tertiary hover:bg-error-container/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                             onClick={() =>
                               onRequestConfirm({
                                 variant: 'danger',
                                 icon: 'delete_forever',
-                                title: 'Excluir Transação?',
-                                message: 'Tem certeza que deseja excluir este registo? Esta ação não poderá ser desfeita.',
-                                details: `${tx.description} · ${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`,
+                                title: 'Excluir TransaÃ§Ã£o?',
+                                message: 'Tem certeza que deseja excluir este registo? Esta aÃ§Ã£o nÃ£o poderÃ¡ ser desfeita.',
+                                details: `${tx.description} Â· ${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`,
                                 confirmLabel: 'Sim, Excluir',
                                 cancelLabel: 'Voltar',
                                 onConfirm: () => onDeleteTransaction(tx.id),
