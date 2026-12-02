@@ -1196,7 +1196,7 @@ export function createApiApp(): express.Express {
         const limits = PLAN_LIMITS[effectivePlan] ?? PLAN_LIMITS.free;
         if (!limits.multiCurrency && body.currency === 'USD' && existing.currency !== 'USD') {
           res.status(403).json({
-            error: 'A função Multimoeda (USD) está disponível apenas nos planos FinPro Pessoal e Negócios.',
+            error: 'A função Multimoeda (USD) está disponível apenas no plano FinPro Pessoal.',
           });
           return;
         }

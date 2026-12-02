@@ -671,7 +671,7 @@ export default function App() {
       if (next === 'USD' && !currentUser?.isAdmin && !SAAS_PLAN_LIMITS[currentPlan].multiCurrency) {
         setPricingModalOpen(true);
         showToast(
-          'A função Multimoeda (USD) está disponível apenas nos planos FinPro Pessoal e Negócios.'
+          'A função Multimoeda (USD) está disponível apenas no plano FinPro Pessoal.'
         );
         return;
       }
@@ -1648,10 +1648,10 @@ export default function App() {
         {toastMsg && (
           <div
             aria-live="polite"
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-full font-label-sm text-label-sm shadow-xl flex items-center gap-2 z-[70] whitespace-nowrap"
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] sm:max-w-lg bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-2xl font-label-sm text-label-sm shadow-xl flex items-center gap-2.5 z-[70] text-center leading-snug"
             role="status"
           >
-            <AppIcon name="verified" className="text-secondary text-[18px]" />
+            <AppIcon name="verified" className="text-secondary text-[18px] shrink-0" />
             <span>{toastMsg}</span>
           </div>
         )}
