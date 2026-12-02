@@ -134,11 +134,17 @@ interface AlertSettingsShape {
   enablePendingAlerts: boolean;
 }
 
+interface CustomCategoriesShape {
+  income: string[];
+  expense: string[];
+}
+
 interface StoredWorkspace {
   transactions: unknown[];
   budgets: unknown[];
   goals: unknown[];
   wallets: unknown[];
+  customCategories: CustomCategoriesShape;
   currency: 'MZN' | 'USD';
   isBalanceHidden: boolean;
   alertSettings: AlertSettingsShape;
@@ -160,12 +166,32 @@ const DEFAULT_ALERT_SETTINGS: AlertSettingsShape = {
   enablePendingAlerts: true,
 };
 
+function sanitizeCustomCategories(raw: unknown): CustomCategoriesShape {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const cleanList = (arr: unknown): string[] =>
+    Array.isArray(arr)
+      ? Array.from(
+          new Set(
+            arr
+              .filter((x): x is string => typeof x === 'string')
+              .map((s) => s.trim())
+              .filter((s) => s.length > 0 && s.length <= 40)
+          )
+        )
+      : [];
+  return {
+    income: cleanList(obj.income),
+    expense: cleanList(obj.expense),
+  };
+}
+
 function createEmptyWorkspace(): StoredWorkspace {
   return {
     transactions: [],
     budgets: [],
     goals: [],
     wallets: [],
+    customCategories: { income: [], expense: [] },
     currency: 'MZN',
     isBalanceHidden: false,
     alertSettings: { ...DEFAULT_ALERT_SETTINGS },
@@ -208,6 +234,7 @@ function rowToWorkspace(row: Record<string, unknown>): StoredWorkspace {
     budgets: Array.isArray(row.budgets) ? row.budgets : [],
     goals: Array.isArray(row.goals) ? row.goals : [],
     wallets: Array.isArray(row.wallets) ? row.wallets : [],
+    customCategories: sanitizeCustomCategories(row.custom_categories),
     currency: row.currency === 'USD' ? 'USD' : 'MZN',
     isBalanceHidden: Boolean(row.is_balance_hidden),
     alertSettings: {
@@ -472,8 +499,8 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   const empty = createEmptyWorkspace();
   await pool.query(
     `INSERT INTO workspaces (
-      user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6, $7, $8::jsonb, $9::jsonb, $10)
+      user_id, transactions, budgets, goals, wallets, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7, $8, $9::jsonb, $10::jsonb, $11)
     ON CONFLICT (user_id) DO NOTHING`,
     [
       userId,
@@ -481,6 +508,7 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
       JSON.stringify(empty.budgets),
       JSON.stringify(empty.goals),
       JSON.stringify(empty.wallets),
+      JSON.stringify(empty.customCategories),
       empty.currency,
       empty.isBalanceHidden,
       JSON.stringify(empty.alertSettings),
@@ -490,7 +518,7 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   );
 
   const res = await pool.query(
-    `SELECT user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    `SELECT user_id, transactions, budgets, goals, wallets, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
      FROM workspaces
      WHERE user_id = $1`,
     [userId]
@@ -1165,6 +1193,9 @@ export function createApiApp(): express.Express {
         budgets: Array.isArray(body.budgets) ? body.budgets : existing.budgets,
         goals: Array.isArray(body.goals) ? body.goals : existing.goals,
         wallets: Array.isArray(body.wallets) ? body.wallets : existing.wallets,
+        customCategories: body.customCategories
+          ? sanitizeCustomCategories(body.customCategories)
+          : existing.customCategories,
         currency:
           body.currency === 'MZN' || body.currency === 'USD' ? body.currency : existing.currency,
         isBalanceHidden:
@@ -1233,13 +1264,14 @@ export function createApiApp(): express.Express {
 
       await getPool().query(
         `INSERT INTO workspaces (
-          user_id, transactions, budgets, goals, wallets, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6, $7, $8::jsonb, $9::jsonb, $10)
+          user_id, transactions, budgets, goals, wallets, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7, $8, $9::jsonb, $10::jsonb, $11)
         ON CONFLICT (user_id) DO UPDATE SET
           transactions = EXCLUDED.transactions,
           budgets = EXCLUDED.budgets,
           goals = EXCLUDED.goals,
           wallets = EXCLUDED.wallets,
+          custom_categories = EXCLUDED.custom_categories,
           currency = EXCLUDED.currency,
           is_balance_hidden = EXCLUDED.is_balance_hidden,
           alert_settings = EXCLUDED.alert_settings,
@@ -1251,6 +1283,7 @@ export function createApiApp(): express.Express {
           JSON.stringify(nextWorkspace.budgets),
           JSON.stringify(nextWorkspace.goals),
           JSON.stringify(nextWorkspace.wallets),
+          JSON.stringify(nextWorkspace.customCategories),
           nextWorkspace.currency,
           nextWorkspace.isBalanceHidden,
           JSON.stringify(nextWorkspace.alertSettings),

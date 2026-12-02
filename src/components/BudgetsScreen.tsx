@@ -14,9 +14,11 @@ import type { ConfirmDialogRequest } from './ConfirmDialog';
 interface BudgetsScreenProps {
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
+  customCategories?: string[];
   currency: CurrencyCode;
   isBalanceHidden?: boolean;
   onAddBudget: (budget: Omit<BudgetCategory, 'id'>) => void;
+  onAddCustomCategory?: (name: string) => void;
   onUpdateBudget: (id: string, updates: Pick<BudgetCategory, 'limit' | 'spent'>) => void;
   onDeleteBudget: (id: string) => void;
   onAddGoal: (goal: Omit<FinancialGoal, 'id'>) => void;
@@ -40,9 +42,11 @@ const CUSTOM_CATEGORY_OPTIONS = [
 export function BudgetsScreen({
   budgets,
   goals,
+  customCategories = [],
   currency,
   isBalanceHidden = false,
   onAddBudget,
+  onAddCustomCategory,
   onUpdateBudget,
   onDeleteBudget,
   onAddGoal,
@@ -61,6 +65,8 @@ export function BudgetsScreen({
   const [selectedCategory, setSelectedCategory] = useState('Educação');
   const [limitInput, setLimitInput] = useState('');
   const [spentInput, setSpentInput] = useState('');
+  const [addingBudgetCat, setAddingBudgetCat] = useState(false);
+  const [newBudgetCatName, setNewBudgetCatName] = useState('');
 
   // Goal form state
   const [goalTitle, setGoalTitle] = useState('');
@@ -620,27 +626,70 @@ export function BudgetsScreen({
             <form className="space-y-space-md" onSubmit={handleBudgetSubmit}>
               {!editingBudget && (
                 <div className="space-y-1">
-                  <label
-                    className="font-label-sm text-label-sm text-on-surface"
-                    htmlFor="categorySelect"
-                  >
-                    Categoria
-                  </label>
-                  <div className="relative">
-                    <select
-                      className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20"
-                      id="categorySelect"
-                      onChange={(e) => setSelectedCategory(e.target.value)}
-                      value={selectedCategory}
+                  <div className="flex items-center justify-between">
+                    <label
+                      className="font-label-sm text-label-sm text-on-surface"
+                      htmlFor="categorySelect"
                     >
-                      {CUSTOM_CATEGORY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
-                    <AppIcon name="expand_more" className="absolute right-3 top-3.5 text-on-surface-variant pointer-events-none text-[20px]" />
+                      Categoria
+                    </label>
+                    {onAddCustomCategory && (
+                      <button
+                        className="text-[11.5px] font-bold text-primary hover:underline cursor-pointer"
+                        onClick={() => setAddingBudgetCat((v) => !v)}
+                        type="button"
+                      >
+                        {addingBudgetCat ? 'Cancelar' : '+ Nova Categoria'}
+                      </button>
+                    )}
                   </div>
+                  {addingBudgetCat ? (
+                    <div className="flex items-center gap-2">
+                      <input
+                        className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        maxLength={40}
+                        onChange={(e) => setNewBudgetCatName(e.target.value)}
+                        placeholder="Ex: Dízimo, Oficina..."
+                        type="text"
+                        value={newBudgetCatName}
+                      />
+                      <button
+                        className="h-12 px-3.5 rounded-[10px] bg-primary text-on-primary text-[12px] font-bold shrink-0 cursor-pointer"
+                        onClick={() => {
+                          const trimmed = newBudgetCatName.trim();
+                          if (!trimmed) return;
+                          onAddCustomCategory?.(trimmed);
+                          setSelectedCategory(trimmed);
+                          setNewBudgetCatName('');
+                          setAddingBudgetCat(false);
+                        }}
+                        type="button"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <select
+                        className="w-full h-12 px-3.5 bg-surface-container-low rounded-[10px] text-on-surface font-body-md text-body-md appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                        id="categorySelect"
+                        onChange={(e) => setSelectedCategory(e.target.value)}
+                        value={selectedCategory}
+                      >
+                        {[
+                          ...customCategories
+                            .filter((c) => !CUSTOM_CATEGORY_OPTIONS.some((o) => o.value === c))
+                            .map((c) => ({ value: c, label: c, icon: 'category' })),
+                          ...CUSTOM_CATEGORY_OPTIONS,
+                        ].map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      <AppIcon name="expand_more" className="absolute right-3 top-3.5 text-on-surface-variant pointer-events-none text-[20px]" />
+                    </div>
+                  )}
                 </div>
               )}
 

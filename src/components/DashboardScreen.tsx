@@ -165,8 +165,10 @@ export function DashboardScreen({
 
   return (
     <div className="flex flex-col w-full space-y-4 pb-2">
-      {/* Card Principal de Saldo Total */}
-      <section className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm relative overflow-hidden flex flex-col gap-2.5">
+      {/* Linha Superior Desktop: Saldo Total Líquido + Carteiras Móveis lado a lado */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Card Principal de Saldo Total */}
+        <section className="lg:col-span-7 bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm relative overflow-hidden flex flex-col justify-between gap-2.5">
         <div className="absolute -right-12 -top-12 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-center justify-between gap-2 relative z-10">
           <span className="text-[12px] font-semibold text-on-surface-variant">
@@ -289,8 +291,8 @@ export function DashboardScreen({
         </div>
       </section>
 
-      {/* Carteiras Móveis (M-Pesa / e-Mola) */}
-      <section className="bg-surface-container-lowest rounded-[10px] p-3 shadow-sm flex flex-col gap-2.5">
+        {/* Carteiras Móveis (M-Pesa / e-Mola) */}
+        <section className="lg:col-span-5 bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
@@ -318,7 +320,7 @@ export function DashboardScreen({
         </div>
 
         {wallets.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 gap-2">
             {wallets.map((wallet) => (
               <button
                 className="p-2.5 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
@@ -359,6 +361,7 @@ export function DashboardScreen({
           </button>
         )}
       </section>
+      </div>
 
       {/* Ações Rápidas */}
       <section className="flex flex-col space-y-1.5">
@@ -710,7 +713,7 @@ export function DashboardScreen({
           </div>
         ) : (
           <div
-            className="bg-surface-container-lowest rounded-[10px] shadow-sm divide-y divide-surface-container/60 overflow-hidden"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-2.5"
             data-testid="dashboard-transactions-list"
           >
             {sortedRecentTransactions.map((item) => {
@@ -730,7 +733,7 @@ export function DashboardScreen({
               return (
                 <div
                   key={item.id}
-                  className="w-full flex items-center gap-2.5 p-2.5 hover:bg-surface-container-low/60 transition-colors"
+                  className="w-full flex items-center gap-2.5 p-2.5 bg-surface-container-lowest rounded-[10px] shadow-sm border border-surface-container/50 hover:bg-surface-container-low/60 transition-colors"
                 >
                   <button
                     aria-label={`Editar ${item.description}`}

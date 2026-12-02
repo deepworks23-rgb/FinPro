@@ -33,6 +33,7 @@ import type {
   AppScreen,
   BudgetCategory,
   CurrencyCode,
+  CustomCategories,
   FinancialGoal,
   MobileWallet,
   SubscriptionPlan,
@@ -117,6 +118,10 @@ export default function App() {
   const [budgets, setBudgets] = useState<BudgetCategory[]>([]);
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
   const [wallets, setWallets] = useState<MobileWallet[]>([]);
+  const [customCategories, setCustomCategories] = useState<CustomCategories>({
+    income: [],
+    expense: [],
+  });
   const [currency, setCurrency] = useState<CurrencyCode>('MZN');
   const [isBalanceHidden, setIsBalanceHidden] = useState<boolean>(false);
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(DEFAULT_ALERT_SETTINGS);
@@ -208,6 +213,10 @@ export default function App() {
     setBudgets(Array.isArray(ws.budgets) ? ws.budgets : []);
     setGoals(Array.isArray(ws.goals) ? ws.goals : []);
     setWallets(Array.isArray(ws.wallets) ? ws.wallets : []);
+    setCustomCategories({
+      income: Array.isArray(ws.customCategories?.income) ? ws.customCategories.income : [],
+      expense: Array.isArray(ws.customCategories?.expense) ? ws.customCategories.expense : [],
+    });
     setCurrency(ws.currency === 'USD' ? 'USD' : 'MZN');
     setIsBalanceHidden(Boolean(ws.isBalanceHidden));
     setAlertSettings({
@@ -233,6 +242,7 @@ export default function App() {
       budgets,
       goals,
       wallets,
+      customCategories,
       currency,
       isBalanceHidden,
       alertSettings,
@@ -255,6 +265,7 @@ export default function App() {
     budgets,
     goals,
     wallets,
+    customCategories,
     currency,
     isBalanceHidden,
     alertSettings,
@@ -586,6 +597,8 @@ export default function App() {
     setTransactions([]);
     setBudgets([]);
     setGoals([]);
+    setWallets([]);
+    setCustomCategories({ income: [], expense: [] });
     setCurrency('MZN');
     setIsBalanceHidden(false);
     setAlertSettings(DEFAULT_ALERT_SETTINGS);
@@ -815,6 +828,25 @@ export default function App() {
   const requestConfirm = useCallback((req: ConfirmDialogRequest) => {
     setConfirmRequest(req);
   }, []);
+
+  const handleAddCustomCategory = useCallback(
+    (type: TransactionType, rawName: string) => {
+      const name = rawName.trim();
+      if (!name) return;
+      setCustomCategories((prev) => {
+        const list = prev[type] ?? [];
+        if (list.some((c) => c.toLowerCase() === name.toLowerCase())) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [type]: [...list, name],
+        };
+      });
+      showToast(`Categoria "${name}" guardada!`);
+    },
+    [showToast]
+  );
 
   const handleToggleTransactionStatus = useCallback(
     (id: string) => {
@@ -1520,6 +1552,7 @@ export default function App() {
         )}
 
         <main className="flex-1 w-full max-w-[440px] md:max-w-none mx-auto md:mx-0 flex flex-col md:overflow-y-auto pt-18 md:pt-6 px-3 md:px-6 lg:px-8 pb-24 md:pb-8">
+          <div className="w-full md:max-w-[1280px] md:mx-auto flex flex-col">
           {/* Período de Teste de 7 Dias & Alerta de Expiração */}
           {isAuthenticated && (
             <TrialCountdownBanner
@@ -1573,6 +1606,7 @@ export default function App() {
           {isAuthenticated && activeScreen === 'transacoes' && (
             <TransactionsScreen
               currency={currency}
+              customCategories={customCategories}
               isBalanceHidden={isBalanceHidden}
               onDeleteTransaction={handleDeleteTransaction}
               onEditTransaction={handleEditTransaction}
@@ -1587,9 +1621,11 @@ export default function App() {
             <BudgetsScreen
               budgets={liveBudgets}
               currency={currency}
+              customCategories={customCategories.expense}
               goals={goals}
               isBalanceHidden={isBalanceHidden}
               onAddBudget={handleAddBudget}
+              onAddCustomCategory={(name) => handleAddCustomCategory('expense', name)}
               onAddGoal={handleAddGoal}
               onContributeGoal={handleContributeGoal}
               onDeleteBudget={handleDeleteBudget}
@@ -1630,6 +1666,7 @@ export default function App() {
               user={currentUser}
             />
           )}
+          </div>
         </main>
 
         {isAuthenticated && (
@@ -1645,9 +1682,11 @@ export default function App() {
             <TransactionModal
               budgets={liveBudgets}
               currency={currency}
+              customCategories={customCategories}
               editingTransaction={editingTx}
               initialType={txModalType}
               isOpen={txModalOpen}
+              onAddCustomCategory={handleAddCustomCategory}
               onClose={() => {
                 setTxModalOpen(false);
                 setEditingTx(null);

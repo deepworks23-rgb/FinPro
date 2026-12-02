@@ -43,11 +43,17 @@ export interface MobileWallet {
   lastSmsReference?: string;
 }
 
+export interface CustomCategories {
+  income: string[];
+  expense: string[];
+}
+
 export interface UserWorkspacePayload {
   transactions: Transaction[];
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
   wallets?: MobileWallet[];
+  customCategories?: CustomCategories;
   currency: CurrencyCode;
   isBalanceHidden: boolean;
   alertSettings: AlertSettings;

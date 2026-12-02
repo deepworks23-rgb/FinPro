@@ -9,6 +9,7 @@ import {
 import type {
   BudgetCategory,
   CurrencyCode,
+  CustomCategories,
   Transaction,
   TransactionRecurrence,
   TransactionStatus,
@@ -29,9 +30,11 @@ interface TransactionModalProps {
   initialType?: TransactionType;
   editingTransaction?: Transaction | null;
   budgets?: BudgetCategory[];
+  customCategories?: CustomCategories;
   currency: CurrencyCode;
   onClose: () => void;
   onSave: (tx: Omit<Transaction, 'id'> & { id?: string }) => void;
+  onAddCustomCategory?: (type: TransactionType, name: string) => void;
   onRequestConfirm: (req: ConfirmDialogRequest) => void;
 }
 
@@ -116,15 +119,19 @@ export function TransactionModal({
   initialType = 'expense',
   editingTransaction,
   budgets = [],
+  customCategories,
   currency,
   onClose,
   onSave,
+  onAddCustomCategory,
   onRequestConfirm,
 }: TransactionModalProps) {
   const [type, setType] = useState<TransactionType>(initialType);
   const [amountStr, setAmountStr] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>('Alimentação');
+  const [addingCategory, setAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const [date, setDate] = useState(() => toLocalISODate());
   const [time, setTime] = useState(() =>
     new Date().toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' })
@@ -183,13 +190,24 @@ export function TransactionModal({
   }, [isOpen, initialType, editingTransaction, cfg.rateFromBase]);
 
   const categoryOptions = useMemo(() => {
+    const customList = customCategories?.[type] ?? [];
     const base: string[] =
       type === 'income' ? [...INCOME_CATEGORIES] : [...EXPENSE_CATEGORIES];
-    if (category && !base.includes(category)) {
-      return [category, ...base];
+    const merged = Array.from(new Set([...customList, ...base]));
+    if (category && !merged.includes(category)) {
+      return [category, ...merged];
     }
-    return base;
-  }, [type, category]);
+    return merged;
+  }, [type, category, customCategories]);
+
+  const handleSaveNewCategory = () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    onAddCustomCategory?.(type, trimmed);
+    setCategory(trimmed);
+    setNewCategoryName('');
+    setAddingCategory(false);
+  };
 
   const numericDisplay = parseCurrencyInput(amountStr);
   const amountInBase =
@@ -465,24 +483,61 @@ export function TransactionModal({
               {/* 5. Categoria & Conta / Carteira */}
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
-                  <label
-                    className="text-[11.5px] font-semibold text-on-surface-variant"
-                    htmlFor="txCategorySelect"
-                  >
-                    Categoria
-                  </label>
-                  <select
-                    className="w-full h-11 px-2.5 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
-                    id="txCategorySelect"
-                    onChange={(e) => setCategory(e.target.value)}
-                    value={category}
-                  >
-                    {categoryOptions.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center justify-between gap-1">
+                    <label
+                      className="text-[11.5px] font-semibold text-on-surface-variant"
+                      htmlFor="txCategorySelect"
+                    >
+                      Categoria
+                    </label>
+                    {onAddCustomCategory && (
+                      <button
+                        className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                        onClick={() => setAddingCategory((v) => !v)}
+                        type="button"
+                      >
+                        {addingCategory ? 'Cancelar' : '+ Nova'}
+                      </button>
+                    )}
+                  </div>
+                  {addingCategory ? (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        className="w-full h-11 px-2.5 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        maxLength={40}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSaveNewCategory();
+                          }
+                        }}
+                        placeholder="Ex: Dízimo"
+                        type="text"
+                        value={newCategoryName}
+                      />
+                      <button
+                        className="h-11 px-2.5 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold shrink-0 cursor-pointer"
+                        onClick={handleSaveNewCategory}
+                        type="button"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  ) : (
+                    <select
+                      className="w-full h-11 px-2.5 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      id="txCategorySelect"
+                      onChange={(e) => setCategory(e.target.value)}
+                      value={category}
+                    >
+                      {categoryOptions.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                   <label

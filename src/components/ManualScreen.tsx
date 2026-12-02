@@ -152,9 +152,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
     keywords: ['transacoes', 'extrato', 'receita', 'despesa', 'pendente', 'filtro', 'data', 'mes', 'ano'],
     steps: [
       {
-        title: 'Novo Lançamento (+ Receita / - Despesa)',
+        title: 'Novo Lançamento & Categorias Personalizadas',
         detail:
-          'Preencha a descrição, valor, categoria, conta utilizada (M-Pesa, e-Mola, Banco, Dinheiro) e data. Pode também usar os botões de Preenchimento Rápido no topo do formulário.',
+          'Preencha a descrição, valor, categoria, conta utilizada (M-Pesa, e-Mola, Banco, Dinheiro) e data. Se precisar de uma categoria que ainda não existe, clique em "+ Nova" ao lado de Categoria para criá-la e guardá-la na sua conta (disponível também em Orçamentos).',
       },
       {
         title: 'Concluído vs Pendente',

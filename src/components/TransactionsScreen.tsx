@@ -7,7 +7,7 @@ import {
   INCOME_CATEGORIES,
   MOZAMBIQUE_ACCOUNTS,
 } from '../data/seed';
-import type { CurrencyCode, Transaction } from '../types/finance';
+import type { CurrencyCode, CustomCategories, Transaction } from '../types/finance';
 import {
   computeTransactionSummary,
   filterTransactionsByDayMonthYear,
@@ -22,6 +22,7 @@ import type { ConfirmDialogRequest } from './ConfirmDialog';
 
 interface TransactionsScreenProps {
   transactions: Transaction[];
+  customCategories?: CustomCategories;
   currency: CurrencyCode;
   isBalanceHidden?: boolean;
   onOpenNew: () => void;
@@ -39,6 +40,7 @@ const RECURRENCE_LABEL: Record<string, string> = {
 
 export function TransactionsScreen({
   transactions,
+  customCategories,
   currency,
   isBalanceHidden = false,
   onOpenNew,
@@ -82,12 +84,17 @@ export function TransactionsScreen({
   const summary = useMemo(() => computeTransactionSummary(monthTransactions), [monthTransactions]);
 
   const categoryOptions = useMemo(() => {
-    const set = new Set<string>([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES]);
+    const set = new Set<string>([
+      ...(customCategories?.expense ?? []),
+      ...(customCategories?.income ?? []),
+      ...EXPENSE_CATEGORIES,
+      ...INCOME_CATEGORIES,
+    ]);
     for (const tx of transactions) {
       set.add(tx.category);
     }
     return Array.from(set);
-  }, [transactions]);
+  }, [transactions, customCategories]);
 
   const accountOptions = useMemo(() => {
     const set = new Set<string>([...MOZAMBIQUE_ACCOUNTS]);
@@ -370,7 +377,7 @@ export function TransactionsScreen({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                 {group.items.map((tx) => {
                   const meta = CATEGORY_STYLE_META[tx.category] ?? CATEGORY_STYLE_META.Outros;
                   const isIncome = tx.type === 'income';
