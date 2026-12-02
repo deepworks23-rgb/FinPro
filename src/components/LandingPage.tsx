@@ -399,15 +399,15 @@ export function LandingPage({
                     id: 'plan_free',
                     name: 'Gratuito',
                     slug: 'free',
-                    description: 'Ideal para estudantes e pessoas físicas começarem a organizar suas receitas e despesas.',
+                    description: 'Para experimentar o FinTrack por 7 dias (uso único por utilizador).',
                     priceMonthly: 0,
                     priceYearly: 0,
                     currency: 'MZN',
                     features: [
-                      'Até 25 lançamentos / mês',
+                      'Até 25 lançamentos no período de teste',
                       '3 categorias de orçamento',
                       '2 metas financeiras',
-                      'Moeda local (Meticais)',
+                      'Uso único de 7 dias por utilizador',
                     ],
                     isPopular: false,
                     isActive: true,
@@ -485,7 +485,9 @@ export function LandingPage({
                       <span className="text-[36px] font-black text-on-surface">
                         {priceDisplay}
                       </span>
-                      <span className="text-[13px] font-bold text-on-surface-variant">MT / mês</span>
+                      <span className="text-[13px] font-bold text-on-surface-variant">
+                        {p.slug === 'free' ? 'MT / 7 dias' : 'MT / mês'}
+                      </span>
                       {billingCycle === 'yearly' && Number(p.priceYearly) > 0 && (
                         <span className="text-[11px] text-secondary font-bold block ml-1">
                           ({Number(p.priceYearly).toLocaleString('pt-MZ')} MT / ano)

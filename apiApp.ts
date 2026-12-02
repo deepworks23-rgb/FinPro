@@ -1137,18 +1137,8 @@ export function createApiApp(): express.Express {
     requireAuth,
     asyncHandler(async (req, res) => {
       const user = req.authUser!;
-      if (!user.isAdmin) {
-        const sub = await ensureSubscription(user.id);
-        if (sub.isTrialExpired || sub.status === 'past_due' || sub.status === 'canceled') {
-          res.status(403).json({
-            error: 'O seu período de teste de 7 dias expirou. Ative um plano pago para continuar.',
-          });
-          return;
-        }
-      }
-      const body = req.body as Record<string, unknown>;
-
       const existing = await ensureWorkspace(user.id);
+      const body = req.body as Record<string, unknown>;
 
       const nextWorkspace: StoredWorkspace = {
         transactions: Array.isArray(body.transactions) ? body.transactions : existing.transactions,
@@ -1173,6 +1163,46 @@ export function createApiApp(): express.Express {
           : existing.readAlertSignatures,
         updatedAt: new Date().toISOString(),
       };
+
+      if (!user.isAdmin) {
+        const sub = await ensureSubscription(user.id);
+        if (sub.isTrialExpired || sub.status === 'past_due' || sub.status === 'canceled') {
+          res.status(403).json({
+            error: 'O seu período de teste de 7 dias expirou. Ative um plano pago para continuar.',
+          });
+          return;
+        }
+        if (sub.plan === 'free') {
+          const limits = PLAN_LIMITS.free;
+          if (
+            nextWorkspace.transactions.length > limits.maxTransactionsPerMonth &&
+            nextWorkspace.transactions.length > existing.transactions.length
+          ) {
+            res.status(403).json({
+              error: `Limite de ${limits.maxTransactionsPerMonth} lançamentos do período de teste atingido. Ative um plano pago para continuar.`,
+            });
+            return;
+          }
+          if (
+            nextWorkspace.budgets.length > limits.maxBudgets &&
+            nextWorkspace.budgets.length > existing.budgets.length
+          ) {
+            res.status(403).json({
+              error: `Limite de ${limits.maxBudgets} categorias de orçamento do período de teste atingido.`,
+            });
+            return;
+          }
+          if (
+            nextWorkspace.goals.length > limits.maxGoals &&
+            nextWorkspace.goals.length > existing.goals.length
+          ) {
+            res.status(403).json({
+              error: `Limite de ${limits.maxGoals} metas financeiras do período de teste atingido.`,
+            });
+            return;
+          }
+        }
+      }
 
       await getPool().query(
         `INSERT INTO workspaces (

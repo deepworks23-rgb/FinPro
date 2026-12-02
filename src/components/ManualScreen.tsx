@@ -199,7 +199,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Planos Oficiais',
         detail:
-          '• Gratuito (0 MT): 7 dias de teste único, até 25 lançamentos/mês, 3 categorias e 2 metas.\n• FinPro Pessoal (299 MT/mês ou 2.870 MT/ano): lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD e relatórios.\n• FinPro Negócios (799 MT/mês ou 7.670 MT/ano): tudo do Pessoal + fluxo de caixa empresarial, anexos S3 e suporte prioritário WhatsApp.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (299 MT/mês ou 2.870 MT/ano): lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD e relatórios.\n• FinPro Negócios (799 MT/mês ou 7.670 MT/ano): tudo do Pessoal + fluxo de caixa empresarial, anexos S3 e suporte prioritário WhatsApp.',
       },
       {
         title: 'Como Pagar e Ativar',

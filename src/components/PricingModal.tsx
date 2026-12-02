@@ -230,15 +230,15 @@ export function PricingModal({
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[26px] font-extrabold text-on-surface">0</span>
-                    <span className="text-[12px] font-bold text-on-surface-variant">MT / mês</span>
+                    <span className="text-[12px] font-bold text-on-surface-variant">MT / 7 dias</span>
                   </div>
                   <p className="text-[11.5px] text-on-surface-variant">
-                    Para quem quer dar os primeiros passos no controle financeiro.
+                    Para experimentar o FinTrack por 7 dias (uso único por utilizador).
                   </p>
                   <ul className="space-y-2 text-[12px] text-on-surface-variant pt-2 border-t border-surface-container/60">
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
-                      <span>Até 25 lançamentos / mês</span>
+                      <span>Até 25 lançamentos no período de teste</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
@@ -248,9 +248,9 @@ export function PricingModal({
                       <AppIcon name="check" className="text-secondary text-[16px] shrink-0" />
                       <span>2 metas financeiras</span>
                     </li>
-                    <li className="flex items-center gap-2 text-on-surface-variant/60">
-                      <AppIcon name="close" className="text-[16px] shrink-0" />
-                      <span>Sem suporte prioritário</span>
+                    <li className="flex items-center gap-2 text-on-surface-variant/80">
+                      <AppIcon name="info" className="text-[16px] shrink-0 text-primary" />
+                      <span>Uso único de 7 dias por utilizador</span>
                     </li>
                   </ul>
                 </div>

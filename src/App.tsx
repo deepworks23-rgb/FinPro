@@ -43,10 +43,13 @@ import type {
 } from './types/finance';
 import {
   buildStyledReportCSV,
+  canAddBudgetUnderPlan,
+  canAddTransactionUnderPlan,
   computeRealMonthExpenseByBudgetCategory,
   computeRealTimeAlerts,
   computeTransactionSummary,
   formatMoney,
+  SAAS_PLAN_LIMITS,
   syncBudgetsWithTransactions,
   toLocalISODate,
 } from './utils/finance';
@@ -650,12 +653,33 @@ export default function App() {
     return false;
   }, [isTrialExpired, showToast]);
 
+  const currentPlan = currentUser?.isAdmin ? 'business' : (subscription?.plan ?? 'free');
+
+  const requireTransactionQuota = useCallback(
+    (incomingCount = 1) => {
+      if (requireActiveSubscription()) return true;
+      if (currentUser?.isAdmin) return false;
+      if (currentPlan === 'free') {
+        const limit = SAAS_PLAN_LIMITS.free.maxTransactionsPerMonth;
+        if (!canAddTransactionUnderPlan(transactions.length + incomingCount - 1, 'free')) {
+          setPricingModalOpen(true);
+          showToast(
+            `Limite de ${limit} lançamentos do período de teste atingido. Ative o FinPro Pessoal ou Negócios para continuar.`
+          );
+          return true;
+        }
+      }
+      return false;
+    },
+    [requireActiveSubscription, currentUser?.isAdmin, currentPlan, transactions.length, showToast]
+  );
+
   const handleOpenNewTransaction = useCallback((type: TransactionType = 'expense') => {
-    if (requireActiveSubscription()) return;
+    if (requireTransactionQuota(1)) return;
     setEditingTx(null);
     setTxModalType(type);
     setTxModalOpen(true);
-  }, [requireActiveSubscription]);
+  }, [requireTransactionQuota]);
 
   const handleOpenWalletSync = useCallback(() => {
     if (requireActiveSubscription()) return;
@@ -672,13 +696,13 @@ export default function App() {
 
   const handleSyncWalletTransactions = useCallback(
     (newTransactions: Transaction[], updatedWallets: MobileWallet[]) => {
-      if (requireActiveSubscription()) return;
+      if (requireTransactionQuota(newTransactions.length)) return;
       setNowTick(new Date());
       setTransactions((prev) => [...newTransactions, ...prev]);
       setWallets(updatedWallets);
       showToast(`${newTransactions.length} lançamento(s) sincronizado(s) via SMS!`);
     },
-    [requireActiveSubscription, showToast]
+    [requireTransactionQuota, showToast]
   );
 
   const handleEditTransaction = useCallback((tx: Transaction) => {
@@ -690,7 +714,11 @@ export default function App() {
 
   const handleSaveTransaction = useCallback(
     (payload: Omit<Transaction, 'id'> & { id?: string }) => {
-      if (requireActiveSubscription()) return;
+      if (payload.id) {
+        if (requireActiveSubscription()) return;
+      } else {
+        if (requireTransactionQuota(1)) return;
+      }
       setNowTick(new Date());
       if (payload.id) {
         setTransactions((prev) =>
@@ -706,7 +734,7 @@ export default function App() {
         showToast('Transação registada com sucesso!');
       }
     },
-    [requireActiveSubscription, showToast]
+    [requireActiveSubscription, requireTransactionQuota, showToast]
   );
 
   const requestConfirm = useCallback((req: ConfirmDialogRequest) => {
@@ -765,6 +793,14 @@ export default function App() {
 
   const handleAddBudget = useCallback(
     (budget: Omit<BudgetCategory, 'id'>) => {
+      if (requireActiveSubscription()) return;
+      if (!currentUser?.isAdmin && !canAddBudgetUnderPlan(budgets.length, currentPlan)) {
+        setPricingModalOpen(true);
+        showToast(
+          `Limite de ${SAAS_PLAN_LIMITS.free.maxBudgets} categorias de orçamento do teste atingido. Ative um plano pago para continuar.`
+        );
+        return;
+      }
       const realMap = computeRealMonthExpenseByBudgetCategory(transactions, nowTick);
       const realSpent = realMap.get(budget.category) ?? 0;
       const newBudget: BudgetCategory = {
@@ -774,11 +810,12 @@ export default function App() {
       };
       setBudgets((prev) => [newBudget, ...prev]);
     },
-    [transactions, nowTick]
+    [requireActiveSubscription, currentUser?.isAdmin, budgets.length, currentPlan, transactions, nowTick, showToast]
   );
 
   const handleUpdateBudget = useCallback(
     (id: string, updates: Pick<BudgetCategory, 'limit' | 'spent'>) => {
+      if (requireActiveSubscription()) return;
       const realMap = computeRealMonthExpenseByBudgetCategory(transactions, nowTick);
       setBudgets((prev) =>
         prev.map((b) => {
@@ -794,41 +831,55 @@ export default function App() {
       );
       showToast('Orçamento atualizado!');
     },
-    [transactions, nowTick, showToast]
+    [requireActiveSubscription, transactions, nowTick, showToast]
   );
 
   const handleDeleteBudget = useCallback(
     (id: string) => {
+      if (requireActiveSubscription()) return;
       setBudgets((prev) => prev.filter((b) => b.id !== id));
       showToast('Orçamento removido.');
     },
-    [showToast]
+    [requireActiveSubscription, showToast]
   );
 
-  const handleAddGoal = useCallback((goal: Omit<FinancialGoal, 'id'>) => {
-    const newGoal: FinancialGoal = {
-      ...goal,
-      id: makeEntityId('goal'),
-    };
-    setGoals((prev) => [...prev, newGoal]);
-  }, []);
+  const handleAddGoal = useCallback(
+    (goal: Omit<FinancialGoal, 'id'>) => {
+      if (requireActiveSubscription()) return;
+      if (!currentUser?.isAdmin && currentPlan === 'free' && goals.length >= SAAS_PLAN_LIMITS.free.maxGoals) {
+        setPricingModalOpen(true);
+        showToast(
+          `Limite de ${SAAS_PLAN_LIMITS.free.maxGoals} metas financeiras do teste atingido. Ative um plano pago para continuar.`
+        );
+        return;
+      }
+      const newGoal: FinancialGoal = {
+        ...goal,
+        id: makeEntityId('goal'),
+      };
+      setGoals((prev) => [...prev, newGoal]);
+    },
+    [requireActiveSubscription, currentUser?.isAdmin, currentPlan, goals.length, showToast]
+  );
 
   const handleContributeGoal = useCallback(
     (id: string, addedAmountBase: number) => {
+      if (requireActiveSubscription()) return;
       setGoals((prev) =>
         prev.map((g) => (g.id === id ? { ...g, current: Math.max(0, g.current + addedAmountBase) } : g))
       );
       showToast('Reforço registado na meta!');
     },
-    [showToast]
+    [requireActiveSubscription, showToast]
   );
 
   const handleDeleteGoal = useCallback(
     (id: string) => {
+      if (requireActiveSubscription()) return;
       setGoals((prev) => prev.filter((g) => g.id !== id));
       showToast('Meta financeira removida.');
     },
-    [showToast]
+    [requireActiveSubscription, showToast]
   );
 
   const handleExportCSV = useCallback(() => {
