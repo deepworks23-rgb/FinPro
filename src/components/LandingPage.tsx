@@ -23,6 +23,60 @@ export function LandingPage({
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [plans, setPlans] = useState<SubscriptionPlanItem[]>([]);
+  const [activeDemoIdx, setActiveDemoIdx] = useState(0);
+
+  const demoShowcase = [
+    {
+      label: 'Painel Geral',
+      icon: 'dashboard',
+      title: 'Visão Executiva em Tempo Real',
+      desc: 'Saldo Total Líquido calculado apenas sobre valores concluídos, carteiras M-Pesa/e-Mola lado a lado, gráficos interativos e últimas transações.',
+      highlights: ['A Receber / A Pagar separados do saldo líquido', 'Gráfico de Fluxo de Caixa de 6 meses', 'Modo privacidade para ocultar valores'],
+      src: '/manual/02-dashboard.png',
+    },
+    {
+      label: 'M-Pesa & e-Mola SMS',
+      icon: 'sms',
+      title: 'Importação Automática por SMS',
+      desc: 'Cole um ou vários SMS da Vodacom M-Pesa ou Movitel e-Mola e deixe o sistema extrair valores, taxas, referências e novo saldo.',
+      highlights: ['Reconhecimento de M-Pesa, e-Mola e Credelec', 'Deduplicação automática por referência', 'Atualização instantânea do saldo da carteira'],
+      src: '/manual/03-carteiras-sms.png',
+    },
+    {
+      label: 'Extrato & Categorias',
+      icon: 'receipt_long',
+      title: 'Controlo Total e Categorias Próprias',
+      desc: 'Filtre por Dia, Mês e Ano, alterne estado Pago/Pendente em 1 clique e crie as suas próprias categorias personalizadas.',
+      highlights: ['Filtros combinados por data, conta e categoria', 'Botão + Nova Categoria gravado na nuvem', 'Recorrência semanal, mensal ou anual'],
+      src: '/manual/04-transacoes.png',
+    },
+    {
+      label: 'Orçamentos & Metas',
+      icon: 'savings',
+      title: 'Limites Mensais & Metas de Poupança',
+      desc: 'Defina tetos de gasto por categoria com barras de alerta inteligentes e acompanhe metas com reforços em 1 clique.',
+      highlights: ['Alertas visuais aos 80% e 100% do limite', 'Categorias personalizadas em orçamentos', 'Metas com barra de progresso em tempo real'],
+      src: '/manual/05-orcamentos.png',
+    },
+    {
+      label: 'Relatórios PDF & CSV',
+      icon: 'bar_chart',
+      title: 'Relatórios Prontos para Contabilidade',
+      desc: 'Exporte extratos executivos em PDF com carimbo profissional ou folhas de cálculo CSV para Excel e Google Sheets.',
+      highlights: ['Períodos por Mês, Trimestre, Ano ou Personalizado', 'PDF com resumo líquido e tabela estruturada', 'Exportação CSV imediata em 1 clique'],
+      src: '/manual/06-relatorios.png',
+    },
+    {
+      label: 'Perfil & Backups',
+      icon: 'cloud_done',
+      title: 'Segurança, Backups na Nuvem & Suporte',
+      desc: 'Gerencie os seus alertas personalizados, crie backups na nuvem ou em ficheiro .json (FinPro Pessoal) e restaure quando precisar.',
+      highlights: ['Snapshots na nuvem e download .json (Pro)', 'Alteração de senha com revogação de sessões', 'Zerar dados protegido por senha'],
+      src: '/manual/08-perfil-suporte.png',
+    },
+  ];
+
+  const activeDemo = demoShowcase[activeDemoIdx] ?? demoShowcase[0];
 
   useEffect(() => {
     publicApi
@@ -182,6 +236,26 @@ export function LandingPage({
               <span>Acesso Web e App instalável no Android</span>
             </div>
           </div>
+
+          {/* Hero Product Preview */}
+          <div className="mt-12 max-w-5xl mx-auto rounded-[10px] border border-surface-container bg-surface-container-lowest shadow-2xl overflow-hidden text-left">
+            <div className="h-9 px-4 bg-surface-container-low border-b border-surface-container flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+              </div>
+              <span className="text-[11px] font-semibold text-on-surface-variant">
+                FinTrack · Painel Financeiro em Tempo Real
+              </span>
+              <span className="w-10" />
+            </div>
+            <img
+              alt="Pré-visualização do Painel Geral FinTrack"
+              className="w-full h-auto block object-cover"
+              src="/manual/02-dashboard.png"
+            />
+          </div>
         </div>
       </section>
 
@@ -219,6 +293,82 @@ export function LandingPage({
             <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">
               Meticais (MT) e USD
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 3.5 Interactive Product Showcase */}
+      <section className="py-16 lg:py-20 bg-surface-container-low/40 border-b border-surface-container" id="demonstracao">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-10">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-primary block mb-2">
+              Demonstração Real do Sistema
+            </span>
+            <h2 className="text-[26px] sm:text-[36px] font-black tracking-tight text-on-surface">
+              Explore cada ecrã do FinTrack antes mesmo de criar conta
+            </h2>
+            <p className="mt-2.5 text-[14px] text-on-surface-variant">
+              Selecione uma funcionalidade abaixo para visualizar a interface real em funcionamento.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+            {demoShowcase.map((tab, idx) => (
+              <button
+                key={tab.label}
+                className={`px-3.5 py-2 rounded-[10px] text-[12.5px] font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                  activeDemoIdx === idx
+                    ? 'bg-primary text-on-primary shadow-md shadow-primary/20'
+                    : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container'
+                }`}
+                onClick={() => setActiveDemoIdx(idx)}
+                type="button"
+              >
+                <AppIcon name={tab.icon} className="text-[16px]" />
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-surface-container-lowest rounded-[10px] border border-surface-container p-4 sm:p-6 shadow-lg">
+            <div className="lg:col-span-4 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] bg-primary-fixed text-primary text-[11px] font-bold uppercase">
+                <AppIcon name={activeDemo.icon} className="text-[14px]" />
+                <span>{activeDemo.label}</span>
+              </span>
+              <h3 className="text-[20px] sm:text-[22px] font-extrabold text-on-surface leading-snug">
+                {activeDemo.title}
+              </h3>
+              <p className="text-[13px] text-on-surface-variant leading-relaxed">
+                {activeDemo.desc}
+              </p>
+              <ul className="space-y-2 pt-1">
+                {activeDemo.highlights.map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-[12.5px] text-on-surface font-medium">
+                    <AppIcon name="check_circle" className="text-secondary text-[16px] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="pt-2">
+                <button
+                  className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+                  onClick={onGoToRegister}
+                  type="button"
+                >
+                  <span>Testar Grátis 7 Dias</span>
+                  <AppIcon name="arrow_forward" className="text-[16px]" />
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 rounded-[10px] border border-surface-container overflow-hidden shadow-md bg-surface">
+              <img
+                alt={activeDemo.title}
+                className="w-full h-auto block object-cover"
+                src={activeDemo.src}
+              />
+            </div>
           </div>
         </div>
       </section>
