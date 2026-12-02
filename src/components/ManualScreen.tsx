@@ -24,263 +24,283 @@ const MANUAL_SECTIONS: ManualSection[] = [
   {
     id: 'inicio',
     badge: 'Capítulo 1',
-    title: 'Visão Geral & Primeiros Passos',
-    subtitle: 'Conheça o FinTrack (FinPro) e como organizar as suas finanças pessoais ou empresariais em minutos.',
+    title: 'Visão Geral & Navegação',
+    subtitle: 'Conheça todos os menus, atalhos do computador e telemóvel, e como instalar o FinTrack como aplicativo.',
     icon: 'rocket_launch',
-    keywords: ['inicio', 'começar', 'introducao', 'app', 'fintrack', 'finpro', 'instalar'],
+    keywords: ['inicio', 'começar', 'introducao', 'app', 'fintrack', 'finpro', 'instalar', 'sidebar', 'header', 'menu'],
     steps: [
       {
         title: 'O que é o FinTrack?',
         detail:
-          'O FinTrack é uma plataforma moçambicana de controlo financeiro pensada para a realidade local: suporta MZN e USD, carteiras móveis (M-Pesa e e-Mola), contas bancárias, orçamentos mensais, metas de poupança e relatórios em PDF/CSV.',
+          'O FinTrack é uma plataforma moçambicana de gestão financeira preparada para Meticais (MT) e Dólares (USD), com suporte nativo a carteiras móveis (M-Pesa, e-Mola e mKesh), bancos locais, orçamentos mensais, metas de poupança e relatórios profissionais em PDF e CSV.',
       },
       {
-        title: 'Acesso Web e Telemóvel',
+        title: 'Menu Lateral (Desktop) vs Menu Inferior (Telemóvel)',
         detail:
-          'Pode aceder pelo navegador do computador ou telemóvel. Todos os seus dados ficam sincronizados na nuvem em tempo real: se registar uma despesa no telemóvel, ela aparece imediatamente no computador.',
+          '• No Computador (Sidebar à esquerda): encontra o botão principal "Nova Transação", os links de navegação (Painel Geral, Transações, Metas e Orçamentos, Relatórios, Meu Perfil & Conta), o seletor de Moeda (MZN / USD), o sino de Notificações, o cartão do Plano FinPro com botão "Upgrade", o botão "Instalar App", o seu Perfil e o botão de Sair.\n• No Telemóvel: usa a barra superior compacta (Moeda, Sino e Perfil) e a barra fixa inferior com acesso rápido a Painel, Extrato, botão central "+" (Nova Transação), Metas e Relatórios.',
       },
       {
-        title: 'Modo Privacidade (Ocultar Saldo)',
+        title: 'Barra Superior de Atalhos (Apenas Desktop)',
         detail:
-          'Em locais públicos, toque no ícone de olho no cartão de Saldo Total no Painel Geral para ocultar todos os valores monetários com asteriscos (••••••••).',
+          'No computador, o cabeçalho no topo exibe a data atual, o título do ecrã e 4 botões de produtividade rápida:\n1. "+ Receita": abre imediatamente o formulário para registar uma entrada.\n2. "Sincronizar SMS": abre o importador de SMS M-Pesa e e-Mola.\n3. "Ocultar / Mostrar Saldos": ativa ou desativa o modo privacidade (••••••••) em toda a conta.\n4. "Manual": abre este guia interativo.',
+      },
+      {
+        title: 'Instalar como Aplicativo (Android, iPhone e PC)',
+        detail:
+          'Clique em "Instalar App" no rodapé da barra lateral (ou em Perfil → "Instalar App no Telemóvel"). No Chrome do Android a instalação é direta; no iPhone (Safari) basta tocar em Partilhar e escolher "Ecrã principal". Todos os seus dados sincronizam automaticamente na nuvem.',
       },
     ],
-    tip: 'Adicione o FinTrack ao ecrã inicial do seu telemóvel através do menu do navegador ("Adicionar ao ecrã inicial") para usá-lo como um aplicativo nativo.',
+    tip: 'Em locais públicos ou reuniões, clique em "Ocultar Saldos" no cabeçalho ou no ícone de olho dentro do cartão Saldo Total para esconder todos os valores monetários num instante.',
   },
   {
     id: 'conta-trial',
     badge: 'Capítulo 2',
-    title: 'Criar Conta & Teste Grátis (7 Dias)',
-    subtitle: 'Como registar a sua conta com número de telemóvel e aproveitar o período de teste gratuito.',
+    title: 'Criar Conta, Login & Teste de 7 Dias',
+    subtitle: 'Como registar a sua conta, entrar com segurança e entender todas as regras do período de teste gratuito.',
     icon: 'person_add',
-    keywords: ['conta', 'registar', 'login', 'entrar', 'teste', 'gratis', '7 dias', 'trial'],
+    keywords: ['conta', 'registar', 'login', 'entrar', 'teste', 'gratis', '7 dias', 'trial', 'bloqueio', 'fechar'],
     steps: [
       {
-        title: 'Registo Rápido',
+        title: 'Criar Conta (Registo Rápido)',
         detail:
-          'Na página inicial, clique em "Começar Grátis". Preencha o seu nome completo, número de telemóvel válido em Moçambique (+258 82/84/85/86/87...), e-mail opcional, endereço e uma senha com pelo menos 6 caracteres.',
+          'Na página inicial, clique em "Começar Grátis" (ou "Criar conta" no ecrã de login). Preencha:\n• Nome Completo e Endereço\n• Telemóvel de Moçambique válido (+258 82/84/85/86/87...)\n• E-mail (opcional, útil para contacto)\n• Senha com pelo menos 6 caracteres e aceite os Termos de Uso.',
       },
       {
-        title: 'Ativação Automática dos 7 Dias',
+        title: 'Ativação Automática & Barra Fechável',
         detail:
-          'Assim que a conta é criada, o período de teste gratuito de 7 dias é ativado automaticamente sem precisar de aprovação. Uma barra no topo mostra quantos dias restam (pode fechá-la no botão X e continuar a acompanhar o seu plano no Perfil).',
+          'Assim que a conta é criada, o teste gratuito de 7 dias ativa automaticamente sem precisar de aprovação. Uma barra informativa no topo ("Teste Grátis: Restam X dias") acompanha a contagem; pode clicar em "Fazer Upgrade" ou fechá-la no botão "X" para manter o ecrã limpo durante a sessão.',
       },
       {
-        title: 'O que acontece após os 7 dias?',
+        title: 'Limites do Período Gratuito & Uso Único',
         detail:
-          'O teste gratuito é válido uma única vez por número de telemóvel. Após 7 dias, os botões de criação/edição ficam bloqueados até escolher e ativar o plano FinPro Pessoal.',
+          'O teste gratuito é válido apenas uma única vez por utilizador e número de telemóvel, incluindo:\n• Até 25 lançamentos no total do período de teste\n• Até 3 categorias de orçamento\n• Até 2 metas financeiras\n• Moeda fixa em MZN (Meticais).',
+      },
+      {
+        title: 'O que acontece quando o teste termina?',
+        detail:
+          'Após 7 dias (ou ao atingir 25 lançamentos), os botões de criar, editar ou apagar registos são bloqueados automaticamente. Os seus dados nunca são apagados — basta ativar o plano FinPro Pessoal para desbloquear tudo imediatamente.',
       },
     ],
     screenshot: {
       src: '/manual/01-cadastro.png',
       alt: 'Tela de criação de conta no FinTrack',
-      caption: 'Ecrã de registo rápido com ativação automática do teste de 7 dias.',
+      caption: 'Ecrã de registo e login com o logótipo oficial FinTrack e ativação automática dos 7 dias.',
     },
     warning:
-      'O período de teste gratuito de 7 dias só pode ser utilizado uma vez por número de telemóvel. Os seus dados nunca são apagados quando o teste termina — basta ativar um plano para continuar de onde parou.',
+      'O período de teste gratuito de 7 dias só pode ser utilizado uma vez por número de telemóvel. Caso já tenha usado o teste, o sistema bloqueará novas tentativas gratuitas.',
   },
   {
     id: 'dashboard',
     badge: 'Capítulo 3',
     title: 'Painel Geral (Dashboard)',
-    subtitle: 'Entenda os indicadores principais, gráficos em tempo real e atalhos rápidos.',
+    subtitle: 'Entenda cada cartão, indicador de saldo, alerta, atalho rápido e gráfico em tempo real.',
     icon: 'dashboard',
-    keywords: ['dashboard', 'painel', 'saldo', 'fluxo', 'grafico', 'entradas', 'saidas'],
+    keywords: ['dashboard', 'painel', 'saldo', 'fluxo', 'grafico', 'entradas', 'saidas', 'pendente', 'a receber', 'a pagar'],
     steps: [
       {
-        title: 'Saldo Total Líquido & Resumo',
+        title: 'Saldo Total Líquido, Entradas, Saídas & Poupança',
         detail:
-          'O cartão principal apresenta a soma das suas receitas concluídas (Recebido) menos as despesas concluídas (Pago), além da variação percentual face ao mês anterior e da sua taxa de poupança mensal. Lançamentos pendentes (A Receber / A Pagar) aparecem apenas como subtotais informativos e nunca afetam o Saldo Total Líquido antes de serem confirmados.',
+          'O cartão principal apresenta:\n• Saldo Total Líquido: soma apenas das receitas já recebidas menos as despesas já pagas (transações com estado "Concluído").\n• Entradas e Saídas: totais efetivamente concluídos no período; quando existem valores pendentes, aparecem logo abaixo como subtotais informativos ("A receber: ..." e "A pagar: ...") sem inflacionar o saldo líquido.\n• Poupança do Mês: percentagem poupada com base nas receitas e despesas concluídas.\n• Badge de variação (%): compara o mês atual com o mês anterior.\n• Ícone de olho: oculta ou revela valores.',
       },
       {
-        title: 'Ações Rápidas & Barra Superior (Desktop)',
+        title: 'Alertas Críticos e Carteiras Móveis (Lado a Lado)',
         detail:
-          'Use os 4 atalhos abaixo das carteiras no Dashboard ou, no computador, os atalhos diretos no cabeçalho superior (+ Receita, Sincronizar SMS, Ocultar/Mostrar Saldos e Manual) para agir em 1 clique a partir de qualquer ecrã.',
+          'Se o saldo atingir o limite definido no seu Perfil (ex.: negativo ou abaixo da margem), aparece uma faixa de alerta clicável que abre as Notificações.\nAo lado, no cartão "Carteiras Móveis", acompanha os saldos sincronizados da M-Pesa, e-Mola e mKesh e tem o botão "Sincronizar SMS".',
       },
       {
-        title: 'Fluxo de Caixa & Despesas por Categoria',
+        title: 'Ações Rápidas & Gráficos Interativos',
         detail:
-          'O gráfico de barras compara Entradas vs Saídas dos últimos 6 meses. Ao lado, o gráfico circular mostra onde o seu dinheiro está a ser gasto (ex: Alimentação, Transporte, Telecomunicações).',
+          '• Ações Rápidas: 4 botões diretos para "+ Receita", "- Despesa", "Definir Meta" e "Extrato CSV".\n• Fluxo de Caixa (6 meses): toque ou clique numa barra mensal para inspecionar Entradas, Saídas e % poupada daquele mês.\n• Despesas por Categoria: alterne entre "Todas" ou "Pagas" e clique numa fatia ou legenda para filtrar o valor daquela categoria.',
+      },
+      {
+        title: 'Últimas Transações (2 Colunas no Desktop)',
+        detail:
+          'Mostra os 10 lançamentos mais recentes em grelha de 2 colunas no computador. Pode clicar no ícone/título de qualquer item para editar, clicar diretamente no selo de estado ("Pago / Recebido" ↔ "Pendente") para alternar em 1 segundo, ou clicar em "Ver todas" para abrir o extrato completo.',
       },
     ],
     screenshot: {
       src: '/manual/02-dashboard.png',
       alt: 'Painel Geral do FinTrack com saldo, carteiras móveis e gráficos',
-      caption: 'Visão completa do Painel Geral: Saldo Total, Carteiras Móveis, Ações Rápidas e Gráficos.',
+      caption: 'Painel Geral organizado lado a lado no Desktop: Saldo Total, Carteiras Móveis, Gráficos e Últimas Transações.',
     },
   },
   {
     id: 'carteiras',
     badge: 'Capítulo 4',
     title: 'Carteiras Móveis (M-Pesa & e-Mola por SMS)',
-    subtitle: 'Sincronize compras de dados, SMS, transferências e recebimentos sem digitar tudo à mão.',
+    subtitle: 'Vincule os seus números e importe compras de dados, Credelec, transferências e recebimentos por SMS.',
     icon: 'account_balance_wallet',
-    keywords: ['mpesa', 'm-pesa', 'emola', 'e-mola', 'carteira', 'sms', 'dados', 'credito', 'saldo'],
+    keywords: ['mpesa', 'm-pesa', 'emola', 'e-mola', 'mkesh', 'carteira', 'sms', 'dados', 'credito', 'saldo', 'credelec'],
     steps: [
       {
-        title: '1. Vincular a sua Carteira',
+        title: '1. Aba "Minhas Carteiras" (Vincular Saldo Inicial)',
         detail:
-          'No Painel Geral, clique em "Sincronizar SMS" dentro do cartão Carteiras Móveis. Na aba "Minhas Carteiras", escolha M-Pesa (Vodacom) ou e-Mola (Movitel) e informe o seu saldo atual.',
+          'Clique em "Sincronizar SMS" no Painel Geral ou no cabeçalho Desktop. Na aba "Minhas Carteiras", escolha o provedor (M-Pesa, e-Mola ou mKesh), informe o número de telefone e o saldo atual para passar a vê-lo no Dashboard.',
       },
       {
-        title: '2. Copiar e Colar o SMS de Confirmação',
+        title: '2. Aba "Importar SMS" (Um ou Vários SMS em Lote)',
         detail:
-          'Sempre que receber dinheiro, transferir, comprar pacotes de dados/SMS ou pagar Credelec, copie o SMS oficial da operadora e cole na aba "Importar SMS". Pode colar um ou vários SMS ao mesmo tempo!',
+          'Copie os SMS de confirmação recebidos da Vodacom (M-Pesa) ou Movitel (e-Mola) e cole na caixa de texto. Pode colar vários SMS seguidos — o leitor identifica transferências enviadas/recebidas, taxas, compras de crédito/dados, pagamentos Credelec e recargas.',
       },
       {
-        title: '3. Pré-visualização e Deduplicação Automática',
+        title: '3. Pré-visualização, Deduplicação & Confirmação',
         detail:
-          'O FinTrack identifica automaticamente o valor, a taxa, a categoria (ex: Telecomunicações, Transferências), a referência da transação (para nunca duplicar se colar o mesmo SMS duas vezes) e o novo saldo real da carteira.',
+          'Antes de gravar, o sistema mostra cada lançamento detetado com tipo, categoria sugerida, taxa e novo saldo. Se um SMS já tiver sido importado antes (mesma referência, ex.: DA12ABC345 ou PP250514.1919.a07573), ele é marcado como duplicado e ignorado automaticamente para não repetir valores.',
       },
     ],
     screenshot: {
       src: '/manual/03-carteiras-sms.png',
       alt: 'Modal Sincronizar M-Pesa e e-Mola por SMS com pré-visualização ao vivo',
-      caption: 'Importação em lote de SMS da M-Pesa e e-Mola com reconhecimento automático de saldo e referência.',
+      caption: 'Sincronização de carteiras móveis e importação em lote de SMS M-Pesa e e-Mola.',
     },
-    tip: 'Experimente copiar os exemplos oficiais abaixo e colar no modal "Sincronizar SMS" para ver como o sistema reconhece tudo automaticamente:',
-    codeExampleLabel: 'Exemplos oficiais M-Pesa e e-Mola (pode copiar para testar):',
+    tip: 'Experimente copiar os exemplos oficiais abaixo e colar no modal "Sincronizar SMS" para ver o reconhecimento automático em ação:',
+    codeExampleLabel: 'Exemplos oficiais M-Pesa e e-Mola (clique em Copiar SMS):',
     codeExample:
       'Confirmado. Transferiste 500,00MT para 849876543 - CARLOS. Taxa: 10,00MT. O teu novo saldo M-Pesa e 2.740,00MT. Ref: DA12ABC345\n\ne-Mola: Transferiu 350.00 MT para 861122334 (MARIA). Taxa: 0 MT. Saldo actual: 1895.00 MT. ID da transacao: PP250514.1919.a07573',
   },
   {
     id: 'transacoes',
     badge: 'Capítulo 5',
-    title: 'Transações & Extrato Completo',
-    subtitle: 'Registe, edite, filtre por Data, Mês e Ano e acompanhe pagamentos pendentes ou concluídos.',
+    title: 'Transações, Categorias & Extrato',
+    subtitle: 'Domine todos os campos do formulário de lançamento, crie categorias próprias e use todos os filtros.',
     icon: 'receipt_long',
-    keywords: ['transacoes', 'extrato', 'receita', 'despesa', 'pendente', 'filtro', 'data', 'mes', 'ano'],
+    keywords: ['transacoes', 'extrato', 'receita', 'despesa', 'pendente', 'filtro', 'data', 'mes', 'ano', 'categoria', 'nova', 'recorrencia'],
     steps: [
       {
-        title: 'Novo Lançamento & Categorias Personalizadas',
+        title: 'Formulário Completo de Lançamento (Botões & Campos)',
         detail:
-          'Preencha a descrição, valor, categoria, conta utilizada (M-Pesa, e-Mola, Banco, Dinheiro) e data. Se precisar de uma categoria que ainda não existe, clique em "+ Nova" ao lado de Categoria para criá-la e guardá-la na sua conta (disponível também em Orçamentos).',
+          'Ao clicar em "Nova Transação", "+ Receita" ou "- Despesa", preencha:\n• Tipo: Despesa (vermelho) ou Receita (verde).\n• Modelos Rápidos: botões de preenchimento automático (Credelec, Combustível, Renda, Salário, Freelance, Venda M-Pesa).\n• Valor: teclado monetário com conversão informativa.\n• Descrição, Data e Hora.\n• Categoria + botão "+ Nova": escolha uma categoria existente ou clique em "+ Nova", escreva o nome (ex.: Dízimo, Oficina) e clique em "Guardar" para ficar gravada para sempre na sua conta.\n• Conta / Carteira, Método de Pagamento, Recorrência (Única, Semanal, Mensal, Anual), Referência e Notas.',
       },
       {
-        title: 'Concluído vs Pendente',
+        title: 'Estado Concluído vs Pendente (Impacto no Saldo)',
         detail:
-          'Contas a pagar ou valores a receber podem ser marcados como "Pendente" com data de vencimento. Quando pagar ou receber, clique no estado na lista para marcar como "Concluído" em 1 segundo.',
+          '• Concluído (Recebido / Pago): entra imediatamente no Saldo Total Líquido e nos orçamentos.\n• Pendente (A Receber / A Pagar): permite definir Data de Vencimento e fica visível no extrato sem alterar o Saldo Total Líquido até que clique no selo "Pendente" para confirmar o recebimento/pagamento.',
       },
       {
-        title: 'Filtro Unificado (Data · Mês · Ano)',
+        title: 'Filtros do Extrato, Edição e Exclusão',
         detail:
-          'No topo do ecrã, selecione um Dia específico (ou Todas as datas), o Mês e o Ano desejados, além de filtrar por conta, categoria ou pesquisar por texto e referência.',
+          'No ecrã Transações, filtre por Dia, Mês e Ano (ou "Todo o Histórico"), além dos menus de Tipo/Estado, Categoria, Conta e caixa de pesquisa por descrição, referência ou notas. Cada cartão permite editar (clique no texto/ícone), alternar estado em 1 toque ou excluir com confirmação.',
       },
     ],
     screenshot: {
       src: '/manual/04-transacoes.png',
       alt: 'Extrato de Transações com filtro Data, Mês e Ano',
-      caption: 'Ecrã de Extrato & Transações com filtros por Data, Mês, Ano, Conta e Categoria.',
+      caption: 'Extrato de Transações em 2 colunas no Desktop com filtros combinados por Data, Mês, Ano, Categoria e Conta.',
     },
   },
   {
     id: 'orcamentos',
     badge: 'Capítulo 6',
     title: 'Orçamentos & Metas Financeiras',
-    subtitle: 'Controle os gastos por categoria, acompanhe o Ciclo Mensal e defina metas de poupança.',
+    subtitle: 'Defina tetos de gasto mensais com categorias personalizadas e acompanhe as suas metas de poupança.',
     icon: 'savings',
-    keywords: ['orcamento', 'limite', 'meta', 'poupanca', 'alerta', 'categoria', 'ciclo mensal'],
+    keywords: ['orcamento', 'limite', 'meta', 'poupanca', 'alerta', 'categoria', 'ciclo mensal', 'aportar'],
     steps: [
       {
-        title: 'Orçamentos por Categoria & Ciclo Mensal',
+        title: 'Criar Orçamento & "+ Nova Categoria"',
         detail:
-          'Crie um orçamento (ex: Alimentação = 8.000 MT/mês). Cada despesa concluída nessa categoria soma automaticamente no orçamento. Pode também filtrar o período por Data, Mês e Ano.',
+          'Clique em "+ Novo Orçamento", escolha uma categoria da lista ou clique em "+ Nova Categoria" para criar a sua (ela fica guardada na nuvem), defina o Limite Mensal desejado e guarde. Pode também editar o limite ou remover qualquer orçamento a qualquer momento.',
       },
       {
-        title: 'Metas de Poupança',
+        title: 'Consumo em Tempo Real & Cores de Alerta',
         detail:
-          'Defina metas como "Fundo de Emergência" ou "Compra de Computador" com valor alvo. Use o botão "+ Depositar" sempre que guardar dinheiro para ver a percentagem subir.',
+          'Cada despesa concluída da categoria soma automaticamente na barra do orçamento no ciclo mensal escolhido (pode filtrar por Data, Mês e Ano):\n• Verde (< 80%): dentro do planeado.\n• Amarelo (80% a 99%): atenção, próximo do limite.\n• Vermelho (≥ 100%): orçamento ultrapassado.',
+      },
+      {
+        title: 'Metas Financeiras & Botão "+ Aportar"',
+        detail:
+          'Clique em "+ Nova Meta" para criar objetivos (ex.: Fundo de Emergência, Compra de Equipamento, Viagem) com valor inicial e valor alvo. Sempre que poupar dinheiro, clique em "+ Aportar" no cartão da meta para registar o reforço e acompanhar a barra de progresso até 100%.',
       },
     ],
     screenshot: {
       src: '/manual/05-orcamentos.png',
       alt: 'Orçamentos por categoria e metas financeiras',
-      caption: 'Orçamento Mensal, barras de consumo em tempo real e metas de poupança.',
+      caption: 'Controlo de Orçamentos por categoria com barras de consumo e secção de Metas de Poupança.',
     },
   },
   {
     id: 'relatorios',
     badge: 'Capítulo 7',
     title: 'Relatórios Profissionais (PDF & CSV)',
-    subtitle: 'Gere extratos organizados por Data, Mês, Ano ou intervalo personalizado.',
+    subtitle: 'Analise entradas e saídas por período e exporte documentos prontos para partilha ou contabilidade.',
     icon: 'bar_chart',
-    keywords: ['relatorio', 'pdf', 'csv', 'excel', 'exportar', 'extrato', 'contabilista', 'data'],
+    keywords: ['relatorio', 'pdf', 'csv', 'excel', 'exportar', 'extrato', 'contabilista', 'data', 'trimestre'],
     steps: [
       {
-        title: 'Escolha o Período (Data · Mês · Ano ou Personalizado)',
+        title: 'Seleção de Período e Filtros',
         detail:
-          'Filtre exatamente por Dia, Mês e Ano ou selecione Trimestre, Ano completo ou um Intervalo Personalizado entre duas datas.',
+          'No ecrã Relatórios, escolha entre Mês (com seletores de Dia, Mês e Ano), Trimestre, Ano completo ou Intervalo Personalizado (Data Inicial → Data Final). Pode ainda filtrar por tipo, estado, categoria ou conta.',
       },
       {
-        title: 'Exportar PDF ou CSV',
+        title: 'Exportar PDF Profissional vs Exportar CSV',
         detail:
-          'Clique em "Exportar PDF" para gerar um documento estruturado com resumo de entradas, saídas, saldo e carimbo profissional, ou "Exportar CSV" para abrir no Microsoft Excel ou Google Sheets.',
+          '• Exportar PDF: gera um relatório visual com cabeçalho institucional FinTrack, resumo de Entradas, Saídas, Saldo Líquido, tabela detalhada e carimbo de emissão.\n• Exportar CSV: gera folha de cálculo estruturada pronta para abrir no Microsoft Excel ou Google Sheets.',
       },
     ],
     screenshot: {
       src: '/manual/06-relatorios.png',
       alt: 'Ecrã de Relatórios Financeiros PDF e CSV',
-      caption: 'Relatórios detalhados com exportação instantânea para PDF e CSV.',
+      caption: 'Ecrã de Relatórios com filtros por período e botões de exportação imediata para PDF e CSV.',
     },
   },
   {
     id: 'planos',
     badge: 'Capítulo 8',
-    title: 'Planos & Ativação (M-Pesa / e-Mola)',
-    subtitle: 'Entenda os planos disponíveis e como ativar a sua subscrição paga.',
+    title: 'Planos, Multimoeda & Ativação',
+    subtitle: 'Compare o plano Gratuito e o FinPro Pessoal, veja como pagar via M-Pesa/e-Mola e como funciona a validação.',
     icon: 'workspace_premium',
-    keywords: ['plano', 'preco', 'pro', 'business', '399', 'pagar', 'aprovar', 'ativar'],
+    keywords: ['plano', 'preco', 'pro', 'business', '399', '4309', 'pagar', 'aprovar', 'ativar', 'multimoeda', 'usd'],
     steps: [
       {
-        title: 'Planos Oficiais',
+        title: 'Planos Disponíveis no MVP',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador/telemóvel, até 25 lançamentos, 3 orçamentos, 2 metas e moeda MZN.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano com -10% OFF): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, Multimoeda em tempo real (MZN & USD), relatórios PDF/CSV, Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial em preparação, com lançamento previsto após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
-        title: 'Como Pagar e Ativar',
+        title: 'Multimoeda (MZN & USD)',
         detail:
-          'Clique em "Fazer Upgrade" ou escolha o plano FinPro Pessoal no modal de preços, selecione M-Pesa, e-Mola ou Cartão, informe o número de confirmação e envie. O sistema gera uma referência (ex: MP-123456) e exibe o aviso "Aprovação em Análise": enquanto o administrador valida o pagamento, o seu plano atual e os respetivos limites mantêm-se em vigor até à ativação oficial. No plano Gratuito, a troca para Multimoeda (USD) mostra um aviso com botão para ir aos Planos.',
+          'A conversão em tempo real para Dólares (USD) é exclusiva do plano FinPro Pessoal. Caso tente mudar para USD no plano Gratuito, o sistema exibe um popup informativo com o botão "Ir para Planos".',
+      },
+      {
+        title: 'Pagamento, Referência & Aprovação em Análise',
+        detail:
+          'No modal de Planos, alterne entre Mensal ou Anual (-10% OFF), selecione FinPro Pessoal, escolha M-Pesa, e-Mola ou Cartão, informe o número de pagamento e envie. O sistema gera uma referência (ex.: EM-268087) e exibe "Aprovação em Análise". Enquanto o administrador valida o pagamento, o seu plano atual e respetivos limites mantêm-se em vigor — assim que aprovado, tudo desbloqueia na hora.',
       },
     ],
     screenshot: {
       src: '/manual/07-planos.png',
       alt: 'Modal de Planos Gratuito e FinPro Pessoal',
-      caption: 'Comparação transparente dos planos Gratuito (7 dias) e FinPro Pessoal (tudo ilimitado).',
+      caption: 'Comparação dos planos MVP: Gratuito (7 dias) e FinPro Pessoal (tudo ilimitado) + aviso Business em breve.',
     },
   },
   {
     id: 'suporte',
     badge: 'Capítulo 9',
-    title: 'Suporte, Segurança & Dicas (Popups)',
-    subtitle: 'Como contactar a equipa de suporte, gerir alertas e usar os popups de dicas do app.',
+    title: 'Meu Perfil, Segurança, Dicas & Suporte',
+    subtitle: 'Gerencie os seus dados, alertas de saldo, senha, suporte técnico, dicas e instalação no telemóvel.',
     icon: 'support_agent',
-    keywords: ['suporte', 'ajuda', 'senha', 'chamado', 'whatsapp', 'dicas', 'tips', 'popup', 'alerta'],
+    keywords: ['suporte', 'ajuda', 'senha', 'chamado', 'whatsapp', 'dicas', 'tips', 'popup', 'alerta', 'perfil', 'instalar'],
     steps: [
       {
-        title: 'Abrir Chamado de Suporte',
+        title: 'Cartão do Plano & Dados Pessoais',
         detail:
-          'No menu Perfil, desça até à secção "Suporte & Ajuda", escolha o assunto, categoria e canal preferido (WhatsApp ou E-mail) e envie. A administração recebe o chamado em tempo real.',
+          'No topo do Perfil vê o estado real do seu plano (Teste 7 Dias, Em Análise, Expirado ou Ativo) com botão "Fazer Upgrade PRO" / "Gerir Plano". Abaixo pode atualizar a sua foto de perfil, nome, e-mail e endereço.',
       },
       {
-        title: 'Alertas Personalizados & Senha',
+        title: 'Segurança (Alterar Senha) & Alertas Personalizados',
         detail:
-          'Em Perfil, pode configurar a partir de que valor o sistema deve alertar "Saldo Baixo" e alterar a sua senha de acesso com segurança (revogando sessões antigas automaticamente).',
+          '• Alterar Senha: ao definir uma nova senha, todas as outras sessões antigas noutros dispositivos são revogadas automaticamente para sua proteção.\n• Alertas de Saldo: defina o valor mínimo para o aviso de "Saldo Baixo" e o limite negativo para o "Alerta Crítico".',
       },
       {
-        title: 'Popups de Dicas (Tips)',
+        title: 'Suporte FinTrack, Dicas (Tips) & Instalar App',
         detail:
-          'Cada ecrã do FinTrack apresenta um popup flutuante discreto no canto com uma dica rápida. Clique em "Ver no Manual" para abrir o capítulo ou em "Entendi" para dispensar. Pode reativar todas as dicas a qualquer momento no seu Perfil.',
-      },
-      {
-        title: 'Instalar App no Telemóvel',
-        detail:
-          'Use o botão "Instalar App" no Menu lateral ou "Instalar App no Telemóvel" em Perfil → Plataforma & Navegação. No Android (Chrome) a instalação é direta; no iPhone (Safari) basta seguir as instruções de Partilhar → Ecrã principal.',
+          '• Contactar Suporte: envie um chamado escolhendo categoria, assunto e canal (WhatsApp ou E-mail).\n• Instalar App no Telemóvel: botão rápido para instalar o aplicativo PWA.\n• Reativar Dicas Contextuais (Tips): volta a mostrar os popups discretos de ajuda em todos os ecrãs.\n• Gestão de Sessão: botão para terminar a sessão com segurança.',
       },
     ],
     screenshot: {
       src: '/manual/08-perfil-suporte.png',
       alt: 'Ecrã Meu Perfil, Segurança e Suporte',
-      caption: 'Gestão de perfil, alteração de senha, alertas personalizados, suporte e reativação de dicas.',
+      caption: 'Ecrã Meu Perfil com gestão de subscrição, dados pessoais, segurança, instalação e suporte.',
     },
   },
 ];
