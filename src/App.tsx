@@ -1670,11 +1670,13 @@ export default function App() {
           </div>
         </main>
 
-        {isAuthenticated && (
+        {isAuthenticated && currentUser && (
           <BottomNav
             activeScreen={activeScreen}
+            avatarUrl={currentUser.avatarDataUrl}
             onNavigate={navigateTo}
             onOpenNewTransaction={() => handleOpenNewTransaction('expense')}
+            userName={currentUser.name}
           />
         )}
 

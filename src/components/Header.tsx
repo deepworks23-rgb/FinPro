@@ -1,7 +1,7 @@
 import { AppIcon } from './AppIcon';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { AppScreen, CurrencyCode, SubscriptionPlan } from '../types/finance';
-import { formatHeaderDateLabel, getUserInitials } from '../utils/finance';
+import { formatHeaderDateLabel } from '../utils/finance';
 
 interface HeaderProps {
   screen: AppScreen;
@@ -62,20 +62,13 @@ export function Header({
   onOpenWalletSync,
   onOpenManual,
 }: HeaderProps) {
-  const [imgError, setImgError] = useState(false);
   const headerDateLabel = useMemo(() => formatHeaderDateLabel(now), [now]);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [avatarUrl]);
 
   if (screen === 'login') {
     return null;
   }
 
   const firstName = userName.trim().split(' ')[0] || 'Utilizador';
-  const initials = getUserInitials(userName);
-  const showAvatarImg = Boolean(avatarUrl) && !imgError;
   const pageTitle = SCREEN_TITLES[screen] ?? 'FinTrack';
 
   // Desktop Header variant
@@ -184,7 +177,7 @@ export function Header({
           </div>
         )}
 
-        {/* Seletor de Moeda + Notificações + Avatar */}
+        {/* Seletor de Moeda + Notificações */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="relative">
             <label className="sr-only" htmlFor="currency-selector">
@@ -225,29 +218,6 @@ export function Header({
               <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-tertiary-container text-on-tertiary text-[9.5px] font-bold flex items-center justify-center tabular-nums shadow-xs">
                 {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
               </span>
-            )}
-          </button>
-
-          <button
-            aria-label="Abrir Página de Perfil"
-            className={`w-8 h-8 rounded-full overflow-hidden ring-2 transition-all cursor-pointer shrink-0 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[11px] ${
-              screen === 'perfil'
-                ? 'ring-primary'
-                : 'ring-primary/15 hover:ring-primary/35'
-            }`}
-            onClick={onOpenProfile}
-            type="button"
-          >
-            {showAvatarImg ? (
-              <img
-                alt="Foto de perfil"
-                className="w-full h-full object-cover"
-                onError={() => setImgError(true)}
-                referrerPolicy="no-referrer"
-                src={avatarUrl}
-              />
-            ) : (
-              <span>{initials}</span>
             )}
           </button>
         </div>
