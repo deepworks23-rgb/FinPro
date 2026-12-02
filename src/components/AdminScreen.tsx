@@ -1314,7 +1314,7 @@ export function AdminScreen({
                   >
                     <option value="all">Todos os Planos</option>
                     <option value="free">Gratuito</option>
-                    <option value="pro">FinPro Pessoal (299 MT)</option>
+                    <option value="pro">FinPro Pessoal (399 MT)</option>
                   </select>
 
                   <select
@@ -1612,7 +1612,7 @@ export function AdminScreen({
                 <div className="p-4 rounded-[10px] bg-surface-container-lowest border border-surface-container">
                   <div className="flex items-center justify-between pb-2 border-b border-surface-container">
                     <span className="font-bold text-[13.5px] text-on-surface">Plano FinPro Pessoal</span>
-                    <span className="text-[11px] font-bold text-primary">299 MT / mês</span>
+                    <span className="text-[11px] font-bold text-primary">399 MT / mês</span>
                   </div>
                   <div className="mt-3 space-y-1.5 text-[12px]">
                     <div className="flex justify-between">
@@ -1621,11 +1621,11 @@ export function AdminScreen({
                     </div>
                     <div className="flex justify-between">
                       <span className="text-on-surface-variant">Faturamento Mensal:</span>
-                      <span className="font-bold text-on-surface">{formatMoney((stats?.proUsersCount || 0) * 299, currency)}</span>
+                      <span className="font-bold text-on-surface">{formatMoney((stats?.proUsersCount || 0) * 399, currency)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-on-surface-variant">Faturamento Anualizado:</span>
-                      <span className="font-bold text-on-surface">{formatMoney((stats?.proUsersCount || 0) * 299 * 12, currency)}</span>
+                      <span className="font-bold text-on-surface">{formatMoney((stats?.proUsersCount || 0) * 399 * 12, currency)}</span>
                     </div>
                   </div>
                 </div>

@@ -229,12 +229,12 @@ const MANUAL_SECTIONS: ManualSection[] = [
     title: 'Planos & Ativação (M-Pesa / e-Mola)',
     subtitle: 'Entenda os planos disponíveis e como ativar a sua subscrição paga.',
     icon: 'workspace_premium',
-    keywords: ['plano', 'preco', 'pro', 'business', '299', 'pagar', 'aprovar', 'ativar'],
+    keywords: ['plano', 'preco', 'pro', 'business', '399', 'pagar', 'aprovar', 'ativar'],
     steps: [
       {
         title: 'Planos Oficiais',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (299 MT/mês ou 2.870 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, sincronização em nuvem, APK Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador, até 25 lançamentos no período de teste, 3 categorias e 2 metas.\n• FinPro Pessoal (399 MT/mês ou 3.830 MT/ano): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, multimoeda MZN/USD, relatórios PDF/CSV, sincronização em nuvem, APK Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial que será lançada após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
         title: 'Como Pagar e Ativar',

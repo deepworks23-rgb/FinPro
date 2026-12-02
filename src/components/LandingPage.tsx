@@ -418,8 +418,8 @@ export function LandingPage({
                     name: 'FinPro Pessoal',
                     slug: 'pro',
                     description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
-                    priceMonthly: 299,
-                    priceYearly: 2870,
+                    priceMonthly: 399,
+                    priceYearly: 3830,
                     currency: 'MZN',
                     features: [
                       'Lançamentos ilimitados',

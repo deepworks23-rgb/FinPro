@@ -323,12 +323,12 @@ export function PricingModal({
                   </div>
                   <div className="flex items-baseline gap-1">
                     <span className="text-[26px] font-extrabold text-on-surface">
-                      {billingCycle === 'monthly' ? '299' : '239'}
+                      {billingCycle === 'monthly' ? '399' : '319'}
                     </span>
                     <span className="text-[12px] font-bold text-on-surface-variant">MT / mês</span>
                     {billingCycle === 'yearly' && (
                       <span className="text-[10px] text-secondary font-bold block">
-                        (2.870 MT / ano)
+                        (3.830 MT / ano)
                       </span>
                     )}
                   </div>
@@ -406,8 +406,8 @@ export function PricingModal({
                   <span className="text-[14px] font-bold text-primary tabular-nums">
                     {selectedPlan === 'pro'
                       ? billingCycle === 'yearly'
-                        ? '2.870,00 MT'
-                        : '299,00 MT'
+                        ? '3.830,00 MT'
+                        : '399,00 MT'
                       : billingCycle === 'yearly'
                         ? '7.670,00 MT'
                         : '799,00 MT'}
