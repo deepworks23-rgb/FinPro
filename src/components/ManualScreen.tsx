@@ -373,9 +373,11 @@ export function ManualScreen({
           </button>
 
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-xs">
-              <AppIcon name="menu_book" className="text-[20px]" />
-            </div>
+            <img
+              alt="FinTrack"
+              className="w-9 h-9 object-contain shrink-0"
+              src="/logo-icon.png"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="font-extrabold text-[15px] tracking-tight text-on-surface truncate">

@@ -131,9 +131,11 @@ export function LoginScreen({
       <div className="w-full max-w-[420px] m-auto flex flex-col items-center sm:bg-surface-container-lowest sm:p-7 sm:rounded-[10px] sm:shadow-lg sm:border sm:border-surface-container/60">
         {/* Header / Brand Mark */}
         <div className="flex flex-col items-center text-center mb-5">
-          <div className="w-14 h-14 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/20 mb-3">
-            <AppIcon name="account_balance_wallet" className="text-[28px]" filled />
-          </div>
+          <img
+            alt="FinTrack — Gestão Financeira"
+            className="h-12 w-auto object-contain mb-3"
+            src="/logo-full.png"
+          />
           <h1 className="text-[22px] leading-tight text-on-surface font-bold tracking-tight">
             {mode === 'login' ? 'Aceder à sua conta' : 'Criar Conta FinTrack'}
           </h1>

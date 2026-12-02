@@ -7,13 +7,13 @@
   --color-on-tertiary-fixed-variant: #991b1b;
   --color-tertiary-container: #dc2626;
   --color-on-secondary: #ffffff;
-  --color-secondary-fixed: #a7f3d0;
+  --color-secondary-fixed: #d9f99d;
   --color-on-error-container: #991b1b;
   --color-on-error: #ffffff;
   --color-background: #f8fafc;
   --color-inverse-on-surface: #f8fafc;
   --color-on-surface-variant: #475569;
-  --color-primary-container: #1e293b;
+  --color-primary-container: #164980;
   --color-surface-variant: #e2e8f0;
   --color-tertiary: #b91c1c;
   --color-error: #dc2626;
@@ -22,32 +22,32 @@
   --color-inverse-surface: #0f172a;
   --color-on-background: #0f172a;
   --color-surface: #f8fafc;
-  --color-primary-fixed-dim: #cbd5e1;
+  --color-primary-fixed-dim: #93c5fd;
   --color-surface-container: #e2e8f0;
-  --color-surface-tint: #0f172a;
-  --color-secondary-container: #d1fae5;
-  --color-on-primary-fixed-variant: #334155;
-  --color-on-surface: #0f172a;
+  --color-surface-tint: #1d5fa7;
+  --color-secondary-container: #ecfccb;
+  --color-on-primary-fixed-variant: #1d5fa7;
+  --color-on-surface: #1f2937;
   --color-tertiary-fixed-dim: #fecaca;
-  --color-on-secondary-container: #065f46;
+  --color-on-secondary-container: #365314;
   --color-outline-variant: #cbd5e1;
-  --color-primary-fixed: #e2e8f0;
-  --color-on-primary-fixed: #0f172a;
+  --color-primary-fixed: #dbeafe;
+  --color-on-primary-fixed: #143d6e;
   --color-outline: #64748b;
   --color-on-tertiary: #ffffff;
   --color-error-container: #fee2e2;
-  --color-secondary: #047857;
+  --color-secondary: #5a8b1f;
   --color-on-tertiary-fixed: #7f1d1d;
   --color-on-primary-container: #f1f5f9;
-  --color-on-secondary-fixed-variant: #065f46;
-  --color-secondary-fixed-dim: #6ee7b7;
+  --color-on-secondary-fixed-variant: #3f6212;
+  --color-secondary-fixed-dim: #bef264;
   --color-surface-container-highest: #cbd5e1;
-  --color-primary: #0f172a;
+  --color-primary: #1d5fa7;
   --color-surface-dim: #cbd5e1;
-  --color-inverse-primary: #94a3b8;
+  --color-inverse-primary: #6ba6da;
   --color-on-tertiary-container: #ffffff;
   --color-surface-container-high: #cbd5e1;
-  --color-on-secondary-fixed: #064e3b;
+  --color-on-secondary-fixed: #2d4a0f;
   --color-on-primary: #ffffff;
 
   /* Spacing Tokens */
@@ -162,4 +162,15 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.landing-fonts {
+  font-family: "Poppins", sans-serif;
+}
+
+.landing-fonts h1,
+.landing-fonts h2,
+.landing-fonts h3,
+.landing-fonts h4 {
+  font-family: "Montserrat", sans-serif;
 }

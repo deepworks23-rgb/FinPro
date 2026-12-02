@@ -66,18 +66,12 @@ export function Sidebar({
       className="hidden md:flex flex-col w-64 lg:w-72 bg-surface-container-lowest border-r border-surface-container/80 h-screen sticky top-0 shrink-0 select-none z-30 shadow-xs"
     >
       {/* 1. Brand Logo */}
-      <div className="h-16 px-6 flex items-center gap-3 border-b border-surface-container/60 shrink-0">
-        <div className="w-10 h-10 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/20 shrink-0">
-          <AppIcon name="account_balance_wallet" className="text-[22px]" filled />
-        </div>
-        <div className="min-w-0">
-          <span className="text-[17px] font-bold text-on-surface tracking-tight block leading-tight">
-            FinTrack
-          </span>
-          <span className="text-[11px] font-medium text-on-surface-variant block leading-tight">
-            Gestão Financeira
-          </span>
-        </div>
+      <div className="h-16 px-5 flex items-center border-b border-surface-container/60 shrink-0">
+        <img
+          alt="FinTrack — Gestão Financeira"
+          className="h-9 w-auto object-contain"
+          src="/logo-full.png"
+        />
       </div>
 
       {/* 2. Primary CTA: Nova Transação */}

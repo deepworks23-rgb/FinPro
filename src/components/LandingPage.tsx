@@ -59,22 +59,16 @@ export function LandingPage({
   ];
 
   return (
-    <div className="min-h-screen w-full bg-surface text-on-surface flex flex-col font-sans selection:bg-primary selection:text-on-primary">
+    <div className="min-h-screen w-full bg-surface text-on-surface flex flex-col landing-fonts selection:bg-primary selection:text-on-primary">
       {/* 1. Top Public Navigation Bar */}
       <header className="sticky top-0 z-40 w-full h-18 bg-surface/90 backdrop-blur-md border-b border-surface-container/70">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
           <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="w-10 h-10 rounded-[10px] bg-primary text-on-primary flex items-center justify-center shadow-md shadow-primary/25">
-              <AppIcon name="account_balance_wallet" className="text-[22px]" filled />
-            </div>
-            <div>
-              <span className="text-[19px] font-extrabold tracking-tight text-on-surface block leading-tight">
-                FinTrack <span className="text-primary text-[14px] font-bold">SaaS</span>
-              </span>
-              <span className="text-[10.5px] font-medium text-on-surface-variant block leading-none">
-                Finanças Inteligentes
-              </span>
-            </div>
+            <img
+              alt="FinTrack — Gestão Financeira"
+              className="h-9 sm:h-10 w-auto object-contain"
+              src="/logo-full.png"
+            />
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-[13.5px] font-semibold text-on-surface-variant">
@@ -672,10 +666,8 @@ export function LandingPage({
       <footer className="bg-surface-container-lowest border-t border-surface-container py-10">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-[12.5px] text-on-surface-variant">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-[10px] bg-primary text-on-primary flex items-center justify-center text-[14px]">
-              <AppIcon name="account_balance_wallet" className="text-[16px]" filled />
-            </div>
-            <span className="font-bold text-on-surface">FinTrack (FinPro) SaaS</span>
+            <img alt="FinTrack" className="w-7 h-7 object-contain" src="/logo-icon.png" />
+            <span className="font-bold text-on-surface">FinTrack (FinPro)</span>
             <span>· © 2026 Todos os direitos reservados.</span>
           </div>
 
