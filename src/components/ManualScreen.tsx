@@ -593,12 +593,12 @@ export function ManualScreen({
 
           {/* Warning Callout */}
           {activeSection.warning && (
-            <div className="p-4 rounded-[12px] bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/60 flex items-start gap-3">
+            <div className="p-4 rounded-[12px] bg-amber-50 border border-amber-300 flex items-start gap-3">
               <AppIcon
                 name="info"
-                className="text-[20px] text-amber-700 dark:text-amber-300 shrink-0 mt-0.5"
+                className="text-[20px] text-amber-700 shrink-0 mt-0.5"
               />
-              <div className="text-[13px] text-amber-950 dark:text-amber-100 leading-relaxed">
+              <div className="text-[13px] text-amber-950 leading-relaxed">
                 <strong className="block font-bold mb-0.5">Importante</strong>
                 {activeSection.warning}
               </div>

@@ -275,7 +275,7 @@ export function WalletSyncModal({
                 <div className="flex items-center justify-between text-[11.5px] font-bold text-on-surface-variant">
                   <span>Pré-visualização ({newItemsCount} novos)</span>
                   {itemsWithStatus.some((i) => i.isDuplicate) && (
-                    <span className="text-amber-700 dark:text-amber-300">
+                    <span className="text-amber-700">
                       Duplicados por referência serão ignorados
                     </span>
                   )}

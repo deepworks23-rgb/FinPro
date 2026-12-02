@@ -24,37 +24,37 @@ const SEVERITY_CONFIG: Record<
   }
 > = {
   info: {
-    containerBg: 'bg-blue-50/90 dark:bg-blue-950/40',
-    border: 'border-blue-200/90 dark:border-blue-800/60',
-    textColor: 'text-blue-950 dark:text-blue-100',
-    badgeBg: 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200',
+    containerBg: 'bg-blue-50/90',
+    border: 'border-blue-200/90',
+    textColor: 'text-blue-950',
+    badgeBg: 'bg-blue-100 text-blue-800',
     badgeText: 'text-blue-700',
     badgeLabel: 'COMUNICADO',
     icon: 'campaign',
-    iconBg: 'bg-blue-100 dark:bg-blue-900/80',
-    iconColor: 'text-blue-700 dark:text-blue-300',
+    iconBg: 'bg-blue-100',
+    iconColor: 'text-blue-700',
   },
   warning: {
-    containerBg: 'bg-amber-50/95 dark:bg-amber-950/40',
-    border: 'border-amber-300/80 dark:border-amber-800/60',
-    textColor: 'text-amber-950 dark:text-amber-100',
-    badgeBg: 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200',
+    containerBg: 'bg-amber-50/95',
+    border: 'border-amber-300/80',
+    textColor: 'text-amber-950',
+    badgeBg: 'bg-amber-100 text-amber-900',
     badgeText: 'text-amber-800',
     badgeLabel: 'AVISO IMPORTANTE',
     icon: 'warning',
-    iconBg: 'bg-amber-100 dark:bg-amber-900/80',
-    iconColor: 'text-amber-800 dark:text-amber-300',
+    iconBg: 'bg-amber-100',
+    iconColor: 'text-amber-800',
   },
   critical: {
-    containerBg: 'bg-rose-50/95 dark:bg-rose-950/45',
-    border: 'border-rose-300/80 dark:border-rose-800/60',
-    textColor: 'text-rose-950 dark:text-rose-100',
-    badgeBg: 'bg-rose-100 text-rose-900 dark:bg-rose-900/60 dark:text-rose-200',
+    containerBg: 'bg-rose-50/95',
+    border: 'border-rose-300/80',
+    textColor: 'text-rose-950',
+    badgeBg: 'bg-rose-100 text-rose-900',
     badgeText: 'text-rose-800',
     badgeLabel: 'URGENTE',
     icon: 'crisis_alert',
-    iconBg: 'bg-rose-100 dark:bg-rose-900/80',
-    iconColor: 'text-rose-700 dark:text-rose-300',
+    iconBg: 'bg-rose-100',
+    iconColor: 'text-rose-700',
   },
 };
 
@@ -169,7 +169,7 @@ export function AnnouncementBanner({
               <button
                 type="button"
                 onClick={() => onDismiss(item.id)}
-                className="w-7 h-7 rounded-[8px] bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 flex items-center justify-center shrink-0 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+                className="w-7 h-7 rounded-[8px] bg-black/5 hover:bg-black/10 flex items-center justify-center shrink-0 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
                 title="Dispensar aviso"
                 aria-label="Dispensar comunicado"
               >

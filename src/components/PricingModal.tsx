@@ -144,7 +144,7 @@ export function PricingModal({
         {/* Success / Pending Approval Screen */}
         {successInfo ? (
           <div className="py-8 flex flex-col items-center text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shadow-lg">
               <AppIcon name="pending_actions" className="text-[36px]" />
             </div>
             <div>
@@ -259,7 +259,7 @@ export function PricingModal({
                   <button
                     className={`w-full h-10 rounded-xl text-[12.5px] font-semibold transition-all ${
                       isTrialExpired
-                        ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-300 dark:border-rose-800/60 cursor-not-allowed opacity-90'
+                        ? 'bg-rose-100 text-rose-800 border border-rose-300 cursor-not-allowed opacity-90'
                         : 'bg-surface-container-high text-on-surface cursor-default opacity-80'
                     }`}
                     disabled
@@ -274,7 +274,7 @@ export function PricingModal({
                         : 'Plano Básico'}
                   </button>
                   {isTrialExpired && (
-                    <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1.5 text-center">
+                    <p className="text-[11px] text-rose-600 font-semibold mt-1.5 text-center">
                       O teste gratuito de 7 dias expirou. Ative um plano abaixo para continuar.
                     </p>
                   )}
