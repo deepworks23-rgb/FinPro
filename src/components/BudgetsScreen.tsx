@@ -212,7 +212,7 @@ export function BudgetsScreen({
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
           <AppIcon name="calendar_month" className="text-[14px]" />
-          Fecha em {cycleInfo.daysRemainingLabel.replace(' restantes', '')}
+          Ciclo Mensal
         </span>
       </div>
 

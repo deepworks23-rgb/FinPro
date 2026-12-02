@@ -70,7 +70,6 @@ import {
   PieChart,
   PiggyBank,
   Plus,
-  Receipt,
   ReceiptText,
   RefreshCw,
   Repeat,
@@ -196,7 +195,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   pie_chart: PieChart,
   progress_activity: Loader2,
   public: Globe,
-  receipt: Receipt,
+  receipt: ReceiptText,
   receipt_long: ReceiptText,
   redeem: Gift,
   refresh: RefreshCw,
@@ -247,7 +246,7 @@ interface AppIconProps {
 }
 
 export function AppIcon({ name, className = '', filled = false }: AppIconProps) {
-  const Icon = ICON_MAP[name] ?? Receipt;
+  const Icon = ICON_MAP[name] ?? FileText;
   return (
     <Icon
       aria-hidden="true"
