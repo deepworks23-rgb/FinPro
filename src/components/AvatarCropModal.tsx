@@ -41,10 +41,15 @@ export function AvatarCropModal({
   } | null>(null);
 
   useEffect(() => {
-    setNaturalSize(null);
     setZoom(1);
     setOffset({ x: 0, y: 0 });
     setLoadError(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+    } else {
+      setNaturalSize(null);
+    }
   }, [imageSrc]);
 
   if (!imageSrc) return null;
@@ -109,7 +114,11 @@ export function AvatarCropModal({
 
   const handleConfirmSave = () => {
     const img = imgRef.current;
-    if (!img || !naturalSize || saving) return;
+    if (!img || saving) return;
+
+    const imgW = naturalSize?.width || img.naturalWidth || VIEWPORT_SIZE;
+    const imgH = naturalSize?.height || img.naturalHeight || VIEWPORT_SIZE;
+    const scale = Math.max(VIEWPORT_SIZE / imgW, VIEWPORT_SIZE / imgH) * zoom;
 
     const canvas = document.createElement('canvas');
     canvas.width = OUTPUT_SIZE;
@@ -118,8 +127,8 @@ export function AvatarCropModal({
     if (!ctx) return;
 
     const ratio = OUTPUT_SIZE / VIEWPORT_SIZE;
-    const drawW = naturalSize.width * effectiveScale * ratio;
-    const drawH = naturalSize.height * effectiveScale * ratio;
+    const drawW = imgW * scale * ratio;
+    const drawH = imgH * scale * ratio;
     const drawX = OUTPUT_SIZE / 2 + offset.x * ratio - drawW / 2;
     const drawY = OUTPUT_SIZE / 2 + offset.y * ratio - drawH / 2;
 
@@ -212,7 +221,7 @@ export function AvatarCropModal({
             <button
               aria-label="Diminuir zoom"
               className="w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container disabled:opacity-40 text-on-surface flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
-              disabled={!naturalSize || zoom <= MIN_ZOOM || saving}
+              disabled={loadError || zoom <= MIN_ZOOM || saving}
               onClick={() => applyZoom(zoom - ZOOM_STEP)}
               type="button"
             >
@@ -222,7 +231,7 @@ export function AvatarCropModal({
             <input
               aria-label="Nível de zoom"
               className="flex-1 accent-primary cursor-pointer h-1.5 rounded-lg bg-surface-container-high"
-              disabled={!naturalSize || saving}
+              disabled={loadError || saving}
               max={MAX_ZOOM}
               min={MIN_ZOOM}
               onChange={(e) => applyZoom(Number(e.target.value))}
@@ -234,7 +243,7 @@ export function AvatarCropModal({
             <button
               aria-label="Aumentar zoom"
               className="w-9 h-9 rounded-[10px] bg-surface-container-lowest border border-outline-variant/60 hover:bg-surface-container disabled:opacity-40 text-on-surface flex items-center justify-center shadow-xs transition-colors cursor-pointer shrink-0"
-              disabled={!naturalSize || zoom >= MAX_ZOOM || saving}
+              disabled={loadError || zoom >= MAX_ZOOM || saving}
               onClick={() => applyZoom(zoom + ZOOM_STEP)}
               type="button"
             >
@@ -246,7 +255,7 @@ export function AvatarCropModal({
             <span className="font-semibold">Zoom: {Math.round(zoom * 100)}%</span>
             <button
               className="text-primary hover:underline font-semibold cursor-pointer disabled:opacity-40"
-              disabled={!naturalSize || (zoom === 1 && offset.x === 0 && offset.y === 0) || saving}
+              disabled={loadError || (zoom === 1 && offset.x === 0 && offset.y === 0) || saving}
               onClick={() => {
                 setZoom(1);
                 setOffset({ x: 0, y: 0 });
@@ -270,7 +279,7 @@ export function AvatarCropModal({
           </button>
           <button
             className="h-9 px-4 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-            disabled={!naturalSize || loadError || saving}
+            disabled={loadError || saving}
             onClick={handleConfirmSave}
             type="button"
           >
