@@ -284,7 +284,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Cartão do Plano & Dados Pessoais',
         detail:
-          'No topo do Perfil vê o estado real do seu plano (Teste 7 Dias, Em Análise, Expirado ou Ativo) com botão "Fazer Upgrade PRO" / "Gerir Plano". Abaixo pode atualizar a sua foto de perfil, nome, e-mail e endereço.',
+          'No topo do Perfil vê o estado real do seu plano (Teste 7 Dias, Em Análise, Expirado ou Ativo) com botão "Fazer Upgrade PRO" / "Gerir Plano". Abaixo pode atualizar a sua foto de perfil (com ecrã de recorte e zoom + / - para centrar antes de guardar), nome, e-mail e endereço.',
       },
       {
         title: 'Segurança (Alterar Senha) & Alertas Personalizados',

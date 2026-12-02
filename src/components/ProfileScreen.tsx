@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { AvatarCropModal } from './AvatarCropModal';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { authApi, backupsApi } from '../services/api';
 import type {
@@ -48,35 +49,6 @@ interface ProfileScreenProps {
   onWorkspaceRestored?: (ws: UserWorkspacePayload) => void;
 }
 
-async function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Não foi possível ler o ficheiro selecionado.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('O ficheiro selecionado não é uma imagem válida.'));
-      img.onload = () => {
-        const size = 256;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Erro ao processar a imagem.'));
-          return;
-        }
-        const minDim = Math.min(img.width, img.height);
-        const sx = (img.width - minDim) / 2;
-        const sy = (img.height - minDim) / 2;
-        ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export function ProfileScreen({
   user,
   authToken,
@@ -104,6 +76,8 @@ export function ProfileScreen({
   const [address, setAddress] = useState(user.address);
   const [avatarPreview, setAvatarPreview] = useState(user.avatarDataUrl);
   const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [savingCrop, setSavingCrop] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
 
@@ -290,7 +264,7 @@ export function ProfileScreen({
       .catch(() => {});
   }, [supportOpen, authToken]);
 
-  const handlePhotoSelected = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoSelected = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -300,29 +274,28 @@ export function ProfileScreen({
       return;
     }
 
+    const reader = new FileReader();
+    reader.onerror = () => onNotify('Não foi possível ler o ficheiro selecionado.');
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCropImageSrc(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveCroppedPhoto = async (croppedDataUrl: string) => {
+    setSavingCrop(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
+      await onUpdateProfile({ avatarDataUrl: croppedDataUrl });
       setAvatarLoadError(false);
-      setAvatarPreview(dataUrl);
-      onRequestConfirm({
-        variant: 'primary',
-        icon: 'photo_camera',
-        title: 'Atualizar Foto de Perfil?',
-        message: 'Deseja guardar a nova foto no seu perfil?',
-        confirmLabel: 'Sim, Guardar',
-        cancelLabel: 'Cancelar',
-        onConfirm: async () => {
-          try {
-            await onUpdateProfile({ avatarDataUrl: dataUrl });
-            onNotify('Foto de perfil atualizada!');
-          } catch (err) {
-            setAvatarPreview(user.avatarDataUrl);
-            onNotify(err instanceof Error ? err.message : 'Erro ao guardar foto.');
-          }
-        },
-      });
+      setAvatarPreview(croppedDataUrl);
+      setCropImageSrc(null);
+      onNotify('Foto de perfil atualizada!');
     } catch (err) {
-      onNotify(err instanceof Error ? err.message : 'Erro ao processar imagem.');
+      onNotify(err instanceof Error ? err.message : 'Erro ao guardar foto.');
+    } finally {
+      setSavingCrop(false);
     }
   };
 
@@ -1341,6 +1314,15 @@ export function ProfileScreen({
           </div>
         </div>
       )}
+
+      <AvatarCropModal
+        imageSrc={cropImageSrc}
+        onCancel={() => {
+          if (!savingCrop) setCropImageSrc(null);
+        }}
+        onSave={handleSaveCroppedPhoto}
+        saving={savingCrop}
+      />
     </div>
   );
 }
