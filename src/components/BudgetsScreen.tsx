@@ -212,13 +212,15 @@ export function BudgetsScreen({
       <div className="flex items-center justify-between gap-2 pt-1.5">
         <div className="min-w-0 flex-1">
           <span className="text-[15.5px] font-bold text-on-surface block break-words">
-            Planejamento Ativo
+            Orçamentos do Mês
           </span>
-          <p className="text-[11.5px] text-on-surface-variant break-words">{cycleInfo.cycleLabel}</p>
+          <p className="text-[11.5px] text-on-surface-variant break-words">
+            {`Período: 01 ${cycleInfo.shortMonth} - ${String(cycleInfo.lastDay).padStart(2, '0')} ${cycleInfo.shortMonth}`}
+          </p>
         </div>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[10px] bg-secondary-fixed text-on-secondary-fixed text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[10px] bg-surface-container-high text-on-surface-variant text-[11px] font-bold shadow-xs whitespace-nowrap shrink-0">
           <AppIcon name="calendar_month" className="text-[14px]" />
-          Ciclo Mensal
+          {cycleInfo.monthYearLabel}
         </span>
       </div>
 
