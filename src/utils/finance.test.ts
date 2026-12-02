@@ -224,14 +224,34 @@ test('formatMoney places MT on the right for MZN and $ on the left for USD', () 
   assert.equal(formatMoney(1234.5, 'USD', false), '$ 1.234,50');
 });
 
-test('computeTransactionSummary computes totals and saving rate accurately', () => {
+test('computeTransactionSummary computes totals and saving rate accurately (ignoring pending in netBalance)', () => {
   const summary = computeTransactionSummary(SAMPLE_TRANSACTIONS);
   assert.equal(summary.totalIncome, 57500);
   assert.equal(summary.totalExpense, 26350);
-  assert.equal(summary.netBalance, 31150);
+  assert.equal(summary.completedIncome, 57500);
+  assert.equal(summary.completedExpense, 23950);
+  assert.equal(summary.pendingExpense, 2400);
+  assert.equal(summary.netBalance, 33550);
   assert.equal(summary.incomeCount, 2);
   assert.equal(summary.expenseCount, 5);
-  assert.equal(summary.savingRate, '54.2');
+  assert.equal(summary.savingRate, '58.3');
+
+  // Pending income must NOT affect netBalance until marked completed
+  const withPendingIncome = computeTransactionSummary([
+    ...SAMPLE_TRANSACTIONS,
+    {
+      id: 'tx_pending_inc',
+      type: 'income',
+      description: 'Fatura a Receber',
+      amount: 10000,
+      category: 'Consultoria & Freelance',
+      date: '2026-12-02',
+      account: 'M-Pesa',
+      status: 'pending',
+    },
+  ]);
+  assert.equal(withPendingIncome.pendingIncome, 10000);
+  assert.equal(withPendingIncome.netBalance, 33550);
 });
 
 test('filterTransactions filters by type, status, category, and search query', () => {
@@ -477,7 +497,7 @@ test('computeRealTimeAlerts handles custom negativeAlertThreshold, low balance, 
       id: 'tx_huge',
       type: 'expense' as const,
       description: 'Compra Grande',
-      amount: 32350,
+      amount: 34750,
       category: 'Outros',
       date: '2026-11-26',
       account: 'BCI',

@@ -245,10 +245,12 @@ export function DashboardScreen({
                 className="text-[14.5px] leading-snug tracking-tight text-secondary font-bold tabular-nums break-words"
                 data-testid="income-amount"
               >
-                {formatSigned(summary.totalIncome, '+')}
+                {formatSigned(summary.completedIncome, '+')}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
-                {summary.incomeCount} no extrato
+                {summary.pendingIncome > 0
+                  ? `A receber: ${isBalanceHidden ? '••••' : formatMoney(summary.pendingIncome, currency)}`
+                  : `${summary.incomeCount} no extrato`}
               </span>
             </div>
 
@@ -261,10 +263,12 @@ export function DashboardScreen({
                 className="text-[14.5px] leading-snug tracking-tight text-tertiary font-bold tabular-nums break-words"
                 data-testid="expense-amount"
               >
-                {formatSigned(summary.totalExpense, '-')}
+                {formatSigned(summary.completedExpense, '-')}
               </span>
               <span className="text-[10.5px] text-on-surface-variant">
-                {summary.expenseCount} lançamentos
+                {summary.pendingExpense > 0
+                  ? `A pagar: ${isBalanceHidden ? '••••' : formatMoney(summary.pendingExpense, currency)}`
+                  : `${summary.expenseCount} lançamentos`}
               </span>
             </div>
           </div>

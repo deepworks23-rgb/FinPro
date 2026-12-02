@@ -102,9 +102,12 @@ export function computeTransactionSummary(transactions: Transaction[]): Transact
     }
   }
 
-  const netBalance = totalIncome - totalExpense;
+  // Saldo Total Líquido e Taxa de Poupança consideram apenas transações concluídas (Recebido/Pago)
+  const netBalance = completedIncome - completedExpense;
   const savingRate =
-    totalIncome > 0 ? (((totalIncome - totalExpense) / totalIncome) * 100).toFixed(1) : '0.0';
+    completedIncome > 0
+      ? (((completedIncome - completedExpense) / completedIncome) * 100).toFixed(1)
+      : '0.0';
 
   return {
     totalIncome,
