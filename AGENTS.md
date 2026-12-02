@@ -34,6 +34,10 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 10. **Modais claros, sem fecho acidental e com controlos desbloqueados:** Todo modal segue a paleta clara semântica (`bg-surface-container-lowest` / `bg-surface-container-low`), fecha apenas pelos botões `Cancelar` ou `X` (nunca ao clicar fora no backdrop), não usa `shadow-[0_0_0_9999px_...]` que vaze sobre cabeçalho/rodapé e nunca bloqueia botões de interação em `useEffect` por causa de estado `naturalSize` de imagens locais (`data:` URL) — verificar sempre `img.complete && img.naturalWidth > 0` e manter fallback de dimensões.
 11. **Contraste sólido no chrome mobile e linguagem livre de ambiguidade:** `Header` e `BottomNav` em mobile usam fundo sólido (`bg-surface-container-lowest`) com borda (`border-surface-container`) em vez de `bg-surface/90` translúcido. Rótulos de ciclo orçamental não devem usar termos como `Ativo` ou `Ciclo Mensal` em verde para não se confundirem com planos pagos.
 12. **Contrato exato Frontend ↔ Backend e chaves de `AppIcon`:** Ao criar ou alterar rotas em [apiApp.ts](apiApp.ts) ou chamadas em [src/services/api.ts](src/services/api.ts), confirmar sempre correspondência exata de caminho (`/api/...`), método HTTP, chaves do `body` e propriedades do JSON devolvido. Sempre que usar `<AppIcon name="..." />` ou props `icon: '...'`, confirmar que o nome existe no `ICON_MAP` de [AppIcon.tsx](src/components/AppIcon.tsx).
+13. **Ordem estrita de Hooks React e tema claro sem `dark:`:** Todos os Hooks (`useState`, `useEffect`, `useCallback`, `useMemo`) ficam sempre no topo do componente antes de qualquer `return` condicional (evita ecrã branco por violação das regras de Hooks). Nunca usar classes utilitárias `dark:` do Tailwind, pois lavam contrastes quando o SO está em modo escuro.
+14. **Separação estrita de pendentes no Saldo Disponível:** Transações com `status === 'pending'` nunca entram no `Saldo Disponível` (`netBalance`), nos totais concluídos do Painel nem nos gastos de orçamento; aparecem apenas como subtotais informativos (*A receber / A pagar*).
+15. **Autoridade do servidor em planos e teste de 7 dias:** A expiração do teste gratuito e a ativação de planos (`getEffectivePlan`) dependem exclusivamente do relógio do servidor (`NOW()`) e de `status === 'active'`; `pending_plan` ou `trial_ends_at` expirado mantêm limites do plano `free`.
+16. **Geometria `10px`, toasts legíveis e builds isolados em Windows:** Cartões, botões, inputs e modais usam `rounded-[10px]` (exceto avatares/badges circulares), mensagens de toast/erro permitem quebra de linha em mobile (`break-words`), e em Windows com memória virtual limitada usar `git -c pack.threads=1 -c pack.windowMemory=128m push` quando necessário.
 
 ## Antipadrões Registrados
 
@@ -43,6 +47,9 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 - **Atualizar textos de planos apenas num ecrã:** Deixa mensagens contraditórias noutras áreas como Perfil ou Admin (ex.: `25 transações/mês` vs `teste único de 7 dias`).
 - **Resetar `naturalSize` para `null` em `useEffect` de `data:` URLs ou bloquear botões com `!naturalSize`:** Em imagens locais (`FileReader`), o `onLoad` pode disparar antes do `useEffect`, congelando todos os botões e o arrasto do modal (origem: correção do `AvatarCropModal`).
 - **Alterar `apiApp.ts` e `src/services/api.ts` sem conferir payload/rota lado a lado:** Gera erros silenciosos como `HTTP 404` ou `JSON.stringify(undefined)` ao descarregar/importar ficheiros (origem: correção de Backups).
+- **Declarar Hooks React após um `if (...) return`:** Quebra a árvore de Hooks entre renders e provoca ecrã branco em produção (origem: commit `35c9106`).
+- **Usar classes `dark:` no Tailwind:** Ativa estilos escuros do SO sobre uma interface exclusivamente clara (origem: commit `5af5465`).
+- **Somar transações pendentes no saldo líquido ou conceder Pro em `pending_approval`:** Distorce o saldo real do utilizador e expõe recursos pagos antes da aprovação admin (origem: commits `bd1e62b` e `6b46184`).
 
 ## Definição de Pronto (Definition of Done)
 
