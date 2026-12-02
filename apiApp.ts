@@ -1639,7 +1639,7 @@ export function createApiApp(): express.Express {
 
   // Restore workspace from an uploaded JSON backup file (Pro only)
   app.post(
-    '/api/backups/import',
+    ['/api/backups/restore-file', '/api/backups/import'],
     requireAuth,
     asyncHandler(async (req, res) => {
       const user = req.authUser!;
@@ -1650,7 +1650,7 @@ export function createApiApp(): express.Express {
         return;
       }
 
-      const raw = (req.body?.snapshot ?? req.body ?? {}) as Record<string, unknown>;
+      const raw = (req.body?.workspace ?? req.body?.snapshot ?? req.body ?? {}) as Record<string, unknown>;
       if (!Array.isArray(raw.transactions) || !Array.isArray(raw.budgets) || !Array.isArray(raw.goals)) {
         res.status(400).json({ error: 'Ficheiro de backup inválido ou corrompido.' });
         return;
