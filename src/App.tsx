@@ -1552,7 +1552,7 @@ export default function App() {
         )}
 
         <main className="flex-1 w-full max-w-[440px] md:max-w-none mx-auto md:mx-0 flex flex-col md:overflow-y-auto pt-18 md:pt-6 px-3 md:px-6 lg:px-8 pb-24 md:pb-8">
-          <div className="w-full md:max-w-[1280px] md:mx-auto flex flex-col">
+          <div className="w-full flex flex-col">
           {/* Período de Teste de 7 Dias & Alerta de Expiração */}
           {isAuthenticated && (
             <TrialCountdownBanner

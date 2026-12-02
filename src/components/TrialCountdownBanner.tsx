@@ -1,5 +1,8 @@
 import { AppIcon } from './AppIcon';
+import { useState } from 'react';
 import type { UserSubscription } from '../types/finance';
+
+const TRIAL_BANNER_DISMISSED_KEY = 'fintrack_trial_banner_dismissed';
 
 interface TrialCountdownBannerProps {
   subscription: UserSubscription | null;
@@ -12,6 +15,14 @@ export function TrialCountdownBanner({
   isAdmin = false,
   onOpenPricing,
 }: TrialCountdownBannerProps) {
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage.getItem(TRIAL_BANNER_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
   if (isAdmin || !subscription) {
     return null;
   }
@@ -94,9 +105,22 @@ export function TrialCountdownBanner({
     );
   }
 
-  // 3. Active 7-day Trial Countdown Banner
+  // 3. Active 7-day Trial Countdown Banner (dismissible)
+  if (dismissed) {
+    return null;
+  }
+
+  const handleDismiss = () => {
+    setDismissed(true);
+    try {
+      window.sessionStorage.setItem(TRIAL_BANNER_DISMISSED_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   return (
-    <div className="w-full mb-3 rounded-[10px] bg-primary-fixed/25 border border-primary/20 p-2.5 sm:p-3 shadow-xs flex items-center justify-between gap-3 text-on-surface shrink-0">
+    <div className="w-full mb-3 rounded-[10px] bg-primary-fixed/25 border border-primary/20 p-2.5 sm:p-3 shadow-xs flex items-center justify-between gap-2.5 text-on-surface shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center shrink-0">
           <AppIcon name="timer" className="text-[16px]" />
@@ -108,13 +132,24 @@ export function TrialCountdownBanner({
           </span>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onOpenPricing}
-        className="px-2.5 py-1 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold shrink-0 transition-colors cursor-pointer shadow-xs flex items-center gap-1"
-      >
-        <span>Fazer Upgrade</span>
-      </button>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          onClick={onOpenPricing}
+          className="px-2.5 py-1 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11px] font-bold transition-colors cursor-pointer shadow-xs flex items-center gap-1"
+        >
+          <span>Fazer Upgrade</span>
+        </button>
+        <button
+          aria-label="Fechar aviso de teste gratuito"
+          type="button"
+          onClick={handleDismiss}
+          className="w-7 h-7 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
+          title="Fechar aviso"
+        >
+          <AppIcon name="close" className="text-[15px]" />
+        </button>
+      </div>
     </div>
   );
 }

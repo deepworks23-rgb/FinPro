@@ -63,7 +63,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Ativação Automática dos 7 Dias',
         detail:
-          'Assim que a conta é criada, o período de teste gratuito de 7 dias é ativado automaticamente sem precisar de aprovação. Uma barra no topo mostra quantos dias restam.',
+          'Assim que a conta é criada, o período de teste gratuito de 7 dias é ativado automaticamente sem precisar de aprovação. Uma barra no topo mostra quantos dias restam (pode fechá-la no botão X e continuar a acompanhar o seu plano no Perfil).',
       },
       {
         title: 'O que acontece após os 7 dias?',
