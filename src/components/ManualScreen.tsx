@@ -9,6 +9,11 @@ export interface ManualSection {
   icon: string;
   keywords: string[];
   steps: Array<{ title: string; detail: string }>;
+  screenshot?: {
+    src: string;
+    alt: string;
+    caption: string;
+  };
   tip?: string;
   warning?: string;
   codeExampleLabel?: string;
@@ -66,6 +71,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'O teste gratuito é válido uma única vez por número de telemóvel. Após 7 dias, os botões de criação/edição ficam bloqueados até escolher e ativar o plano FinPro Pessoal ou FinPro Negócios.',
       },
     ],
+    screenshot: {
+      src: '/manual/01-cadastro.png',
+      alt: 'Tela de criação de conta no FinTrack',
+      caption: 'Ecrã de registo rápido com ativação automática do teste de 7 dias.',
+    },
     warning:
       'O período de teste gratuito de 7 dias só pode ser utilizado uma vez por número de telemóvel. Os seus dados nunca são apagados quando o teste termina — basta ativar um plano para continuar de onde parou.',
   },
@@ -93,6 +103,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'O gráfico de barras compara Entradas vs Saídas dos últimos 6 meses. Ao lado, o gráfico circular mostra onde o seu dinheiro está a ser gasto (ex: Alimentação, Transporte, Telecomunicações).',
       },
     ],
+    screenshot: {
+      src: '/manual/02-dashboard.png',
+      alt: 'Painel Geral do FinTrack com saldo, carteiras móveis e gráficos',
+      caption: 'Visão completa do Painel Geral: Saldo Total, Carteiras Móveis, Ações Rápidas e Gráficos.',
+    },
   },
   {
     id: 'carteiras',
@@ -118,6 +133,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'O FinTrack identifica automaticamente o valor, a taxa, a categoria (ex: Telecomunicações, Transferências), a referência da transação (para nunca duplicar se colar o mesmo SMS duas vezes) e o novo saldo real da carteira.',
       },
     ],
+    screenshot: {
+      src: '/manual/03-carteiras-sms.png',
+      alt: 'Modal Sincronizar M-Pesa e e-Mola por SMS com pré-visualização ao vivo',
+      caption: 'Importação em lote de SMS da M-Pesa e e-Mola com reconhecimento automático de saldo e referência.',
+    },
     tip: 'Experimente copiar os exemplos oficiais abaixo e colar no modal "Sincronizar SMS" para ver como o sistema reconhece tudo automaticamente:',
     codeExampleLabel: 'Exemplos oficiais M-Pesa e e-Mola (pode copiar para testar):',
     codeExample:
@@ -147,6 +167,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'No topo do ecrã, selecione um Dia específico (ou Todas as datas), o Mês e o Ano desejados, além de filtrar por conta, categoria ou pesquisar por texto e referência.',
       },
     ],
+    screenshot: {
+      src: '/manual/04-transacoes.png',
+      alt: 'Extrato de Transações com filtro Data, Mês e Ano',
+      caption: 'Ecrã de Extrato & Transações com filtros por Data, Mês, Ano, Conta e Categoria.',
+    },
   },
   {
     id: 'orcamentos',
@@ -167,6 +192,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Defina metas como "Fundo de Emergência" ou "Compra de Computador" com valor alvo. Use o botão "+ Depositar" sempre que guardar dinheiro para ver a percentagem subir.',
       },
     ],
+    screenshot: {
+      src: '/manual/05-orcamentos.png',
+      alt: 'Orçamentos por categoria e metas financeiras',
+      caption: 'Orçamento Mensal, barras de consumo em tempo real e metas de poupança.',
+    },
   },
   {
     id: 'relatorios',
@@ -187,6 +217,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Clique em "Exportar PDF" para gerar um documento estruturado com resumo de entradas, saídas, saldo e carimbo profissional, ou "Exportar CSV" para abrir no Microsoft Excel ou Google Sheets.',
       },
     ],
+    screenshot: {
+      src: '/manual/06-relatorios.png',
+      alt: 'Ecrã de Relatórios Financeiros PDF e CSV',
+      caption: 'Relatórios detalhados com exportação instantânea para PDF e CSV.',
+    },
   },
   {
     id: 'planos',
@@ -207,6 +242,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Clique em "Fazer Upgrade" ou escolha um plano no modal de preços, selecione M-Pesa, e-Mola ou Cartão, informe o número de confirmação e envie. O sistema gera uma referência (ex: MP-123456) e o administrador valida o pagamento para ativar o plano imediatamente.',
       },
     ],
+    screenshot: {
+      src: '/manual/07-planos.png',
+      alt: 'Modal de Planos FinPro Pessoal e Negócios',
+      caption: 'Comparação transparente dos planos Gratuito (7 dias), FinPro Pessoal e FinPro Negócios.',
+    },
   },
   {
     id: 'suporte',
@@ -232,6 +272,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'Cada ecrã do FinTrack apresenta um popup flutuante discreto no canto com uma dica rápida. Clique em "Ver no Manual" para abrir o capítulo ou em "Entendi" para dispensar. Pode reativar todas as dicas a qualquer momento no seu Perfil.',
       },
     ],
+    screenshot: {
+      src: '/manual/08-perfil-suporte.png',
+      alt: 'Ecrã Meu Perfil, Segurança e Suporte',
+      caption: 'Gestão de perfil, alteração de senha, alertas personalizados, suporte e reativação de dicas.',
+    },
   },
 ];
 
@@ -257,6 +302,7 @@ export function ManualScreen({
       : MANUAL_SECTIONS[0].id
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string; caption: string } | null>(null);
 
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -472,6 +518,46 @@ export function ManualScreen({
             ))}
           </div>
 
+          {/* Captura de Ecrã Real com Zoom (Lightbox) */}
+          {activeSection.screenshot && (
+            <figure className="rounded-2xl border border-surface-container bg-surface-container-low overflow-hidden shadow-sm">
+              <div className="px-3.5 py-2 bg-surface-container/70 border-b border-surface-container flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-400/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                  <span className="ml-2 text-[11px] font-semibold text-on-surface-variant truncate">
+                    Pré-visualização do Sistema
+                  </span>
+                </div>
+                <button
+                  className="px-2 py-0.5 rounded-[6px] bg-surface-container-lowest hover:bg-primary hover:text-on-primary text-[11px] font-bold text-on-surface flex items-center gap-1 cursor-pointer transition-colors"
+                  onClick={() => setZoomedImage(activeSection.screenshot!)}
+                  type="button"
+                >
+                  <AppIcon name="search" className="text-[13px]" />
+                  <span>Ampliar</span>
+                </button>
+              </div>
+              <button
+                aria-label={`Ampliar ${activeSection.screenshot.alt}`}
+                className="block w-full cursor-zoom-in bg-surface-container-lowest"
+                onClick={() => setZoomedImage(activeSection.screenshot!)}
+                type="button"
+              >
+                <img
+                  alt={activeSection.screenshot.alt}
+                  className="w-full h-auto object-cover"
+                  loading="lazy"
+                  src={activeSection.screenshot.src}
+                />
+              </button>
+              <figcaption className="px-4 py-2.5 text-[12px] text-on-surface-variant border-t border-surface-container bg-surface-container-low">
+                {activeSection.screenshot.caption}
+              </figcaption>
+            </figure>
+          )}
+
           {/* Tip Callout */}
           {activeSection.tip && (
             <div className="p-4 rounded-[12px] bg-primary-fixed/35 border border-primary/25 flex items-start gap-3">
@@ -567,6 +653,38 @@ export function ManualScreen({
           </div>
         </main>
       </div>
+
+      {/* Lightbox para Ampliar Capturas de Ecrã */}
+      {zoomedImage && (
+        <div
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setZoomedImage(null)}
+          role="dialog"
+        >
+          <div
+            className="max-w-5xl w-full bg-surface-container-lowest rounded-2xl overflow-hidden shadow-2xl border border-surface-container"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-surface-container flex items-center justify-between gap-3">
+              <span className="text-[13px] font-bold text-on-surface truncate">
+                {zoomedImage.caption}
+              </span>
+              <button
+                aria-label="Fechar ampliação"
+                className="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface cursor-pointer shrink-0"
+                onClick={() => setZoomedImage(null)}
+                type="button"
+              >
+                <AppIcon name="close" className="text-[18px]" />
+              </button>
+            </div>
+            <div className="max-h-[80vh] overflow-auto bg-black/5">
+              <img alt={zoomedImage.alt} className="w-full h-auto" src={zoomedImage.src} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
