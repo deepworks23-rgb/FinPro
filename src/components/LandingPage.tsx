@@ -30,7 +30,7 @@ export function LandingPage({
       label: 'Painel Geral',
       icon: 'dashboard',
       title: 'Visão Executiva em Tempo Real',
-      desc: 'Saldo Total Líquido calculado apenas sobre valores concluídos, carteiras M-Pesa/e-Mola lado a lado, gráficos interativos e últimas transações.',
+      desc: 'Saldo Disponível calculado apenas sobre valores concluídos, carteiras M-Pesa/e-Mola lado a lado, gráficos interativos e últimas transações.',
       highlights: ['A Receber / A Pagar separados do saldo líquido', 'Gráfico de Fluxo de Caixa de 6 meses', 'Modo privacidade para ocultar valores'],
       src: '/manual/02-dashboard.png',
     },

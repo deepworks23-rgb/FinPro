@@ -165,14 +165,14 @@ export function DashboardScreen({
 
   return (
     <div className="flex flex-col w-full space-y-4 pb-2">
-      {/* Linha Superior Desktop: Saldo Total Líquido + Carteiras Móveis lado a lado */}
+      {/* Linha Superior Desktop: Saldo Disponível + Carteiras Móveis lado a lado */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Card Principal de Saldo Total */}
+        {/* Card Principal de Saldo Disponível */}
         <section className="lg:col-span-7 bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm relative overflow-hidden flex flex-col justify-between gap-2.5">
         <div className="absolute -right-12 -top-12 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none" />
         <div className="flex items-center justify-between gap-2 relative z-10">
           <span className="text-[12px] font-semibold text-on-surface-variant">
-            Saldo Total Líquido
+            Saldo Disponível
           </span>
           <button
             aria-label={isBalanceHidden ? 'Mostrar valores' : 'Ocultar valores'}

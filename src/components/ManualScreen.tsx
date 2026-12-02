@@ -98,9 +98,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
     keywords: ['dashboard', 'painel', 'saldo', 'fluxo', 'grafico', 'entradas', 'saidas', 'pendente', 'a receber', 'a pagar'],
     steps: [
       {
-        title: 'Saldo Total Líquido, Entradas, Saídas & Poupança',
+        title: 'Saldo Disponível, Entradas, Saídas & Poupança',
         detail:
-          'O cartão principal apresenta:\n• Saldo Total Líquido: soma apenas das receitas já recebidas menos as despesas já pagas (transações com estado "Concluído").\n• Entradas e Saídas: totais efetivamente concluídos no período; quando existem valores pendentes, aparecem logo abaixo como subtotais informativos ("A receber: ..." e "A pagar: ...") sem inflacionar o saldo líquido.\n• Poupança do Mês: percentagem poupada com base nas receitas e despesas concluídas.\n• Badge de variação (%): compara o mês atual com o mês anterior.\n• Ícone de olho: oculta ou revela valores.',
+          'O cartão principal apresenta:\n• Saldo Disponível: soma apenas das receitas já recebidas menos as despesas já pagas (transações com estado "Concluído").\n• Entradas e Saídas: totais efetivamente concluídos no período; quando existem valores pendentes, aparecem logo abaixo como subtotais informativos ("A receber: ..." e "A pagar: ...") sem inflacionar o saldo disponível.\n• Poupança do Mês: percentagem poupada com base nas receitas e despesas concluídas.\n• Badge de variação (%): compara o mês atual com o mês anterior.\n• Ícone de olho: oculta ou revela valores.',
       },
       {
         title: 'Alertas Críticos e Carteiras Móveis (Lado a Lado)',
@@ -174,7 +174,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Estado Concluído vs Pendente (Impacto no Saldo)',
         detail:
-          '• Concluído (Recebido / Pago): entra imediatamente no Saldo Total Líquido e nos orçamentos.\n• Pendente (A Receber / A Pagar): permite definir Data de Vencimento e fica visível no extrato sem alterar o Saldo Total Líquido até que clique no selo "Pendente" para confirmar o recebimento/pagamento.',
+          '• Concluído (Recebido / Pago): entra imediatamente no Saldo Disponível e nos orçamentos.\n• Pendente (A Receber / A Pagar): permite definir Data de Vencimento e fica visível no extrato sem alterar o Saldo Disponível até que clique no selo "Pendente" para confirmar o recebimento/pagamento.',
       },
       {
         title: 'Filtros do Extrato, Edição e Exclusão',

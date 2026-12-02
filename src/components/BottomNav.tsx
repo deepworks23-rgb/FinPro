@@ -22,7 +22,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-0 left-0 right-0 md:hidden w-full z-40 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]"
+      className="fixed bottom-0 left-0 right-0 md:hidden w-full z-40 pb-safe bg-surface-container-lowest border-t border-surface-container shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
     >
       <div className="flex items-center justify-around h-16 w-full max-w-[440px] mx-auto px-3 relative">
         <button
