@@ -33,6 +33,7 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 9. **Atualização contínua do Manual do Cliente:** Sempre que houver qualquer atualização de funcionalidades, regras de negócio, preços, planos ou interface no sistema, atualizar o [ManualScreen.tsx](src/components/ManualScreen.tsx) na mesma entrega para manter o guia 100% fiel ao app.
 10. **Modais claros, sem fecho acidental e com controlos desbloqueados:** Todo modal segue a paleta clara semântica (`bg-surface-container-lowest` / `bg-surface-container-low`), fecha apenas pelos botões `Cancelar` ou `X` (nunca ao clicar fora no backdrop), não usa `shadow-[0_0_0_9999px_...]` que vaze sobre cabeçalho/rodapé e nunca bloqueia botões de interação em `useEffect` por causa de estado `naturalSize` de imagens locais (`data:` URL) — verificar sempre `img.complete && img.naturalWidth > 0` e manter fallback de dimensões.
 11. **Contraste sólido no chrome mobile e linguagem livre de ambiguidade:** `Header` e `BottomNav` em mobile usam fundo sólido (`bg-surface-container-lowest`) com borda (`border-surface-container`) em vez de `bg-surface/90` translúcido. Rótulos de ciclo orçamental não devem usar termos como `Ativo` ou `Ciclo Mensal` em verde para não se confundirem com planos pagos.
+12. **Contrato exato Frontend ↔ Backend e chaves de `AppIcon`:** Ao criar ou alterar rotas em [apiApp.ts](apiApp.ts) ou chamadas em [src/services/api.ts](src/services/api.ts), confirmar sempre correspondência exata de caminho (`/api/...`), método HTTP, chaves do `body` e propriedades do JSON devolvido. Sempre que usar `<AppIcon name="..." />` ou props `icon: '...'`, confirmar que o nome existe no `ICON_MAP` de [AppIcon.tsx](src/components/AppIcon.tsx).
 
 ## Antipadrões Registrados
 
@@ -41,6 +42,7 @@ npm run check     # executa lint, testes unitários, cercas e build de produçã
 - **Testes com `new Date()` solto:** Quebram conforme o relógio/fuso da máquina (origem: Lição D1 da Fábrica).
 - **Atualizar textos de planos apenas num ecrã:** Deixa mensagens contraditórias noutras áreas como Perfil ou Admin (ex.: `25 transações/mês` vs `teste único de 7 dias`).
 - **Resetar `naturalSize` para `null` em `useEffect` de `data:` URLs ou bloquear botões com `!naturalSize`:** Em imagens locais (`FileReader`), o `onLoad` pode disparar antes do `useEffect`, congelando todos os botões e o arrasto do modal (origem: correção do `AvatarCropModal`).
+- **Alterar `apiApp.ts` e `src/services/api.ts` sem conferir payload/rota lado a lado:** Gera erros silenciosos como `HTTP 404` ou `JSON.stringify(undefined)` ao descarregar/importar ficheiros (origem: correção de Backups).
 
 ## Definição de Pronto (Definition of Done)
 
