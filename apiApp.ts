@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ensureDbInitialized, getPool, isDatabaseConfigured } from './db.js';
 import { LoginRateLimiter } from './rateLimit.js';
-import { computeTrialDaysRemaining } from './src/utils/finance.js';
+import { computeTrialDaysRemaining } from './src/utils/trial.js';
 import {
   deleteObject,
   getPresignedObjectUrl,

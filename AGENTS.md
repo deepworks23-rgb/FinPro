@@ -90,6 +90,9 @@ npm run check     # executa lint (TypeScript), testes unitários, cercas e build
 - **Somar transações pendentes no saldo líquido ou conceder Pro em `pending_approval`:** Distorce o saldo real do utilizador e expõe recursos pagos antes da aprovação admin *(origem: commits `bd1e62b` e `6b46184`)*.
 - **Resetar `naturalSize` para `null` em `useEffect` de `data:` URLs ou bloquear botões com `!naturalSize`:** Em imagens locais (`FileReader`), o `onLoad` pode disparar antes do `useEffect`, congelando todos os botões e o arrasto do modal *(origem: correção do `AvatarCropModal`)*.
 - **Alterar `apiApp.ts` e `src/services/api.ts` sem conferir payload/rota lado a lado:** Gera erros silenciosos como `HTTP 404` ou `JSON.stringify(undefined)` ao descarregar/importar ficheiros *(origem: correção de Backups)*.
+- **Contar dias de teste com `Math.ceil` sobre milissegundos:** Mantém "Restam 7 dias" durante as primeiras 24h e só desce depois; usar sempre `computeTrialDaysRemaining` ([src/utils/trial.ts](src/utils/trial.ts), sem dependências, partilhado por backend e frontend) *(origem: contador do teste de 7 dias)*.
+- **Importar `src/utils/finance.ts` no backend:** Arrasta `jspdf` e `../data/seed` (sem extensão) para a função serverless; o backend só importa módulos sem dependências de UI, como `src/utils/trial.ts`.
+- **PWA instalado com `start_url: "/"` sem redirecionamento:** Abre a página pública em vez do app; manter `start_url: "/app"` no [manifest](public/manifest.webmanifest) e a deteção `display-mode: standalone` em [App.tsx](src/App.tsx) para quem já instalou *(origem: abertura do app instalado)*.
 
 ---
 

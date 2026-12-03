@@ -71,10 +71,8 @@ export function TrialCountdownBanner({
     Boolean(subscription.isTrialExpired) ||
     (subscription.plan === 'free' && expireTime > 0 && expireTime <= serverNowMs);
 
-  const daysLeft =
-    typeof subscription.daysRemaining === 'number'
-      ? Math.max(0, subscription.daysRemaining)
-      : computeTrialDaysRemaining(subscription.expiresAt, serverNowMs);
+  // Always recompute by calendar day from the server clock (never trust a stale cached count)
+  const daysLeft = computeTrialDaysRemaining(subscription.expiresAt, serverNowMs);
 
   // 2. Expired Trial Banner
   if (isExpired) {

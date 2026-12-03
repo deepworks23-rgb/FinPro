@@ -65,10 +65,7 @@ export function PricingModal({
   const isProPending = isPendingApproval && pendingPlan === 'pro';
   const isBusinessPending = isPendingApproval && pendingPlan === 'business';
   const currentPlan: SubscriptionPlan = isBusinessActive ? 'business' : isProActive ? 'pro' : 'free';
-  const daysRemaining =
-    typeof currentSubscription?.daysRemaining === 'number'
-      ? currentSubscription.daysRemaining
-      : computeTrialDaysRemaining(currentSubscription?.expiresAt, serverNowMs);
+  const daysRemaining = computeTrialDaysRemaining(currentSubscription?.expiresAt, serverNowMs);
 
   const handleSelectPlan = (plan: SubscriptionPlan) => {
     setSelectedPlan(plan);
