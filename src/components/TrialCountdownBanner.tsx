@@ -1,6 +1,7 @@
 import { AppIcon } from './AppIcon';
 import { useState } from 'react';
 import type { UserSubscription } from '../types/finance';
+import { computeTrialDaysRemaining } from '../utils/finance';
 
 const TRIAL_BANNER_DISMISSED_KEY = 'fintrack_trial_banner_dismissed';
 
@@ -73,7 +74,7 @@ export function TrialCountdownBanner({
   const daysLeft =
     typeof subscription.daysRemaining === 'number'
       ? Math.max(0, subscription.daysRemaining)
-      : Math.max(0, Math.ceil((expireTime - serverNowMs) / (1000 * 60 * 60 * 24)));
+      : computeTrialDaysRemaining(subscription.expiresAt, serverNowMs);
 
   // 2. Expired Trial Banner
   if (isExpired) {

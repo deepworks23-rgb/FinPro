@@ -6,7 +6,7 @@ import type {
   UserSubscription,
 } from '../types/finance';
 import { subscriptionApi } from '../services/api';
-import { isValidPhoneMZ } from '../utils/finance';
+import { computeTrialDaysRemaining, isValidPhoneMZ } from '../utils/finance';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -68,9 +68,7 @@ export function PricingModal({
   const daysRemaining =
     typeof currentSubscription?.daysRemaining === 'number'
       ? currentSubscription.daysRemaining
-      : currentSubscription?.expiresAt
-        ? Math.max(0, Math.ceil((new Date(currentSubscription.expiresAt).getTime() - serverNowMs) / (1000 * 60 * 60 * 24)))
-        : 0;
+      : computeTrialDaysRemaining(currentSubscription?.expiresAt, serverNowMs);
 
   const handleSelectPlan = (plan: SubscriptionPlan) => {
     setSelectedPlan(plan);

@@ -90,6 +90,14 @@ function clearStoredToken(): void {
   }
 }
 
+function isStandalonePwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (window.navigator as { standalone?: boolean }).standalone === true
+  );
+}
+
 export default function App() {
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -97,16 +105,30 @@ export default function App() {
     Boolean(readStoredToken())
   );
 
-  const [screen, setScreen] = useState<AppScreen>(() =>
-    typeof window !== 'undefined' ? pathToScreen(window.location.pathname) : 'landing'
-  );
+  const [screen, setScreen] = useState<AppScreen>(() => {
+    if (typeof window === 'undefined') return 'landing';
+    const initial = pathToScreen(window.location.pathname);
+    if (initial === 'landing' && isStandalonePwa()) {
+      return readStoredToken() ? 'dashboard-inicio' : 'login';
+    }
+    return initial;
+  });
   const [previousScreen, setPreviousScreen] = useState<AppScreen>('dashboard-inicio');
   const [nowTick, setNowTick] = useState<Date>(() => new Date());
 
   // Listen to browser Back / Forward buttons and sync screen state
   useEffect(() => {
+    if (isStandalonePwa() && pathToScreen(window.location.pathname) === 'landing') {
+      syncBrowserPath(readStoredToken() ? 'dashboard-inicio' : 'login', true);
+    }
     const handlePopState = () => {
       const nextScreen = pathToScreen(window.location.pathname);
+      if (nextScreen === 'landing' && isStandalonePwa()) {
+        const fallback: AppScreen = readStoredToken() ? 'dashboard-inicio' : 'login';
+        setScreen(fallback);
+        syncBrowserPath(fallback, true);
+        return;
+      }
       setScreen(nextScreen);
     };
     window.addEventListener('popstate', handlePopState);

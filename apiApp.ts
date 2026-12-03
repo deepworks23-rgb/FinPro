@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ensureDbInitialized, getPool, isDatabaseConfigured } from './db.js';
 import { LoginRateLimiter } from './rateLimit.js';
+import { computeTrialDaysRemaining } from './src/utils/finance.js';
 import {
   deleteObject,
   getPresignedObjectUrl,
@@ -309,8 +310,7 @@ function rowToSubscription(
   const isTrialExpired =
     status === 'past_due' || status === 'canceled' || isExpiredByTime;
 
-  const daysRemaining =
-    expireMs !== null ? Math.max(0, Math.ceil((expireMs - nowMs) / (1000 * 60 * 60 * 24))) : 0;
+  const daysRemaining = computeTrialDaysRemaining(expireMs !== null ? new Date(expireMs) : null, now);
 
   return {
     id: String(row.id),
@@ -365,10 +365,7 @@ async function ensureSubscription(userId: string): Promise<StoredSubscription> {
         sub.expiresAt = clampedIso;
         sub.status = nextStatus;
         sub.isTrialExpired = nextStatus === 'past_due';
-        sub.daysRemaining = Math.max(
-          0,
-          Math.ceil((maxTrialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-        );
+        sub.daysRemaining = computeTrialDaysRemaining(maxTrialEnd, now);
       } else if (
         (sub.status === 'trialing' || sub.status === 'active') &&
         currentExpireMs <= now.getTime()

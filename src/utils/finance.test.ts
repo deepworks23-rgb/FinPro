@@ -13,6 +13,7 @@ import {
   computeMonthOverMonthDelta,
   computeRealTimeAlerts,
   computeTransactionSummary,
+  computeTrialDaysRemaining,
   evaluateBudgetStatus,
   filterTransactions,
   filterTransactionsByDayMonthYear,
@@ -601,4 +602,14 @@ test('getEffectivePlan denies Pro/Business privileges when status is pending_app
   assert.equal(getEffectivePlan(null, true), 'business');
   assert.equal(SAAS_PLAN_LIMITS.free.canUseBackups, false);
   assert.equal(SAAS_PLAN_LIMITS.pro.canUseBackups, true);
+});
+
+test('computeTrialDaysRemaining decrements on each calendar day and returns 0 when expired', () => {
+  const expiresAt = '2026-12-09T18:00:00.000Z';
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-02T18:01:00.000Z'), 7);
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-03T06:28:00.000Z'), 6);
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-08T08:00:00.000Z'), 1);
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-09T10:00:00.000Z'), 1);
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-09T18:00:00.000Z'), 0);
+  assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-10T09:00:00.000Z'), 0);
 });
