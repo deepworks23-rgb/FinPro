@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { motion } from 'motion/react';
 import type {
   AppScreen,
   CurrencyCode,
@@ -77,7 +78,7 @@ export function Sidebar({
       {/* 2. Primary CTA: Nova Transação */}
       <div className="p-4 pb-2 shrink-0">
         <button
-          className="w-full h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-lg transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-lg transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer"
           onClick={onOpenNewTransaction}
           type="button"
         >
@@ -94,31 +95,40 @@ export function Sidebar({
             <button
               key={item.screen}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer ${
+              className={`relative w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-colors duration-150 active:scale-[0.98] text-left cursor-pointer ${
                 isActive
-                  ? 'bg-primary-fixed text-primary font-bold shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                  ? 'text-primary font-bold'
+                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70'
               }`}
               onClick={() => onNavigate(item.screen)}
               type="button"
             >
-              <AppIcon
-                name={item.icon}
-                className="text-[20px] shrink-0"
-                filled={isActive}
-              />
-              <span className="truncate flex-1">{item.label}</span>
-              {item.screen === 'dashboard-inicio' && unreadNotificationsCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary-container text-on-tertiary text-[10px] font-bold flex items-center justify-center tabular-nums">
-                  {unreadNotificationsCount}
-                </span>
+              {isActive && (
+                <motion.span
+                  layoutId="desktop-sidebar-active"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.85 }}
+                  className="absolute inset-0 rounded-[10px] bg-primary-fixed shadow-xs"
+                />
               )}
+              <span className="relative z-10 flex items-center gap-3 flex-1 min-w-0">
+                <AppIcon
+                  name={item.icon}
+                  className="text-[20px] shrink-0"
+                  filled={isActive}
+                />
+                <span className="truncate flex-1">{item.label}</span>
+                {item.screen === 'dashboard-inicio' && unreadNotificationsCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary-container text-on-tertiary text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {unreadNotificationsCount}
+                  </span>
+                )}
+              </span>
             </button>
           );
         })}
 
         <button
-          className="w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-all text-left cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+          className="w-full h-11 px-3.5 rounded-[10px] flex items-center gap-3 text-[13.5px] font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.98] text-left cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70"
           onClick={() => onNavigate('manual')}
           type="button"
         >

@@ -61,7 +61,7 @@ export function ConfirmDialog({ request, onClose }: ConfirmDialogProps) {
       className="fixed inset-0 z-[80] bg-inverse-surface/50 backdrop-blur-xs flex items-center justify-center p-4"
       role="dialog"
     >
-      <div className="bg-surface-container-lowest rounded-[10px] p-4 max-w-xs w-full shadow-2xl flex flex-col items-center text-center gap-3">
+      <div className="bg-surface-container-lowest rounded-[10px] p-4 max-w-xs w-full shadow-2xl flex flex-col items-center text-center gap-3 animate-modal-enter">
         <div
           className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${style.iconWrap}`}
         >

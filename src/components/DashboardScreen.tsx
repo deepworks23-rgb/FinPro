@@ -164,7 +164,7 @@ export function DashboardScreen({
     summary.netBalance <= Math.max(alertSettings.lowBalanceThreshold, alertSettings.negativeAlertThreshold);
 
   return (
-    <div className="flex flex-col w-full space-y-4 pb-2">
+    <div className="flex flex-col w-full space-y-4 pb-2 animate-fade-in">
       {/* Linha Superior Desktop: Saldo Disponível + Carteiras Móveis lado a lado */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Card Principal de Saldo Disponível */}
@@ -323,7 +323,7 @@ export function DashboardScreen({
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 gap-2">
             {wallets.map((wallet) => (
               <button
-                className="p-2.5 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                className="p-2.5 rounded-[10px] bg-surface-container-low hover:bg-surface-container text-left flex items-center justify-between gap-2 transition-[transform,background-color] duration-150 active:scale-[0.98] cursor-pointer"
                 key={wallet.id}
                 onClick={onOpenWalletSync}
                 type="button"

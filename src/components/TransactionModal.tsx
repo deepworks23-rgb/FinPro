@@ -326,7 +326,7 @@ export function TransactionModal({
       className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
     >
-      <div className="w-full max-w-md md:max-w-4xl bg-surface-container-lowest rounded-t-[10px] md:rounded-[10px] p-5 md:p-6 shadow-2xl flex flex-col max-h-[92dvh] md:max-h-[85vh]">
+      <div className="w-full max-w-md md:max-w-4xl bg-surface-container-lowest rounded-t-[10px] md:rounded-[10px] p-5 md:p-6 shadow-2xl flex flex-col max-h-[92dvh] md:max-h-[85vh] animate-sheet-enter md:animate-modal-enter">
         <div
           className="w-12 h-1.5 rounded-full bg-outline-variant/60 mx-auto mb-2.5 sm:hidden cursor-pointer shrink-0"
           onClick={onClose}

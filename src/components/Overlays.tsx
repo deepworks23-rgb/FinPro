@@ -139,7 +139,7 @@ export function NotificationsModal({
       className="fixed inset-0 z-[60] bg-inverse-surface/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
     >
-      <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
+      <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col animate-sheet-enter sm:animate-modal-enter">
         {/* Header */}
         <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-2.5 shrink-0">
           <div className="flex items-center gap-2 min-w-0">

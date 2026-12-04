@@ -135,6 +135,14 @@
 }
 
 @layer base {
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
   html,
   body {
     width: 100%;
@@ -146,11 +154,105 @@
     min-height: 100dvh;
     font-variant-numeric: tabular-nums;
   }
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@keyframes ft-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ft-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ft-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ft-toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: ft-fade-in 240ms var(--ease-out) both;
+}
+
+.animate-modal-enter {
+  animation: ft-modal-enter 260ms var(--ease-out) both;
+}
+
+.animate-sheet-enter {
+  animation: ft-sheet-enter 320ms var(--ease-drawer) both;
+}
+
+.animate-toast-enter {
+  animation: ft-toast-enter 240ms var(--ease-out) both;
+}
+
+.pressable {
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-modal-enter,
+  .animate-sheet-enter,
+  .animate-toast-enter {
+    animation: none !important;
+  }
+  .pressable,
+  .pressable:active {
+    transition: none !important;
+    transform: none !important;
   }
 }
 

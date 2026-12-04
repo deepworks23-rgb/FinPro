@@ -197,7 +197,7 @@ export function WalletSyncModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in"
       role="dialog"
     >
-      <div className="w-full max-w-2xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto space-y-4">
+      <div className="w-full max-w-2xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto space-y-4 animate-modal-enter">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3">
           <div>

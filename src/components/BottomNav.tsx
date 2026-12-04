@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { AppScreen } from '../types/finance';
 import { getUserInitials } from '../utils/finance';
@@ -10,6 +11,13 @@ interface BottomNavProps {
   onNavigate: (screen: AppScreen) => void;
   onOpenNewTransaction: () => void;
 }
+
+const SPRING_TAB = {
+  type: 'spring' as const,
+  stiffness: 440,
+  damping: 32,
+  mass: 0.8,
+};
 
 export function BottomNav({
   activeScreen,
@@ -35,29 +43,38 @@ export function BottomNav({
       <button
         key={target}
         aria-current={isActive ? 'page' : undefined}
-        className={`group relative flex-1 flex flex-col items-center justify-center h-16 transition-all duration-300 ease-out active:scale-90 cursor-pointer ${
+        className={`group relative flex-1 flex flex-col items-center justify-center h-16 select-none transition-colors duration-150 active:scale-[0.92] cursor-pointer ${
           isActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
         }`}
         onClick={() => onNavigate(target)}
         type="button"
       >
-        <span
-          className={`absolute top-0 h-[3px] w-6 rounded-full bg-primary transition-all duration-300 ease-out ${
-            isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-          }`}
-        />
-        <span
-          className={`flex items-center justify-center w-10 h-7 rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-            isActive
-              ? 'bg-primary/12 -translate-y-0.5 scale-105'
-              : 'group-hover:bg-surface-container-low'
-          }`}
-        >
-          <AppIcon name={icon} className="text-[22px]" filled={isActive} />
+        {isActive && (
+          <motion.span
+            layoutId="mobile-nav-topbar"
+            transition={SPRING_TAB}
+            className="absolute top-0 h-[3px] w-7 rounded-full bg-primary"
+          />
+        )}
+        <span className="relative flex items-center justify-center w-11 h-7 rounded-full">
+          {isActive && (
+            <motion.span
+              layoutId="mobile-nav-pill"
+              transition={SPRING_TAB}
+              className="absolute inset-0 rounded-full bg-primary/12"
+            />
+          )}
+          <motion.span
+            animate={{ y: isActive ? -1 : 0, scale: isActive ? 1.06 : 1 }}
+            transition={SPRING_TAB}
+            className="relative z-10 flex items-center justify-center"
+          >
+            <AppIcon name={icon} className="text-[22px]" filled={isActive} />
+          </motion.span>
         </span>
         <span
-          className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-all duration-300 ${
-            isActive ? 'text-primary font-bold translate-y-0' : 'text-on-surface-variant'
+          className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-colors duration-150 ${
+            isActive ? 'text-primary font-bold' : 'text-on-surface-variant'
           }`}
         >
           {label}
@@ -71,7 +88,7 @@ export function BottomNav({
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed bottom-0 left-0 right-0 md:hidden w-full z-40 pb-safe bg-surface-container-lowest border-t border-surface-container shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+      className="fixed bottom-0 left-0 right-0 md:hidden w-full z-40 pb-safe bg-surface-container-lowest border-t border-surface-container shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
     >
       <div className="flex items-center justify-between h-16 w-full max-w-[440px] mx-auto px-1.5 relative">
         {renderTab('dashboard-inicio', 'Início', 'dashboard')}
@@ -80,7 +97,7 @@ export function BottomNav({
         <div className="relative flex-1 flex items-center justify-center h-16 -mt-4">
           <button
             aria-label="Nova Transação"
-            className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 hover:bg-primary-container transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 hover:bg-primary-container transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.92] cursor-pointer"
             onClick={onOpenNewTransaction}
             type="button"
           >
@@ -94,21 +111,25 @@ export function BottomNav({
         <button
           aria-current={isProfileActive ? 'page' : undefined}
           aria-label="Abrir Página de Perfil"
-          className={`group relative flex-1 flex flex-col items-center justify-center h-16 transition-all duration-300 ease-out active:scale-90 cursor-pointer ${
+          className={`group relative flex-1 flex flex-col items-center justify-center h-16 select-none transition-colors duration-150 active:scale-[0.92] cursor-pointer ${
             isProfileActive ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
           }`}
           onClick={() => onNavigate('perfil')}
           type="button"
         >
-          <span
-            className={`absolute top-0 h-[3px] w-6 rounded-full bg-primary transition-all duration-300 ease-out ${
-              isProfileActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-            }`}
-          />
-          <span
-            className={`w-7 h-7 rounded-full overflow-hidden ring-2 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[10px] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          {isProfileActive && (
+            <motion.span
+              layoutId="mobile-nav-topbar"
+              transition={SPRING_TAB}
+              className="absolute top-0 h-[3px] w-7 rounded-full bg-primary"
+            />
+          )}
+          <motion.span
+            animate={{ y: isProfileActive ? -1 : 0, scale: isProfileActive ? 1.08 : 1 }}
+            transition={SPRING_TAB}
+            className={`w-7 h-7 rounded-full overflow-hidden ring-2 flex items-center justify-center bg-primary-fixed text-primary font-bold text-[10px] transition-shadow duration-150 ${
               isProfileActive
-                ? 'ring-primary -translate-y-0.5 scale-110 shadow-sm'
+                ? 'ring-primary shadow-sm'
                 : 'ring-primary/20 group-hover:ring-primary/45'
             }`}
           >
@@ -123,9 +144,9 @@ export function BottomNav({
             ) : (
               <span>{initials}</span>
             )}
-          </span>
+          </motion.span>
           <span
-            className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-all duration-300 ${
+            className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-colors duration-150 ${
               isProfileActive ? 'text-primary font-bold' : 'text-on-surface-variant'
             }`}
           >

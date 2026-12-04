@@ -1,6 +1,7 @@
 import { AdminScreen } from './components/AdminScreen';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { AppIcon } from './components/AppIcon';
+import { MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomNav } from './components/BottomNav';
 import { BudgetsScreen } from './components/BudgetsScreen';
@@ -1496,6 +1497,7 @@ export default function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen md:h-screen md:overflow-hidden w-full bg-surface-container-low/40 flex flex-col md:flex-row text-on-surface">
       {/* Desktop Permanent Sidebar */}
       {isAuthenticated && currentUser && (
@@ -1768,7 +1770,7 @@ export default function App() {
         {toastMsg && (
           <div
             aria-live="polite"
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] sm:max-w-lg bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-[10px] font-label-sm text-label-sm shadow-xl flex items-center gap-2.5 z-[70] text-center leading-snug"
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] sm:max-w-lg bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-[10px] font-label-sm text-label-sm shadow-xl flex items-center gap-2.5 z-[70] text-center leading-snug animate-toast-enter"
             role="status"
           >
             <AppIcon name="verified" className="text-secondary text-[18px] shrink-0" />
@@ -1777,5 +1779,6 @@ export default function App() {
         )}
       </div>
     </div>
+    </MotionConfig>
   );
 }

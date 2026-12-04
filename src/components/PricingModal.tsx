@@ -119,7 +119,7 @@ export function PricingModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in"
       role="dialog"
     >
-      <div className="w-full max-w-4xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-4xl bg-surface-container-lowest rounded-[10px] p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto animate-modal-enter">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-4">
           <div className="min-w-0 flex-1">

@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
 import { publicApi } from '../services/api';
@@ -205,7 +206,7 @@ export function LandingPage({
 
           <div className="mt-8 flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto">
             <button
-              className="w-full sm:w-auto h-12 px-8 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[14.5px] font-bold shadow-lg shadow-primary/25 hover:shadow-xl transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto h-12 px-8 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[14.5px] font-bold shadow-lg shadow-primary/25 hover:shadow-xl transition-[transform,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer flex items-center justify-center gap-2"
               onClick={onGoToRegister}
               type="button"
             >
@@ -214,7 +215,7 @@ export function LandingPage({
             </button>
 
             <a
-              className="w-full sm:w-auto h-12 px-6 rounded-[10px] bg-surface-container-high hover:bg-surface-container text-on-surface text-[14px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="w-full sm:w-auto h-12 px-6 rounded-[10px] bg-surface-container-high hover:bg-surface-container text-on-surface text-[14px] font-semibold transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] cursor-pointer flex items-center justify-center gap-2"
               href="#planos"
             >
               <AppIcon name="workspace_premium" className="text-[19px]" />
@@ -238,7 +239,12 @@ export function LandingPage({
           </div>
 
           {/* Hero Product Preview */}
-          <div className="mt-12 max-w-5xl mx-auto rounded-[10px] border border-surface-container bg-surface-container-lowest shadow-2xl overflow-hidden text-left">
+          <motion.div
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1], delay: 0.08 }}
+            className="mt-12 max-w-5xl mx-auto rounded-[10px] border border-surface-container bg-surface-container-lowest shadow-2xl overflow-hidden text-left"
+          >
             <div className="h-9 px-4 bg-surface-container-low border-b border-surface-container flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
@@ -255,7 +261,7 @@ export function LandingPage({
               className="w-full h-auto block object-cover"
               src="/manual/02-dashboard.png"
             />
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -313,63 +319,84 @@ export function LandingPage({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
-            {demoShowcase.map((tab, idx) => (
-              <button
-                key={tab.label}
-                className={`px-3.5 py-2 rounded-[10px] text-[12.5px] font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                  activeDemoIdx === idx
-                    ? 'bg-primary text-on-primary shadow-md shadow-primary/20'
-                    : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container'
-                }`}
-                onClick={() => setActiveDemoIdx(idx)}
-                type="button"
-              >
-                <AppIcon name={tab.icon} className="text-[16px]" />
-                <span>{tab.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-surface-container-lowest rounded-[10px] border border-surface-container p-4 sm:p-6 shadow-lg">
-            <div className="lg:col-span-4 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] bg-primary-fixed text-primary text-[11px] font-bold uppercase">
-                <AppIcon name={activeDemo.icon} className="text-[14px]" />
-                <span>{activeDemo.label}</span>
-              </span>
-              <h3 className="text-[20px] sm:text-[22px] font-extrabold text-on-surface leading-snug">
-                {activeDemo.title}
-              </h3>
-              <p className="text-[13px] text-on-surface-variant leading-relaxed">
-                {activeDemo.desc}
-              </p>
-              <ul className="space-y-2 pt-1">
-                {activeDemo.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-[12.5px] text-on-surface font-medium">
-                    <AppIcon name="check_circle" className="text-secondary text-[16px] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="pt-2">
+            {demoShowcase.map((tab, idx) => {
+              const isTabActive = activeDemoIdx === idx;
+              return (
                 <button
-                  className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-                  onClick={onGoToRegister}
+                  key={tab.label}
+                  className={`relative px-3.5 py-2 rounded-[10px] text-[12.5px] font-bold flex items-center gap-2 transition-colors duration-150 active:scale-[0.97] cursor-pointer ${
+                    isTabActive
+                      ? 'text-on-primary'
+                      : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container'
+                  }`}
+                  onClick={() => setActiveDemoIdx(idx)}
                   type="button"
                 >
-                  <span>Testar Grátis 7 Dias</span>
-                  <AppIcon name="arrow_forward" className="text-[16px]" />
+                  {isTabActive && (
+                    <motion.span
+                      layoutId="landing-demo-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-[10px] bg-primary shadow-md shadow-primary/20"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2">
+                    <AppIcon name={tab.icon} className="text-[16px]" />
+                    <span>{tab.label}</span>
+                  </span>
                 </button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-8 rounded-[10px] border border-surface-container overflow-hidden shadow-md bg-surface">
-              <img
-                alt={activeDemo.title}
-                className="w-full h-auto block object-cover"
-                src={activeDemo.src}
-              />
-            </div>
+              );
+            })}
           </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeDemo.label}
+              initial={{ opacity: 0, y: 6, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-surface-container-lowest rounded-[10px] border border-surface-container p-4 sm:p-6 shadow-lg"
+            >
+              <div className="lg:col-span-4 space-y-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] bg-primary-fixed text-primary text-[11px] font-bold uppercase">
+                  <AppIcon name={activeDemo.icon} className="text-[14px]" />
+                  <span>{activeDemo.label}</span>
+                </span>
+                <h3 className="text-[20px] sm:text-[22px] font-extrabold text-on-surface leading-snug">
+                  {activeDemo.title}
+                </h3>
+                <p className="text-[13px] text-on-surface-variant leading-relaxed">
+                  {activeDemo.desc}
+                </p>
+                <ul className="space-y-2 pt-1">
+                  {activeDemo.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-[12.5px] text-on-surface font-medium">
+                      <AppIcon name="check_circle" className="text-secondary text-[16px] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="pt-2">
+                  <button
+                    className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold flex items-center gap-2 transition-[transform,background-color] duration-150 active:scale-[0.97] cursor-pointer shadow-sm"
+                    onClick={onGoToRegister}
+                    type="button"
+                  >
+                    <span>Testar Grátis 7 Dias</span>
+                    <AppIcon name="arrow_forward" className="text-[16px]" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 rounded-[10px] border border-surface-container overflow-hidden shadow-md bg-surface">
+                <img
+                  alt={activeDemo.title}
+                  className="w-full h-auto block object-cover"
+                  src={activeDemo.src}
+                />
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
