@@ -13,11 +13,13 @@ import {
   computeDynamicSixMonthSeries,
   computeExpenseBreakdown,
   computeMonthOverMonthDelta,
+  computeSafeDailySpend,
   computeTransactionSummary,
   daysAgoISODate,
   filterTransactionsByMonth,
   formatMoney,
   getMonthCycleInfo,
+  getUpcomingDueTransactions,
   toLocalISODate,
 } from '../utils/finance';
 
@@ -62,6 +64,14 @@ export function DashboardScreen({
 
   const cycleInfo = useMemo(() => getMonthCycleInfo(now), [now]);
   const summary = useMemo(() => computeTransactionSummary(transactions), [transactions]);
+  const safeSpend = useMemo(
+    () => computeSafeDailySpend(summary.netBalance, transactions, now),
+    [summary.netBalance, transactions, now]
+  );
+  const upcomingDue = useMemo(
+    () => getUpcomingDueTransactions(transactions, now).slice(0, 4),
+    [transactions, now]
+  );
   const currentMonthTxs = useMemo(
     () => filterTransactionsByMonth(transactions, cycleInfo.year, cycleInfo.monthIndex),
     [transactions, cycleInfo.year, cycleInfo.monthIndex]
@@ -210,6 +220,24 @@ export function DashboardScreen({
           >
             <AppIcon name={momDelta.isPositive ? 'arrow_upward' : 'arrow_downward'} className="text-[13px]" />
             {momDelta.pctText}
+          </span>
+        </div>
+
+        {/* Saldo Seguro Diário ("Quanto Posso Gastar Hoje?") */}
+        <div className="relative z-10 px-2.5 py-2 rounded-[10px] bg-primary-fixed/35 border border-primary/15 flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <AppIcon name="account_balance_wallet" className="text-[15px] text-primary shrink-0" />
+            <span className="text-[11.5px] font-semibold text-on-surface">
+              Pode gastar hoje:{' '}
+              <strong className="text-primary tabular-nums">
+                {isBalanceHidden ? '••••' : `${formatMoney(safeSpend.dailyLimit, currency)}/dia`}
+              </strong>
+            </span>
+          </div>
+          <span className="text-[10.5px] text-on-surface-variant tabular-nums">
+            {safeSpend.pendingExpensesThisMonth > 0
+              ? `Após ${isBalanceHidden ? '••••' : formatMoney(safeSpend.pendingExpensesThisMonth, currency)} pendentes · ${safeSpend.daysLeftInMonth}d`
+              : `${safeSpend.daysLeftInMonth} ${safeSpend.daysLeftInMonth === 1 ? 'dia restante' : 'dias restantes'} no mês`}
           </span>
         </div>
 
@@ -670,6 +698,82 @@ export function DashboardScreen({
       </section>
     </div>
 
+    {/* Agenda de Próximos Vencimentos (Contas Pendentes / Recorrentes) */}
+    {upcomingDue.length > 0 && (
+      <section className="bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm border border-surface-container/60 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-[10px] bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+              <AppIcon name="event" className="text-[16px]" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-[13.5px] font-bold text-on-surface leading-tight">
+                Próximos Vencimentos
+              </h3>
+              <p className="text-[10.5px] text-on-surface-variant">
+                Liquide em 1 toque (contas recorrentes agendam o próximo ciclo)
+              </p>
+            </div>
+          </div>
+          <button
+            className="text-[11.5px] font-semibold text-primary hover:underline cursor-pointer shrink-0"
+            onClick={() => onNavigate('transacoes')}
+            type="button"
+          >
+            Ver agenda
+          </button>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+          {upcomingDue.map(({ transaction: tx, effectiveDueDate, daysUntilDue, isOverdue }) => {
+            const isInc = tx.type === 'income';
+            const dueLabel = isOverdue
+              ? `Atrasada (${Math.abs(daysUntilDue)}d)`
+              : daysUntilDue === 0
+                ? 'Vence Hoje'
+                : daysUntilDue === 1
+                  ? 'Vence Amanhã'
+                  : `Em ${daysUntilDue} dias (${effectiveDueDate.split('-').reverse().slice(0, 2).join('/')})`;
+            return (
+              <div
+                key={`due_${tx.id}`}
+                className="p-2.5 rounded-[10px] bg-surface-container-low/70 border border-surface-container flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="text-[12.5px] font-bold text-on-surface block truncate">
+                    {tx.description}
+                  </span>
+                  <div className="flex items-center gap-1.5 text-[10.5px]">
+                    <span
+                      className={`font-bold ${
+                        isOverdue
+                          ? 'text-tertiary'
+                          : daysUntilDue <= 2
+                            ? 'text-amber-700'
+                            : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {dueLabel}
+                    </span>
+                    <span aria-hidden="true" className="text-on-surface-variant">·</span>
+                    <span className="font-bold tabular-nums text-on-surface">
+                      {isBalanceHidden ? '••••' : `${isInc ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  className="h-7 px-2.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[11px] font-bold shrink-0 transition-colors active:scale-[0.96] cursor-pointer"
+                  onClick={() => onToggleStatus(tx.id)}
+                  type="button"
+                >
+                  {isInc ? 'Receber' : 'Pagar'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    )}
+
     {/* Últimas Transações */}
     <section className="flex flex-col space-y-2">
         <div className="flex items-center justify-between gap-2">
@@ -718,10 +822,20 @@ export function DashboardScreen({
           >
             {sortedRecentTransactions.map((item) => {
               const isIncome = item.type === 'income';
-              const catConfig = CATEGORY_STYLE_META[item.category] ?? CATEGORY_STYLE_META.Outros;
-              const sign = isIncome ? '+' : '-';
-              const statusLabel =
-                item.status === 'pending' ? 'Pendente' : isIncome ? 'Recebido' : 'Pago';
+              const isTransfer = item.type === 'transfer';
+              const catConfig = isTransfer
+                ? { icon: 'currency_exchange', bg: 'bg-primary-fixed', color: 'text-primary' }
+                : (CATEGORY_STYLE_META[item.category] ?? CATEGORY_STYLE_META.Outros);
+              const sign = isTransfer ? '' : isIncome ? '+' : '-';
+              const statusLabel = isTransfer
+                ? 'Transferido'
+                : item.status === 'pending'
+                  ? 'Pendente'
+                  : isIncome
+                    ? 'Recebido'
+                    : 'Pago';
+              const accountLabel =
+                isTransfer && item.toAccount ? `${item.account} → ${item.toAccount}` : item.account;
               const datePrefix =
                 item.date === todayIso
                   ? 'Hoje'
@@ -755,7 +869,7 @@ export function DashboardScreen({
                       </span>
                       <span
                         className={`text-[13.5px] leading-snug font-bold tabular-nums whitespace-nowrap shrink-0 ${
-                          isIncome ? 'text-secondary' : 'text-on-surface'
+                          isTransfer ? 'text-primary' : isIncome ? 'text-secondary' : 'text-on-surface'
                         }`}
                       >
                         {isBalanceHidden
@@ -770,7 +884,7 @@ export function DashboardScreen({
                         <span aria-hidden="true" className="shrink-0">
                           ·
                         </span>
-                        <span className="break-words">{item.account}</span>
+                        <span className="break-words">{accountLabel}</span>
                       </div>
                       <button
                         aria-label={`Alterar status de ${item.description}`}

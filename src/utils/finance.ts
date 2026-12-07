@@ -1220,3 +1220,120 @@ export function getEffectivePlan(
 }
 
 export { computeTrialDaysRemaining } from './trial';
+
+export interface SafeDailySpendResult {
+  dailyLimit: number;
+  freeToSpend: number;
+  pendingExpensesThisMonth: number;
+  daysLeftInMonth: number;
+}
+
+/**
+ * Computes how much the user can safely spend per day for the rest of the current month
+ * after reserving pending expenses due this month from Saldo Disponível.
+ */
+export function computeSafeDailySpend(
+  netBalance: number,
+  transactions: Transaction[],
+  referenceDate: Date = new Date()
+): SafeDailySpendResult {
+  const year = referenceDate.getFullYear();
+  const monthIndex = referenceDate.getMonth();
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+  const currentDay = referenceDate.getDate();
+  const daysLeftInMonth = Math.max(1, lastDay - currentDay + 1);
+  const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
+
+  const pendingExpensesThisMonth = transactions.reduce((acc, t) => {
+    if (t.type !== 'expense' || t.status !== 'pending') return acc;
+    const effectiveDate = t.dueDate || t.date;
+    if (effectiveDate.startsWith(monthPrefix)) {
+      return acc + Number(t.amount || 0);
+    }
+    return acc;
+  }, 0);
+
+  const freeToSpend = netBalance - pendingExpensesThisMonth;
+  const dailyLimit =
+    freeToSpend > 0 ? Math.round((freeToSpend / daysLeftInMonth) * 100) / 100 : 0;
+
+  return {
+    dailyLimit,
+    freeToSpend,
+    pendingExpensesThisMonth,
+    daysLeftInMonth,
+  };
+}
+
+export interface UpcomingDueItem {
+  transaction: Transaction;
+  effectiveDueDate: string;
+  daysUntilDue: number;
+  isOverdue: boolean;
+}
+
+/**
+ * Returns pending income/expense transactions sorted by due date (or date),
+ * with calendar-day countdown relative to referenceDate.
+ */
+export function getUpcomingDueTransactions(
+  transactions: Transaction[],
+  referenceDate: Date = new Date()
+): UpcomingDueItem[] {
+  const todayUtc = Date.UTC(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  );
+
+  return transactions
+    .filter((t) => t.status === 'pending' && (t.type === 'expense' || t.type === 'income'))
+    .map((t) => {
+      const effectiveDueDate = t.dueDate || t.date;
+      const [y, m, d] = effectiveDueDate.split('-').map(Number);
+      const dueUtc =
+        Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d)
+          ? Date.UTC(y, m - 1, d)
+          : todayUtc;
+      const daysUntilDue = Math.round((dueUtc - todayUtc) / (1000 * 60 * 60 * 24));
+      return {
+        transaction: t,
+        effectiveDueDate,
+        daysUntilDue,
+        isOverdue: daysUntilDue < 0,
+      };
+    })
+    .sort((a, b) => a.effectiveDueDate.localeCompare(b.effectiveDueDate));
+}
+
+/**
+ * Computes the next YYYY-MM-DD occurrence date for weekly, monthly, or yearly recurring transactions.
+ */
+export function computeNextRecurrenceDate(
+  dateStr: string,
+  recurrence: Transaction['recurrence']
+): string | null {
+  if (!recurrence || recurrence === 'none') return null;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
+
+  if (recurrence === 'weekly') {
+    const dt = new Date(Date.UTC(y, m - 1, d + 7));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  }
+  if (recurrence === 'monthly') {
+    const targetMonth = m; // 0-indexed next month is m
+    const nextYear = y + Math.floor(targetMonth / 12);
+    const nextMonthIdx = targetMonth % 12;
+    const maxDay = new Date(Date.UTC(nextYear, nextMonthIdx + 1, 0)).getUTCDate();
+    const clampedDay = Math.min(d, maxDay);
+    return `${nextYear}-${String(nextMonthIdx + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+  }
+  if (recurrence === 'yearly') {
+    const nextYear = y + 1;
+    const maxDay = new Date(Date.UTC(nextYear, m, 0)).getUTCDate();
+    const clampedDay = Math.min(d, maxDay);
+    return `${nextYear}-${String(m).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+  }
+  return null;
+}

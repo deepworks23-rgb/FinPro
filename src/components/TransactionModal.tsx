@@ -40,7 +40,7 @@ interface TransactionModalProps {
 
 const QUICK_TEMPLATES: Record<
   TransactionType,
-  Array<{ label: string; description: string; category: string; account: string }>
+  Array<{ label: string; description: string; category: string; account: string; toAccount?: string }>
 > = {
   expense: [
     {
@@ -94,6 +94,29 @@ const QUICK_TEMPLATES: Record<
       account: 'M-Pesa',
     },
   ],
+  transfer: [
+    {
+      label: 'Banco → M-Pesa',
+      description: 'Carregamento M-Pesa',
+      category: 'Transferência',
+      account: 'Millennium bim',
+      toAccount: 'M-Pesa',
+    },
+    {
+      label: 'M-Pesa → e-Mola',
+      description: 'Transferência entre carteiras',
+      category: 'Transferência',
+      account: 'M-Pesa',
+      toAccount: 'e-Mola',
+    },
+    {
+      label: 'Levantamento',
+      description: 'Levantamento em Numerário',
+      category: 'Transferência',
+      account: 'M-Pesa',
+      toAccount: 'Numerário',
+    },
+  ],
 };
 
 const PAYMENT_METHODS = [
@@ -137,6 +160,8 @@ export function TransactionModal({
     new Date().toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' })
   );
   const [account, setAccount] = useState<string>('M-Pesa');
+  const [toAccount, setToAccount] = useState<string>('e-Mola');
+  const [transferFeeStr, setTransferFeeStr] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<string>('Carteira Móvel');
   const [status, setStatus] = useState<TransactionStatus>('completed');
   const [recurrence, setRecurrence] = useState<TransactionRecurrence>('none');
@@ -163,6 +188,10 @@ export function TransactionModal({
           new Date().toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' })
       );
       setAccount(editingTransaction.account);
+      setToAccount(editingTransaction.toAccount ?? (editingTransaction.account === 'M-Pesa' ? 'e-Mola' : 'M-Pesa'));
+      setTransferFeeStr(
+        editingTransaction.transferFee ? formatNumberBR(editingTransaction.transferFee * cfg.rateFromBase) : ''
+      );
       setPaymentMethod(
         editingTransaction.paymentMethod ?? inferPaymentMethod(editingTransaction.account)
       );
@@ -180,6 +209,8 @@ export function TransactionModal({
       setDate(toLocalISODate(now));
       setTime(now.toLocaleTimeString('pt-MZ', { hour: '2-digit', minute: '2-digit' }));
       setAccount('M-Pesa');
+      setToAccount('e-Mola');
+      setTransferFeeStr('');
       setPaymentMethod('Carteira Móvel');
       setStatus('completed');
       setRecurrence('none');
@@ -190,6 +221,7 @@ export function TransactionModal({
   }, [isOpen, initialType, editingTransaction, cfg.rateFromBase]);
 
   const categoryOptions = useMemo(() => {
+    if (type === 'transfer') return ['Transferência'];
     const customList = customCategories?.[type] ?? [];
     const base: string[] =
       type === 'income' ? [...INCOME_CATEGORIES] : [...EXPENSE_CATEGORIES];
@@ -248,6 +280,13 @@ export function TransactionModal({
 
   const handleTypeSwitch = (nextType: TransactionType) => {
     setType(nextType);
+    if (nextType === 'transfer') {
+      setCategory('Transferência');
+      if (toAccount === account) {
+        setToAccount(account === 'M-Pesa' ? 'e-Mola' : 'M-Pesa');
+      }
+      return;
+    }
     const validNext: readonly string[] =
       nextType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
     if (!validNext.includes(category)) {
@@ -264,10 +303,12 @@ export function TransactionModal({
     description: string;
     category: string;
     account: string;
+    toAccount?: string;
   }) => {
     setDescription(tpl.description);
     setCategory(tpl.category);
     setAccount(tpl.account);
+    if (tpl.toAccount) setToAccount(tpl.toAccount);
     setPaymentMethod(inferPaymentMethod(tpl.account));
   };
 
@@ -281,16 +322,28 @@ export function TransactionModal({
       setErrorMsg('Digite um valor monetário válido maior que zero.');
       return;
     }
+    if (type === 'transfer' && toAccount === account) {
+      setErrorMsg('A conta de destino deve ser diferente da conta de origem.');
+      return;
+    }
+
+    const feeDisplay = parseCurrencyInput(transferFeeStr);
+    const feeInBase =
+      type === 'transfer' && !Number.isNaN(feeDisplay) && feeDisplay > 0
+        ? Math.round((feeDisplay / cfg.rateFromBase) * 100) / 100
+        : undefined;
 
     const payload: Omit<Transaction, 'id'> & { id?: string } = {
       id: editingTransaction?.id,
       type,
       description: description.trim(),
       amount: amountInBase,
-      category,
+      category: type === 'transfer' ? 'Transferência' : category,
       date,
       time: time || '00:00',
       account,
+      toAccount: type === 'transfer' ? toAccount : undefined,
+      transferFee: feeInBase,
       paymentMethod,
       status,
       recurrence,
@@ -299,15 +352,23 @@ export function TransactionModal({
       notes: notes.trim() || undefined,
     };
 
-    const signedFormatted = `${type === 'income' ? '+' : '-'}${formatMoney(amountInBase, currency)}`;
+    const signedFormatted =
+      type === 'transfer'
+        ? formatMoney(amountInBase, currency)
+        : `${type === 'income' ? '+' : '-'}${formatMoney(amountInBase, currency)}`;
     onRequestConfirm({
       variant: 'primary',
       icon: 'save',
       title: editingTransaction ? 'Confirmar Atualização?' : 'Confirmar Registo?',
       message: editingTransaction
         ? 'Deseja salvar as alterações feitas nesta transação?'
-        : `Deseja guardar esta ${type === 'income' ? 'receita' : 'despesa'} no seu extrato?`,
-      details: `${payload.description} · ${signedFormatted} · ${account}`,
+        : type === 'transfer'
+          ? 'Deseja registar esta transferência entre contas (sem afetar receitas/despesas)?'
+          : `Deseja guardar esta ${type === 'income' ? 'receita' : 'despesa'} no seu extrato?`,
+      details:
+        type === 'transfer'
+          ? `${payload.description} · ${signedFormatted} (${account} → ${toAccount})`
+          : `${payload.description} · ${signedFormatted} · ${account}`,
       confirmLabel: editingTransaction ? 'Sim, Atualizar' : 'Sim, Salvar',
       cancelLabel: 'Voltar',
       onConfirm: () => {
@@ -317,7 +378,13 @@ export function TransactionModal({
     });
   };
 
-  const templates = QUICK_TEMPLATES[type];
+  const templates = QUICK_TEMPLATES[type] as Array<{
+    label: string;
+    description: string;
+    category: string;
+    account: string;
+    toAccount?: string;
+  }>;
 
   return (
     <div
@@ -339,10 +406,23 @@ export function TransactionModal({
               className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${
                 type === 'income'
                   ? 'bg-secondary-container/70 text-secondary'
-                  : 'bg-primary-fixed text-primary'
+                  : type === 'transfer'
+                    ? 'bg-primary-fixed text-primary'
+                    : 'bg-primary-fixed text-primary'
               }`}
             >
-              <AppIcon name={editingTransaction ? 'edit_note' : type === 'income' ? 'add_card' : 'receipt_long'} className="text-[20px]" />
+              <AppIcon
+                name={
+                  editingTransaction
+                    ? 'edit_note'
+                    : type === 'income'
+                      ? 'add_card'
+                      : type === 'transfer'
+                        ? 'currency_exchange'
+                        : 'receipt_long'
+                }
+                className="text-[20px]"
+              />
             </div>
             <div className="min-w-0">
               <h2 className="text-[16px] font-bold text-on-surface leading-tight" id="modalTitle">
@@ -350,7 +430,9 @@ export function TransactionModal({
                   ? 'Editar Lançamento'
                   : type === 'income'
                     ? 'Nova Receita'
-                    : 'Nova Despesa'}
+                    : type === 'transfer'
+                      ? 'Transferência Entre Contas'
+                      : 'Nova Despesa'}
               </h2>
               <p className="text-[11px] text-on-surface-variant">
                 Sincronização automática em tempo real
@@ -373,30 +455,42 @@ export function TransactionModal({
             {/* Coluna 1: Dados Financeiros & Descritivos */}
             <div className="flex flex-col gap-3.5">
               {/* 1. Tipo da Operação */}
-              <div className="grid grid-cols-2 p-1 bg-surface-container-low rounded-[10px] gap-1">
+              <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-[10px] gap-1">
                 <button
                   className={
                     type === 'expense'
-                      ? 'h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[13px] font-semibold bg-tertiary-container text-on-tertiary shadow-sm transition-all cursor-pointer'
-                      : 'h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer'
+                      ? 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold bg-tertiary-container text-on-tertiary shadow-sm transition-colors cursor-pointer'
+                      : 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer'
                   }
                   onClick={() => handleTypeSwitch('expense')}
                   type="button"
                 >
-                  <AppIcon name="trending_down" className="text-[18px]" />
+                  <AppIcon name="trending_down" className="text-[17px]" />
                   <span>Despesa</span>
                 </button>
                 <button
                   className={
                     type === 'income'
-                      ? 'h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[13px] font-semibold bg-secondary text-on-secondary shadow-sm transition-all cursor-pointer'
-                      : 'h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-all cursor-pointer'
+                      ? 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold bg-secondary text-on-secondary shadow-sm transition-colors cursor-pointer'
+                      : 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer'
                   }
                   onClick={() => handleTypeSwitch('income')}
                   type="button"
                 >
-                  <AppIcon name="trending_up" className="text-[18px]" />
+                  <AppIcon name="trending_up" className="text-[17px]" />
                   <span>Receita</span>
+                </button>
+                <button
+                  className={
+                    type === 'transfer'
+                      ? 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold bg-primary text-on-primary shadow-sm transition-colors cursor-pointer'
+                      : 'h-10 rounded-[10px] flex items-center justify-center gap-1 text-[12.5px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer'
+                  }
+                  onClick={() => handleTypeSwitch('transfer')}
+                  type="button"
+                >
+                  <AppIcon name="currency_exchange" className="text-[17px]" />
+                  <span>Transferir</span>
                 </button>
               </div>
 
@@ -404,7 +498,13 @@ export function TransactionModal({
               {!editingTransaction && (
                 <div className="flex flex-col gap-1">
                   <span className="text-[11px] font-semibold text-on-surface-variant">
-                    Preenchimento rápido ({type === 'expense' ? 'despesas comuns' : 'entradas comuns'})
+                    Preenchimento rápido (
+                    {type === 'expense'
+                      ? 'despesas comuns'
+                      : type === 'income'
+                        ? 'entradas comuns'
+                        : 'entre carteiras e bancos'}
+                    )
                   </span>
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     {templates.map((tpl) => (
@@ -477,7 +577,70 @@ export function TransactionModal({
                 />
               </div>
 
-              {/* 5. Categoria & Conta / Carteira */}
+              {/* 5. Categoria & Conta / Carteira (ou Origem -> Destino para Transferência) */}
+              {type === 'transfer' ? (
+                <div className="space-y-2.5">
+                  <div className="flex gap-2.5">
+                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                      <label
+                        className="text-[11.5px] font-semibold text-on-surface-variant"
+                        htmlFor="txAccountSelect"
+                      >
+                        Conta Origem
+                      </label>
+                      <select
+                        className="w-full h-11 px-2.5 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        id="txAccountSelect"
+                        onChange={(e) => handleAccountChange(e.target.value)}
+                        value={account}
+                      >
+                        {MOZAMBIQUE_ACCOUNTS.map((acc) => (
+                          <option key={acc} value={acc}>
+                            {acc}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                      <label
+                        className="text-[11.5px] font-semibold text-on-surface-variant"
+                        htmlFor="txToAccountSelect"
+                      >
+                        Conta Destino
+                      </label>
+                      <select
+                        className="w-full h-11 px-2.5 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        id="txToAccountSelect"
+                        onChange={(e) => setToAccount(e.target.value)}
+                        value={toAccount}
+                      >
+                        {MOZAMBIQUE_ACCOUNTS.map((acc) => (
+                          <option key={acc} value={acc}>
+                            {acc}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label
+                      className="text-[11.5px] font-semibold text-on-surface-variant"
+                      htmlFor="txTransferFee"
+                    >
+                      Taxa de Transferência (opcional, {symbol})
+                    </label>
+                    <input
+                      className="h-10 px-3 bg-surface-container-low text-on-surface rounded-[10px] text-[13px] tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      id="txTransferFee"
+                      inputMode="decimal"
+                      onChange={(e) => setTransferFeeStr(maskCurrencyDigits(e.target.value))}
+                      placeholder="0,00"
+                      type="text"
+                      value={transferFeeStr}
+                    />
+                  </div>
+                </div>
+              ) : (
               <div className="flex gap-2.5">
                 <div className="flex-1 min-w-0 flex flex-col gap-1">
                   <div className="flex items-center justify-between gap-1">
@@ -557,6 +720,7 @@ export function TransactionModal({
                   </select>
                 </div>
               </div>
+              )}
 
               {/* 6. Observações */}
               <div className="flex flex-col gap-1">

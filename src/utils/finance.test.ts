@@ -11,7 +11,9 @@ import {
   computeDynamicSixMonthSeries,
   computeExpenseBreakdown,
   computeMonthOverMonthDelta,
+  computeNextRecurrenceDate,
   computeRealTimeAlerts,
+  computeSafeDailySpend,
   computeTransactionSummary,
   computeTrialDaysRemaining,
   evaluateBudgetStatus,
@@ -26,6 +28,7 @@ import {
   getMonthCycleInfo,
   getMonthDropdownOptions,
   getMonthYearLabel,
+  getUpcomingDueTransactions,
   getUserInitials,
   isValidEmail,
   isValidPhoneMZ,
@@ -612,4 +615,65 @@ test('computeTrialDaysRemaining decrements on each calendar day and returns 0 wh
   assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-09T10:00:00.000Z'), 1);
   assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-09T18:00:00.000Z'), 0);
   assert.equal(computeTrialDaysRemaining(expiresAt, '2026-12-10T09:00:00.000Z'), 0);
+});
+
+test('transfers are excluded from income/expense totals and computeSafeDailySpend reserves pending expenses', () => {
+  const ref = new Date('2026-12-22T10:00:00'); // 10 days left in Dec (22..31)
+  const txs = [
+    {
+      id: 't1',
+      type: 'income' as const,
+      description: 'Salário',
+      amount: 10000,
+      category: 'Salário',
+      date: '2026-12-05',
+      account: 'Banco',
+      status: 'completed' as const,
+    },
+    {
+      id: 't2',
+      type: 'transfer' as const,
+      description: 'Levantamento M-Pesa',
+      amount: 3000,
+      category: 'Transferência',
+      date: '2026-12-06',
+      account: 'Banco',
+      toAccount: 'M-Pesa',
+      status: 'completed' as const,
+    },
+    {
+      id: 't3',
+      type: 'expense' as const,
+      description: 'Renda',
+      amount: 4000,
+      category: 'Moradia',
+      date: '2026-12-25',
+      dueDate: '2026-12-25',
+      account: 'M-Pesa',
+      status: 'pending' as const,
+    },
+  ];
+  const summary = computeTransactionSummary(txs);
+  assert.equal(summary.netBalance, 10000);
+  assert.equal(summary.totalIncome, 10000);
+  assert.equal(summary.completedExpense, 0);
+  assert.equal(summary.totalExpense, 4000);
+
+  const safe = computeSafeDailySpend(summary.netBalance, txs, ref);
+  assert.equal(safe.pendingExpensesThisMonth, 4000);
+  assert.equal(safe.freeToSpend, 6000);
+  assert.equal(safe.daysLeftInMonth, 10);
+  assert.equal(safe.dailyLimit, 600);
+
+  const upcoming = getUpcomingDueTransactions(txs, ref);
+  assert.equal(upcoming.length, 1);
+  assert.equal(upcoming[0].daysUntilDue, 3);
+  assert.equal(upcoming[0].isOverdue, false);
+});
+
+test('computeNextRecurrenceDate advances weekly, monthly (clamped), and yearly dates', () => {
+  assert.equal(computeNextRecurrenceDate('2026-12-04', 'weekly'), '2026-12-11');
+  assert.equal(computeNextRecurrenceDate('2026-01-31', 'monthly'), '2026-02-28');
+  assert.equal(computeNextRecurrenceDate('2026-12-04', 'yearly'), '2027-12-04');
+  assert.equal(computeNextRecurrenceDate('2026-12-04', 'none'), null);
 });

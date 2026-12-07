@@ -1,6 +1,6 @@
 export type CurrencyCode = 'MZN' | 'USD';
 
-export type TransactionType = 'income' | 'expense';
+export type TransactionType = 'income' | 'expense' | 'transfer';
 export type TransactionStatus = 'completed' | 'pending';
 export type TransactionRecurrence = 'none' | 'weekly' | 'monthly' | 'yearly';
 
@@ -48,11 +48,35 @@ export interface CustomCategories {
   expense: string[];
 }
 
+export type DebtDirection = 'receivable' | 'payable';
+
+export interface DebtPayment {
+  id: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  note?: string;
+}
+
+export interface DebtItem {
+  id: string;
+  personName: string;
+  phone?: string;
+  direction: DebtDirection;
+  totalAmount: number;
+  paidAmount: number;
+  dueDate?: string;
+  note?: string;
+  status: 'open' | 'settled';
+  payments: DebtPayment[];
+  createdAt: string;
+}
+
 export interface UserWorkspacePayload {
   transactions: Transaction[];
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
   wallets?: MobileWallet[];
+  debts?: DebtItem[];
   customCategories?: CustomCategories;
   currency: CurrencyCode;
   isBalanceHidden: boolean;
@@ -85,6 +109,8 @@ export interface Transaction {
   date: string; // YYYY-MM-DD
   time?: string; // e.g. "09:30"
   account: string;
+  toAccount?: string;
+  transferFee?: number;
   status: TransactionStatus;
   paymentMethod?: string;
   recurrence?: TransactionRecurrence;

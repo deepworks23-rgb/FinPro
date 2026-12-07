@@ -379,16 +379,23 @@ export function TransactionsScreen({
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
                 {group.items.map((tx) => {
-                  const meta = CATEGORY_STYLE_META[tx.category] ?? CATEGORY_STYLE_META.Outros;
+                  const isTransfer = tx.type === 'transfer';
+                  const meta = isTransfer
+                    ? { icon: 'currency_exchange', bg: 'bg-primary-fixed', color: 'text-primary' }
+                    : (CATEGORY_STYLE_META[tx.category] ?? CATEGORY_STYLE_META.Outros);
                   const isIncome = tx.type === 'income';
                   const isPending = tx.status === 'pending';
-                  const statusText = isPending
-                    ? isIncome
-                      ? 'A Receber'
-                      : 'Pendente'
-                    : isIncome
-                      ? 'Recebido'
-                      : 'Pago';
+                  const statusText = isTransfer
+                    ? 'Transferido'
+                    : isPending
+                      ? isIncome
+                        ? 'A Receber'
+                        : 'Pendente'
+                      : isIncome
+                        ? 'Recebido'
+                        : 'Pago';
+                  const accountDisplay =
+                    isTransfer && tx.toAccount ? `${tx.account} → ${tx.toAccount}` : tx.account;
                   const hasExtraDetails = Boolean(
                     tx.reference ||
                       tx.notes ||
@@ -414,7 +421,7 @@ export function TransactionsScreen({
                             {tx.description}
                           </span>
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-on-surface-variant">
-                            <span className="font-medium text-on-surface/80">{tx.account}</span>
+                            <span className="font-medium text-on-surface/80">{accountDisplay}</span>
                             <span aria-hidden="true">·</span>
                             <span>{tx.category}</span>
                           </div>
@@ -423,12 +430,12 @@ export function TransactionsScreen({
                         <div className="shrink-0 text-right flex flex-col items-end gap-0.5">
                           <span
                             className={`text-[14.5px] leading-snug font-bold tabular-nums whitespace-nowrap ${
-                              isIncome ? 'text-secondary' : 'text-tertiary'
+                              isTransfer ? 'text-primary' : isIncome ? 'text-secondary' : 'text-tertiary'
                             }`}
                           >
                             {isBalanceHidden
-                              ? `${isIncome ? '+' : '-'}••••`
-                              : `${isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
+                              ? `${isTransfer ? '' : isIncome ? '+' : '-'}••••`
+                              : `${isTransfer ? '' : isIncome ? '+' : '-'}${formatMoney(tx.amount, currency)}`}
                           </span>
                           {(tx.time || tx.paymentMethod) && (
                             <span className="text-[10.5px] text-on-surface-variant tabular-nums whitespace-nowrap">

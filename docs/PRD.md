@@ -59,14 +59,15 @@ Definido em [src/utils/finance.ts](../src/utils/finance.ts) (`SAAS_PLAN_LIMITS`)
 - **Autenticação (`/login`):** registo e login por telefone moçambicano (`+258`) ou e-mail, com proteção contra força bruta ([rateLimit.ts](../rateLimit.ts) por identificador + IP `/64`).
 
 ### 4.2 Painel Geral ([DashboardScreen.tsx](../src/components/DashboardScreen.tsx))
-- **Saldo Disponível:** soma de entradas concluídas menos saídas concluídas; valores pendentes aparecem apenas como subtotais informativos (*A receber / A pagar*).
+- **Saldo Disponível & Limite Seguro Diário:** soma de entradas concluídas menos saídas concluídas; valores pendentes aparecem como subtotais informativos (*A receber / A pagar*) e alimentam o indicador *"Pode gastar hoje"* (`(Saldo Disponível − Pendentes do Mês) ÷ Dias restantes`).
+- **Próximos Vencimentos:** agenda rápida das contas pendentes com liquidação em 1 toque e agendamento automático do próximo ciclo para lançamentos recorrentes.
 - **Modo Privacidade:** botão para ocultar/mostrar valores monetários.
 - **Carteiras Móveis:** cartão lado a lado (desktop) com saldos de M-Pesa, e-Mola e mKesh e acesso direto ao modal `Sincronizar SMS`.
 - **Ações Rápidas & Gráficos:** botões `+ Receita`, `- Despesa`, `Definir Meta`, `Extrato CSV`; gráfico de Fluxo de Caixa (6 meses) e Despesas por Categoria.
 - **Últimas Transações:** lista resumida com acesso rápido ao extrato completo.
 
 ### 4.3 Extrato & Transações ([TransactionsScreen.tsx](../src/components/TransactionsScreen.tsx), [TransactionModal.tsx](../src/components/TransactionModal.tsx))
-- Criação/edição de receitas e despesas com modelos rápidos (Credelec, Combustível, Renda, Salário, Freelance, Venda M-Pesa).
+- Criação/edição de receitas, despesas e **transferências entre contas** (`Origem → Destino` + taxa opcional, sem distorcer receitas/despesas nos relatórios e com atualização automática de carteiras móveis) com modelos rápidos.
 - **Categorias Dinâmicas:** utilizador pode selecionar categorias padrão ou criar categorias personalizadas (`+ Nova`) persistidas no seu workspace ([20261202122500_workspace_custom_categories.sql](../migrations/20261202122500_workspace_custom_categories.sql)).
 - **Estado Concluído vs Pendente:** alternância direta no cartão; apenas `Concluído` afeta o `Saldo Disponível` e o progresso dos orçamentos.
 - Filtros por Dia, Mês, Ano, Tipo/Estado, Categoria, Conta e pesquisa textual.
@@ -75,9 +76,10 @@ Definido em [src/utils/finance.ts](../src/utils/finance.ts) (`SAAS_PLAN_LIMITS`)
 - Colagem de uma ou várias SMS em lote ([mobileMoneyParser.ts](../src/utils/mobileMoneyParser.ts)).
 - Extração automática de operadora, tipo (entrada/saída), valor, taxa, referência e saldo atualizado da carteira.
 
-### 4.5 Orçamentos & Metas ([BudgetsScreen.tsx](../src/components/BudgetsScreen.tsx))
+### 4.5 Orçamentos, Metas & Dívidas ([BudgetsScreen.tsx](../src/components/BudgetsScreen.tsx))
 - Cabeçalho claro (`Orçamentos do Mês` + período e mês/ano), filtro de período, barras de progresso semânticas (`< 80%` verde, `80%–99%` amarelo, `≥ 100%` vermelho).
 - Metas financeiras com botão de **Aporte** (`+`) e confirmação.
+- **Dívidas & Empréstimos ("Quem me deve / A quem devo"):** controlo persistido na nuvem ([20261204143500_workspace_debts.sql](../migrations/20261204143500_workspace_debts.sql)) com amortizações parciais ou totais opcionais no `Saldo Disponível`.
 
 ### 4.6 Relatórios & Exportação ([ReportsScreen.tsx](../src/components/ReportsScreen.tsx))
 - Resumo comparativo mensal, distribuição por categoria e exportação estilizada em **CSV** e **PDF** (`jspdf` + `jspdf-autotable`).

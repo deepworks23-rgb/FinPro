@@ -35,10 +35,12 @@ import type {
   BudgetCategory,
   CurrencyCode,
   CustomCategories,
+  DebtItem,
   FinancialGoal,
   MobileWallet,
   SubscriptionPlan,
   Transaction,
+  TransactionStatus,
   TransactionType,
   UserProfile,
   UserSubscription,
@@ -48,6 +50,7 @@ import {
   buildStyledReportCSV,
   canAddBudgetUnderPlan,
   canAddTransactionUnderPlan,
+  computeNextRecurrenceDate,
   computeRealMonthExpenseByBudgetCategory,
   computeRealTimeAlerts,
   computeTransactionSummary,
@@ -141,6 +144,7 @@ export default function App() {
   const [budgets, setBudgets] = useState<BudgetCategory[]>([]);
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
   const [wallets, setWallets] = useState<MobileWallet[]>([]);
+  const [debts, setDebts] = useState<DebtItem[]>([]);
   const [customCategories, setCustomCategories] = useState<CustomCategories>({
     income: [],
     expense: [],
@@ -236,6 +240,7 @@ export default function App() {
     setBudgets(Array.isArray(ws.budgets) ? ws.budgets : []);
     setGoals(Array.isArray(ws.goals) ? ws.goals : []);
     setWallets(Array.isArray(ws.wallets) ? ws.wallets : []);
+    setDebts(Array.isArray(ws.debts) ? ws.debts : []);
     setCustomCategories({
       income: Array.isArray(ws.customCategories?.income) ? ws.customCategories.income : [],
       expense: Array.isArray(ws.customCategories?.expense) ? ws.customCategories.expense : [],
@@ -265,6 +270,7 @@ export default function App() {
       budgets,
       goals,
       wallets,
+      debts,
       customCategories,
       currency,
       isBalanceHidden,
@@ -288,6 +294,7 @@ export default function App() {
     budgets,
     goals,
     wallets,
+    debts,
     customCategories,
     currency,
     isBalanceHidden,
@@ -621,6 +628,7 @@ export default function App() {
     setBudgets([]);
     setGoals([]);
     setWallets([]);
+    setDebts([]);
     setCustomCategories({ income: [], expense: [] });
     setCurrency('MZN');
     setIsBalanceHidden(false);
@@ -842,7 +850,28 @@ export default function App() {
           id: makeEntityId('tx'),
         };
         setTransactions((prev) => [newTx, ...prev]);
-        showToast('Transação registada com sucesso!');
+
+        // If completed transfer between mobile wallets, update matching wallet balances
+        if (newTx.type === 'transfer' && newTx.status === 'completed') {
+          const fee = Number(newTx.transferFee || 0);
+          setWallets((prevWallets) =>
+            prevWallets.map((w) => {
+              if (w.provider === newTx.account) {
+                return { ...w, balance: Math.max(0, w.balance - newTx.amount - fee) };
+              }
+              if (newTx.toAccount && w.provider === newTx.toAccount) {
+                return { ...w, balance: w.balance + newTx.amount };
+              }
+              return w;
+            })
+          );
+        }
+
+        showToast(
+          newTx.type === 'transfer'
+            ? 'Transferência entre contas registada!'
+            : 'Transação registada com sucesso!'
+        );
       }
     },
     [requireActiveSubscription, requireTransactionQuota, showToast]
@@ -854,6 +883,7 @@ export default function App() {
 
   const handleAddCustomCategory = useCallback(
     (type: TransactionType, rawName: string) => {
+      if (type !== 'income' && type !== 'expense') return;
       const name = rawName.trim();
       if (!name) return;
       setCustomCategories((prev) => {
@@ -877,7 +907,7 @@ export default function App() {
       const target = transactions.find((t) => t.id === id);
       if (!target) return;
 
-      const nextStatus = target.status === 'completed' ? 'pending' : 'completed';
+      const nextStatus: TransactionStatus = target.status === 'completed' ? 'pending' : 'completed';
       const nextLabel =
         nextStatus === 'completed'
           ? target.type === 'income'
@@ -901,10 +931,48 @@ export default function App() {
         cancelLabel: 'Voltar',
         onConfirm: () => {
           setNowTick(new Date());
-          setTransactions((prev) =>
-            prev.map((t) => (t.id === id ? { ...t, status: nextStatus } : t))
+          let scheduledNextDate: string | null = null;
+          setTransactions((prev) => {
+            const updated = prev.map((t) => (t.id === id ? { ...t, status: nextStatus } : t));
+            if (
+              nextStatus === 'completed' &&
+              target.recurrence &&
+              target.recurrence !== 'none'
+            ) {
+              const nextDate = computeNextRecurrenceDate(
+                target.dueDate || target.date,
+                target.recurrence
+              );
+              if (nextDate) {
+                const alreadyScheduled = updated.some(
+                  (t) =>
+                    t.id !== target.id &&
+                    t.description === target.description &&
+                    t.type === target.type &&
+                    (t.dueDate || t.date) === nextDate
+                );
+                if (!alreadyScheduled) {
+                  scheduledNextDate = nextDate;
+                  return [
+                    {
+                      ...target,
+                      id: makeEntityId('tx'),
+                      date: nextDate,
+                      dueDate: nextDate,
+                      status: 'pending' as const,
+                    },
+                    ...updated,
+                  ];
+                }
+              }
+            }
+            return updated;
+          });
+          showToast(
+            scheduledNextDate
+              ? `${toastText} Próximo vencimento agendado para ${scheduledNextDate}.`
+              : toastText
           );
-          showToast(toastText);
         },
       });
     },
@@ -1008,6 +1076,84 @@ export default function App() {
       if (requireActiveSubscription()) return;
       setGoals((prev) => prev.filter((g) => g.id !== id));
       showToast('Meta financeira removida.');
+    },
+    [requireActiveSubscription, showToast]
+  );
+
+  const handleAddDebt = useCallback(
+    (debt: Omit<DebtItem, 'id' | 'paidAmount' | 'status' | 'payments' | 'createdAt'>) => {
+      if (requireActiveSubscription()) return;
+      const newDebt: DebtItem = {
+        ...debt,
+        id: makeEntityId('debt'),
+        paidAmount: 0,
+        status: 'open',
+        payments: [],
+        createdAt: new Date().toISOString(),
+      };
+      setDebts((prev) => [newDebt, ...prev]);
+      showToast('Registo de dívida/empréstimo adicionado!');
+    },
+    [requireActiveSubscription, showToast]
+  );
+
+  const handlePayDebtInstallment = useCallback(
+    (debtId: string, amountBase: number, recordTransaction: boolean, account: string) => {
+      if (requireActiveSubscription()) return;
+      const targetDebt = debts.find((d) => d.id === debtId);
+      if (!targetDebt || amountBase <= 0) return;
+      const todayIso = toLocalISODate(nowTick);
+
+      setDebts((prev) =>
+        prev.map((d) => {
+          if (d.id !== debtId) return d;
+          const nextPaid = Math.min(d.totalAmount, Math.round((d.paidAmount + amountBase) * 100) / 100);
+          return {
+            ...d,
+            paidAmount: nextPaid,
+            status: nextPaid >= d.totalAmount ? 'settled' : 'open',
+            payments: [
+              ...d.payments,
+              {
+                id: makeEntityId('dp'),
+                amount: amountBase,
+                date: todayIso,
+              },
+            ],
+          };
+        })
+      );
+
+      if (recordTransaction) {
+        const txType: TransactionType =
+          targetDebt.direction === 'receivable' ? 'income' : 'expense';
+        const tx: Transaction = {
+          id: makeEntityId('tx'),
+          type: txType,
+          description:
+            targetDebt.direction === 'receivable'
+              ? `Recebimento dívida: ${targetDebt.personName}`
+              : `Pagamento dívida: ${targetDebt.personName}`,
+          amount: amountBase,
+          category: targetDebt.direction === 'receivable' ? 'Outras Receitas' : 'Outros',
+          date: todayIso,
+          account: account || 'Numerário',
+          status: 'completed',
+          paymentMethod: account || 'Numerário',
+        };
+        setTransactions((prev) => [tx, ...prev]);
+      }
+
+      showToast('Amortização registada com sucesso!');
+    },
+    [requireActiveSubscription, debts, nowTick, showToast]
+  );
+
+  const handleDeleteDebt = useCallback(
+    (debtId: string) => {
+      if (requireActiveSubscription()) return;
+      setDebts((prev) => prev.filter((d) => d.id !== debtId));
+      showToast('Registo removido.');
     },
     [requireActiveSubscription, showToast]
   );
@@ -1646,15 +1792,19 @@ export default function App() {
               budgets={liveBudgets}
               currency={currency}
               customCategories={customCategories.expense}
+              debts={debts}
               goals={goals}
               isBalanceHidden={isBalanceHidden}
               onAddBudget={handleAddBudget}
               onAddCustomCategory={(name) => handleAddCustomCategory('expense', name)}
+              onAddDebt={handleAddDebt}
               onAddGoal={handleAddGoal}
               onContributeGoal={handleContributeGoal}
               onDeleteBudget={handleDeleteBudget}
+              onDeleteDebt={handleDeleteDebt}
               onDeleteGoal={handleDeleteGoal}
               onNotify={showToast}
+              onPayDebtInstallment={handlePayDebtInstallment}
               onRequestConfirm={requestConfirm}
               onUpdateBudget={handleUpdateBudget}
             />

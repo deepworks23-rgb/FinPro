@@ -1,8 +1,15 @@
 import { AppIcon } from './AppIcon';
 import { DateFilterBar } from './DateFilterBar';
+import { motion } from 'motion/react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { CURRENCY_CONFIG } from '../data/seed';
-import type { BudgetCategory, CurrencyCode, FinancialGoal } from '../types/finance';
+import { CURRENCY_CONFIG, MOZAMBIQUE_ACCOUNTS } from '../data/seed';
+import type {
+  BudgetCategory,
+  CurrencyCode,
+  DebtDirection,
+  DebtItem,
+  FinancialGoal,
+} from '../types/finance';
 import {
   computeBudgetTotals,
   evaluateBudgetStatus,
@@ -14,6 +21,7 @@ import type { ConfirmDialogRequest } from './ConfirmDialog';
 interface BudgetsScreenProps {
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
+  debts?: DebtItem[];
   customCategories?: string[];
   currency: CurrencyCode;
   isBalanceHidden?: boolean;
@@ -24,6 +32,14 @@ interface BudgetsScreenProps {
   onAddGoal: (goal: Omit<FinancialGoal, 'id'>) => void;
   onContributeGoal: (id: string, addedAmountBase: number) => void;
   onDeleteGoal: (id: string) => void;
+  onAddDebt?: (debt: Omit<DebtItem, 'id' | 'paidAmount' | 'status' | 'payments' | 'createdAt'>) => void;
+  onPayDebtInstallment?: (
+    debtId: string,
+    amountBase: number,
+    recordTransaction: boolean,
+    account: string
+  ) => void;
+  onDeleteDebt?: (debtId: string) => void;
   onNotify: (msg: string) => void;
   onRequestConfirm: (req: ConfirmDialogRequest) => void;
 }
@@ -42,6 +58,7 @@ const CUSTOM_CATEGORY_OPTIONS = [
 export function BudgetsScreen({
   budgets,
   goals,
+  debts = [],
   customCategories = [],
   currency,
   isBalanceHidden = false,
@@ -52,14 +69,31 @@ export function BudgetsScreen({
   onAddGoal,
   onContributeGoal,
   onDeleteGoal,
+  onAddDebt,
+  onPayDebtInstallment,
+  onDeleteDebt,
   onNotify,
   onRequestConfirm,
 }: BudgetsScreenProps) {
+  const [activeSection, setActiveSection] = useState<'budgets' | 'debts'>('budgets');
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<BudgetCategory | null>(null);
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
   const [contributingGoal, setContributingGoal] = useState<FinancialGoal | null>(null);
   const [contributionInput, setContributionInput] = useState('');
+
+  // Debts & Loans state
+  const [isDebtModalOpen, setIsDebtModalOpen] = useState(false);
+  const [debtDirection, setDebtDirection] = useState<DebtDirection>('receivable');
+  const [debtPerson, setDebtPerson] = useState('');
+  const [debtPhone, setDebtPhone] = useState('');
+  const [debtAmount, setDebtAmount] = useState('');
+  const [debtDueDate, setDebtDueDate] = useState('');
+  const [debtNote, setDebtNote] = useState('');
+  const [settlingDebt, setSettlingDebt] = useState<DebtItem | null>(null);
+  const [settleAmountInput, setSettleAmountInput] = useState('');
+  const [settleRecordTx, setSettleRecordTx] = useState(true);
+  const [settleAccount, setSettleAccount] = useState('M-Pesa');
 
   // Budget form state
   const [selectedCategory, setSelectedCategory] = useState('Educação');
@@ -83,6 +117,20 @@ export function BudgetsScreen({
     return years.sort((a, b) => b - a);
   }, [cycleInfo.year]);
   const totals = useMemo(() => computeBudgetTotals(budgets), [budgets]);
+  const debtSummary = useMemo(() => {
+    let totalReceivable = 0;
+    let totalPayable = 0;
+    let openCount = 0;
+    for (const d of debts) {
+      if (d.status !== 'settled') {
+        openCount += 1;
+        const remaining = Math.max(0, d.totalAmount - d.paidAmount);
+        if (d.direction === 'receivable') totalReceivable += remaining;
+        else totalPayable += remaining;
+      }
+    }
+    return { totalReceivable, totalPayable, openCount };
+  }, [debts]);
   const cfg = CURRENCY_CONFIG[currency] ?? CURRENCY_CONFIG.MZN;
   const symbol = cfg.symbol;
 
@@ -206,8 +254,100 @@ export function BudgetsScreen({
     });
   };
 
+  const handleDebtSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!debtPerson.trim()) {
+      onNotify('Informe o nome da pessoa ou entidade.');
+      return;
+    }
+    const amtDisplay = parseFloat(debtAmount.replace(',', '.'));
+    if (Number.isNaN(amtDisplay) || amtDisplay <= 0) {
+      onNotify('Informe um valor válido maior que zero.');
+      return;
+    }
+    const totalBase = Math.round((amtDisplay / cfg.rateFromBase) * 100) / 100;
+    onAddDebt?.({
+      personName: debtPerson.trim(),
+      phone: debtPhone.trim() || undefined,
+      direction: debtDirection,
+      totalAmount: totalBase,
+      dueDate: debtDueDate || undefined,
+      note: debtNote.trim() || undefined,
+    });
+    setDebtPerson('');
+    setDebtPhone('');
+    setDebtAmount('');
+    setDebtDueDate('');
+    setDebtNote('');
+    setIsDebtModalOpen(false);
+  };
+
+  const handleSettleDebtSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!settlingDebt) return;
+    const amtDisplay = parseFloat(settleAmountInput.replace(',', '.'));
+    if (Number.isNaN(amtDisplay) || amtDisplay <= 0) {
+      onNotify('Informe um valor de amortização válido.');
+      return;
+    }
+    const amountBase = Math.round((amtDisplay / cfg.rateFromBase) * 100) / 100;
+    onPayDebtInstallment?.(settlingDebt.id, amountBase, settleRecordTx, settleAccount);
+    setSettlingDebt(null);
+    setSettleAmountInput('');
+  };
+
   return (
     <div className="flex flex-col w-full space-y-4 pb-2">
+      {/* 2-Tab Switcher: Orçamentos & Metas | Dívidas & Empréstimos */}
+      <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs">
+        <button
+          className={`relative h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[12.5px] font-bold transition-colors cursor-pointer ${
+            activeSection === 'budgets' ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
+          }`}
+          onClick={() => setActiveSection('budgets')}
+          type="button"
+        >
+          {activeSection === 'budgets' && (
+            <motion.span
+              layoutId="budgets-debts-tab"
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className="absolute inset-0 rounded-[10px] bg-primary-fixed shadow-xs"
+            />
+          )}
+          <span className="relative z-10 flex items-center gap-1.5">
+            <AppIcon name="pie_chart" className="text-[17px]" />
+            <span>Orçamentos & Metas</span>
+          </span>
+        </button>
+
+        <button
+          className={`relative h-10 rounded-[10px] flex items-center justify-center gap-1.5 text-[12.5px] font-bold transition-colors cursor-pointer ${
+            activeSection === 'debts' ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
+          }`}
+          onClick={() => setActiveSection('debts')}
+          type="button"
+        >
+          {activeSection === 'debts' && (
+            <motion.span
+              layoutId="budgets-debts-tab"
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className="absolute inset-0 rounded-[10px] bg-primary-fixed shadow-xs"
+            />
+          )}
+          <span className="relative z-10 flex items-center gap-1.5">
+            <AppIcon name="payments" className="text-[17px]" />
+            <span>Dívidas & Empréstimos</span>
+            {debtSummary.openCount > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center tabular-nums">
+                {debtSummary.openCount}
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
+
+      {activeSection === 'budgets' ? (
+        <>
       {/* Status Chip & Header Subtitle */}
       <div className="flex items-center justify-between gap-2 pt-1.5">
         <div className="min-w-0 flex-1">
@@ -585,6 +725,184 @@ export function BudgetsScreen({
           )}
         </div>
       </div>
+        </>
+      ) : (
+        /* Dívidas & Empréstimos ("Quem me deve / A quem devo") */
+        <div className="space-y-4 animate-fade-in">
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <div className="min-w-0 flex-1">
+              <span className="text-[15.5px] font-bold text-on-surface block break-words">
+                Dívidas & Empréstimos
+              </span>
+              <p className="text-[11.5px] text-on-surface-variant break-words">
+                Controle quem lhe deve e a quem deve, com amortizações ligadas ao saldo.
+              </p>
+            </div>
+            <button
+              className="h-9 px-3.5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12px] font-bold flex items-center gap-1.5 shadow-sm transition-colors active:scale-[0.97] cursor-pointer shrink-0"
+              onClick={() => setIsDebtModalOpen(true)}
+              type="button"
+            >
+              <AppIcon name="add" className="text-[16px]" />
+              <span>Registar</span>
+            </button>
+          </div>
+
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm border border-surface-container/70">
+              <span className="text-[11.5px] font-semibold text-on-surface-variant block">
+                A Receber (Quem me deve)
+              </span>
+              <span className="text-[20px] font-bold text-secondary tabular-nums mt-1 block">
+                {isBalanceHidden ? '••••••' : formatMoney(debtSummary.totalReceivable, currency)}
+              </span>
+            </div>
+            <div className="bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm border border-surface-container/70">
+              <span className="text-[11.5px] font-semibold text-on-surface-variant block">
+                A Pagar (A quem devo)
+              </span>
+              <span className="text-[20px] font-bold text-tertiary tabular-nums mt-1 block">
+                {isBalanceHidden ? '••••••' : formatMoney(debtSummary.totalPayable, currency)}
+              </span>
+            </div>
+          </div>
+
+          {/* Debts List */}
+          {debts.length === 0 ? (
+            <div className="bg-surface-container-lowest rounded-[10px] p-6 text-center shadow-sm border border-surface-container/60 space-y-2.5">
+              <div className="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mx-auto">
+                <AppIcon name="payments" className="text-[24px]" />
+              </div>
+              <h4 className="text-[14.5px] font-bold text-on-surface">
+                Nenhuma dívida ou empréstimo registado
+              </h4>
+              <p className="text-[12px] text-on-surface-variant max-w-xs mx-auto">
+                Registe valores emprestados ou dívidas a prestações para nunca perder o controlo do que falta pagar ou receber.
+              </p>
+              <button
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[10px] bg-primary text-on-primary text-[12px] font-bold cursor-pointer"
+                onClick={() => setIsDebtModalOpen(true)}
+                type="button"
+              >
+                <AppIcon name="add" className="text-[16px]" />
+                <span>Registar Primeiro Controlo</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {debts.map((debt) => {
+                const isReceivable = debt.direction === 'receivable';
+                const remaining = Math.max(0, debt.totalAmount - debt.paidAmount);
+                const pct =
+                  debt.totalAmount > 0
+                    ? Math.min(100, Math.round((debt.paidAmount / debt.totalAmount) * 100))
+                    : 0;
+                const isSettled = debt.status === 'settled' || remaining <= 0;
+
+                return (
+                  <div
+                    key={debt.id}
+                    className="bg-surface-container-lowest rounded-[10px] p-3.5 shadow-sm border border-surface-container/70 flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[14px] font-bold text-on-surface break-words">
+                            {debt.personName}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
+                              isSettled
+                                ? 'bg-secondary-container text-on-secondary-container'
+                                : isReceivable
+                                  ? 'bg-emerald-100 text-emerald-900'
+                                  : 'bg-error-container text-on-error-container'
+                            }`}
+                          >
+                            {isSettled ? 'Quitado' : isReceivable ? 'Me deve' : 'Eu devo'}
+                          </span>
+                        </div>
+                        {(debt.phone || debt.dueDate) && (
+                          <p className="text-[11px] text-on-surface-variant mt-0.5">
+                            {debt.phone ? `${debt.phone}` : ''}
+                            {debt.phone && debt.dueDate ? ' · ' : ''}
+                            {debt.dueDate
+                              ? `Prazo: ${debt.dueDate.split('-').reverse().join('/')}`
+                              : ''}
+                          </p>
+                        )}
+                        {debt.note && (
+                          <p className="text-[11px] text-on-surface-variant mt-0.5 break-words">
+                            {debt.note}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        aria-label={`Remover registo de ${debt.personName}`}
+                        className="w-8 h-8 rounded-[10px] text-on-surface-variant hover:text-tertiary hover:bg-surface-container flex items-center justify-center cursor-pointer shrink-0"
+                        onClick={() =>
+                          onRequestConfirm({
+                            variant: 'danger',
+                            icon: 'delete_forever',
+                            title: 'Remover Registo?',
+                            message: `Deseja excluir o registo de ${debt.personName}?`,
+                            details: formatMoney(debt.totalAmount, currency),
+                            confirmLabel: 'Sim, Remover',
+                            cancelLabel: 'Voltar',
+                            onConfirm: () => onDeleteDebt?.(debt.id),
+                          })
+                        }
+                        type="button"
+                      >
+                        <AppIcon name="delete" className="text-[17px]" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11.5px] tabular-nums">
+                        <span className="text-on-surface-variant">
+                          Pago: {isBalanceHidden ? '••••' : formatMoney(debt.paidAmount, currency)} de{' '}
+                          {isBalanceHidden ? '••••' : formatMoney(debt.totalAmount, currency)}
+                        </span>
+                        <span className="font-bold text-on-surface">
+                          Falta: {isBalanceHidden ? '••••' : formatMoney(remaining, currency)}
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-[width] duration-300 ${
+                            isSettled
+                              ? 'bg-secondary'
+                              : isReceivable
+                                ? 'bg-primary'
+                                : 'bg-tertiary-container'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {!isSettled && (
+                      <button
+                        className="w-full h-9 rounded-[10px] bg-primary-fixed hover:bg-primary-fixed-dim/50 text-primary text-[12px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        onClick={() => {
+                          setSettlingDebt(debt);
+                          setSettleAmountInput((remaining * cfg.rateFromBase).toFixed(2));
+                        }}
+                        type="button"
+                      >
+                        <AppIcon name="check_circle" className="text-[15px]" />
+                        <span>{isReceivable ? 'Receber / Amortizar' : 'Pagar / Amortizar'}</span>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 5. Modal Interativo para Adicionar/Editar Orçamento */}
       {isBudgetModalOpen && (
@@ -935,6 +1253,254 @@ export function BudgetsScreen({
                   type="submit"
                 >
                   Confirmar Aporte
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Registar Dívida / Empréstimo */}
+      {isDebtModalOpen && (
+        <div
+          aria-labelledby="debtModalTitle"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          role="dialog"
+        >
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-5 shadow-2xl space-y-3.5 animate-sheet-enter sm:animate-modal-enter">
+            <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary flex items-center justify-center">
+                  <AppIcon name="payments" className="text-[19px]" />
+                </div>
+                <h3 className="text-[16px] font-bold text-on-surface" id="debtModalTitle">
+                  Registar Dívida / Empréstimo
+                </h3>
+              </div>
+              <button
+                aria-label="Fechar"
+                className="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center cursor-pointer"
+                onClick={() => setIsDebtModalOpen(false)}
+                type="button"
+              >
+                <AppIcon name="close" className="text-[20px]" />
+              </button>
+            </div>
+
+            <form className="space-y-3" onSubmit={handleDebtSubmit}>
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-surface-container-low">
+                <button
+                  className={`h-9 rounded-[10px] text-[12px] font-bold transition-colors cursor-pointer ${
+                    debtDirection === 'receivable'
+                      ? 'bg-secondary text-on-secondary shadow-xs'
+                      : 'text-on-surface-variant'
+                  }`}
+                  onClick={() => setDebtDirection('receivable')}
+                  type="button"
+                >
+                  Me devem (A Receber)
+                </button>
+                <button
+                  className={`h-9 rounded-[10px] text-[12px] font-bold transition-colors cursor-pointer ${
+                    debtDirection === 'payable'
+                      ? 'bg-tertiary-container text-on-tertiary shadow-xs'
+                      : 'text-on-surface-variant'
+                  }`}
+                  onClick={() => setDebtDirection('payable')}
+                  type="button"
+                >
+                  Eu devo (A Pagar)
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-semibold text-on-surface" htmlFor="debtPersonInput">
+                  Pessoa ou Entidade
+                </label>
+                <input
+                  className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
+                  id="debtPersonInput"
+                  onChange={(e) => setDebtPerson(e.target.value)}
+                  placeholder="Ex: Carlos Sitoe"
+                  required
+                  type="text"
+                  value={debtPerson}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="text-[12px] font-semibold text-on-surface" htmlFor="debtAmountInput">
+                    Valor Total ({symbol})
+                  </label>
+                  <input
+                    className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25"
+                    id="debtAmountInput"
+                    min="0.01"
+                    onChange={(e) => setDebtAmount(e.target.value)}
+                    placeholder="1500.00"
+                    required
+                    step="0.01"
+                    type="number"
+                    value={debtAmount}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[12px] font-semibold text-on-surface" htmlFor="debtDueInput">
+                    Prazo (opcional)
+                  </label>
+                  <input
+                    className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
+                    id="debtDueInput"
+                    onChange={(e) => setDebtDueDate(e.target.value)}
+                    type="date"
+                    value={debtDueDate}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="text-[12px] font-semibold text-on-surface" htmlFor="debtPhoneInput">
+                    Telefone (opcional)
+                  </label>
+                  <input
+                    className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
+                    id="debtPhoneInput"
+                    onChange={(e) => setDebtPhone(e.target.value)}
+                    placeholder="84 000 0000"
+                    type="tel"
+                    value={debtPhone}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[12px] font-semibold text-on-surface" htmlFor="debtNoteInput">
+                    Nota (opcional)
+                  </label>
+                  <input
+                    className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
+                    id="debtNoteInput"
+                    onChange={(e) => setDebtNote(e.target.value)}
+                    placeholder="Ex: Empréstimo M-Pesa"
+                    type="text"
+                    value={debtNote}
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 flex gap-2.5">
+                <button
+                  className="flex-1 h-11 rounded-[10px] bg-surface-container text-on-surface text-[13px] font-semibold cursor-pointer"
+                  onClick={() => setIsDebtModalOpen(false)}
+                  type="button"
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="flex-1 h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold cursor-pointer"
+                  type="submit"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Amortizar / Pagar Parcela */}
+      {settlingDebt && (
+        <div
+          aria-labelledby="settleDebtTitle"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] bg-inverse-surface/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          role="dialog"
+        >
+          <div className="w-full max-w-md bg-surface-container-lowest rounded-t-[10px] sm:rounded-[10px] p-5 shadow-2xl space-y-3.5 animate-sheet-enter sm:animate-modal-enter">
+            <div className="flex items-center justify-between gap-2 border-b border-surface-container pb-2.5">
+              <div className="min-w-0">
+                <h3 className="text-[16px] font-bold text-on-surface truncate" id="settleDebtTitle">
+                  Amortizar: {settlingDebt.personName}
+                </h3>
+                <p className="text-[11.5px] text-on-surface-variant">
+                  {settlingDebt.direction === 'receivable'
+                    ? 'Registe quanto recebeu desta pessoa.'
+                    : 'Registe quanto pagou desta dívida.'}
+                </p>
+              </div>
+              <button
+                aria-label="Fechar"
+                className="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container flex items-center justify-center cursor-pointer shrink-0"
+                onClick={() => setSettlingDebt(null)}
+                type="button"
+              >
+                <AppIcon name="close" className="text-[20px]" />
+              </button>
+            </div>
+
+            <form className="space-y-3" onSubmit={handleSettleDebtSubmit}>
+              <div className="space-y-1">
+                <label className="text-[12px] font-semibold text-on-surface" htmlFor="settleAmtInput">
+                  Valor a Amortizar ({symbol})
+                </label>
+                <input
+                  className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[14px] font-bold text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/25"
+                  id="settleAmtInput"
+                  min="0.01"
+                  onChange={(e) => setSettleAmountInput(e.target.value)}
+                  required
+                  step="0.01"
+                  type="number"
+                  value={settleAmountInput}
+                />
+              </div>
+
+              <label className="flex items-center gap-2 p-2.5 rounded-[10px] bg-surface-container-low cursor-pointer">
+                <input
+                  checked={settleRecordTx}
+                  className="w-4 h-4 accent-primary"
+                  onChange={(e) => setSettleRecordTx(e.target.checked)}
+                  type="checkbox"
+                />
+                <span className="text-[12px] font-medium text-on-surface">
+                  Registar também no Extrato e atualizar Saldo Disponível
+                </span>
+              </label>
+
+              {settleRecordTx && (
+                <div className="space-y-1">
+                  <label className="text-[12px] font-semibold text-on-surface" htmlFor="settleAccountSelect">
+                    Conta / Carteira
+                  </label>
+                  <select
+                    className="w-full h-11 px-3 bg-surface-container-low rounded-[10px] text-[13px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
+                    id="settleAccountSelect"
+                    onChange={(e) => setSettleAccount(e.target.value)}
+                    value={settleAccount}
+                  >
+                    {MOZAMBIQUE_ACCOUNTS.map((acc) => (
+                      <option key={acc} value={acc}>
+                        {acc}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="pt-2 flex gap-2.5">
+                <button
+                  className="flex-1 h-11 rounded-[10px] bg-surface-container text-on-surface text-[13px] font-semibold cursor-pointer"
+                  onClick={() => setSettlingDebt(null)}
+                  type="button"
+                >
+                  Cancelar
+                </button>
+                <button
+                  className="flex-1 h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold cursor-pointer"
+                  type="submit"
+                >
+                  Confirmar Amortização
                 </button>
               </div>
             </form>

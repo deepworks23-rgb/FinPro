@@ -98,9 +98,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
     keywords: ['dashboard', 'painel', 'saldo', 'fluxo', 'grafico', 'entradas', 'saidas', 'pendente', 'a receber', 'a pagar'],
     steps: [
       {
-        title: 'Saldo Disponível, Entradas, Saídas & Poupança',
+        title: 'Saldo Disponível, Limite Diário Seguro & Próximos Vencimentos',
         detail:
-          'O cartão principal apresenta:\n• Saldo Disponível: soma apenas das receitas já recebidas menos as despesas já pagas (transações com estado "Concluído").\n• Entradas e Saídas: totais efetivamente concluídos no período; quando existem valores pendentes, aparecem logo abaixo como subtotais informativos ("A receber: ..." e "A pagar: ...") sem inflacionar o saldo disponível.\n• Poupança do Mês: percentagem poupada com base nas receitas e despesas concluídas.\n• Badge de variação (%): compara o mês atual com o mês anterior.\n• Ícone de olho: oculta ou revela valores.',
+          'O cartão principal apresenta:\n• Saldo Disponível: soma apenas das receitas já recebidas menos as despesas já pagas (transações com estado "Concluído").\n• Pode gastar hoje (Limite Seguro Diário): calcula automaticamente quanto pode gastar por dia até ao fim do mês após reservar as despesas pendentes.\n• Entradas e Saídas: totais efetivamente concluídos no período; valores pendentes aparecem abaixo como subtotais informativos ("A receber" / "A pagar").\n• Próximos Vencimentos: agenda rápida com contagem regressiva e liquidação em 1 toque (contas recorrentes agendam o próximo mês automaticamente).\n• Ícone de olho: oculta ou revela valores.',
       },
       {
         title: 'Alertas Críticos e Carteiras Móveis (Lado a Lado)',
@@ -169,7 +169,7 @@ const MANUAL_SECTIONS: ManualSection[] = [
       {
         title: 'Formulário Completo de Lançamento (Botões & Campos)',
         detail:
-          'Ao clicar em "Nova Transação", "+ Receita" ou "- Despesa", preencha:\n• Tipo: Despesa (vermelho) ou Receita (verde).\n• Modelos Rápidos: botões de preenchimento automático (Credelec, Combustível, Renda, Salário, Freelance, Venda M-Pesa).\n• Valor: teclado monetário com conversão informativa.\n• Descrição, Data e Hora.\n• Categoria + botão "+ Nova": escolha uma categoria existente ou clique em "+ Nova", escreva o nome (ex.: Dízimo, Oficina) e clique em "Guardar" para ficar gravada para sempre na sua conta.\n• Conta / Carteira, Método de Pagamento, Recorrência (Única, Semanal, Mensal, Anual), Referência e Notas.',
+          'Ao clicar em "Nova Transação", "+ Receita" ou "- Despesa", preencha:\n• Tipo: Despesa (vermelho), Receita (verde) ou Transferir (azul, para mover dinheiro entre Banco, M-Pesa, e-Mola ou Numerário sem distorcer receitas/despesas).\n• Modelos Rápidos: botões de preenchimento automático (Credelec, Combustível, Renda, Salário, Freelance, Venda M-Pesa, Banco → M-Pesa, M-Pesa → e-Mola).\n• Valor: teclado monetário com conversão informativa (e taxa opcional em transferências).\n• Descrição, Data e Hora.\n• Categoria + botão "+ Nova": escolha uma categoria existente ou clique em "+ Nova", escreva o nome (ex.: Dízimo, Oficina) e clique em "Guardar" para ficar gravada para sempre na sua conta.\n• Conta / Carteira, Método de Pagamento, Recorrência (Única, Semanal, Mensal, Anual), Referência e Notas.',
       },
       {
         title: 'Estado Concluído vs Pendente (Impacto no Saldo)',
@@ -210,6 +210,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
         title: 'Metas Financeiras & Botão "+ Aportar"',
         detail:
           'Clique em "+ Nova Meta" para criar objetivos (ex.: Fundo de Emergência, Compra de Equipamento, Viagem) com valor inicial e valor alvo. Sempre que poupar dinheiro, clique em "+ Aportar" no cartão da meta para registar o reforço e acompanhar a barra de progresso até 100%.',
+      },
+      {
+        title: 'Dívidas & Empréstimos ("Quem me deve / A quem devo")',
+        detail:
+          'No separador "Dívidas & Empréstimos" no topo da tela Metas, registe valores que lhe devem (A Receber) ou que deve (A Pagar) com prazo e contacto. Clique em "Amortizar" para registar pagamentos parciais ou totais — com opção de lançar automaticamente no Extrato e atualizar o Saldo Disponível.',
       },
     ],
     screenshot: {
