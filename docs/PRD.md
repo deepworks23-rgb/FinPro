@@ -46,8 +46,8 @@ Definido em [src/utils/finance.ts](../src/utils/finance.ts) (`SAAS_PLAN_LIMITS`)
 
 ### Fluxo de Subscrição e Aprovação
 1. Novo utilizador inicia com **teste gratuito de 7 dias** (`trial_ends_at`).
-2. Ao escolher o plano `pro`, seleciona ciclo (Mensal/Anual) e insere a referência de pagamento (ex.: M-Pesa), ficando com estado `pending_approval`.
-3. O administrador valida o pagamento no `/admin` e ativa o plano (`active`), ou rejeita/expira (`expired`).
+2. Ao escolher o plano `pro`, seleciona ciclo (Mensal `199 MT` / Anual `2.149 MT`) e pode pagar diretamente via **EscalePay** (checkouts `1678466` e `2239201`).
+3. **Ativação Automática via Webhook (`POST /api/webhooks/escalepay`):** validado por `X-Webhook-Secret`, o webhook ativa imediatamente `plan = 'pro'`, `status = 'active'` (30 dias no mensal, 365 dias no anual) sem intervenção manual do administrador — mantendo também o fluxo manual no `/admin` como alternativa.
 4. `getEffectivePlan()` garante no cliente e no servidor que utilizadores expirados ou pendentes não recebem privilégios pagos.
 
 ---

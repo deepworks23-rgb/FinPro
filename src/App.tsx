@@ -422,7 +422,7 @@ export default function App() {
               );
             }
             setSubscription((prev) => {
-              if (prev && prev.status === 'trialing' && res.subscription.status === 'active') {
+              if (prev && prev.status !== 'active' && res.subscription.status === 'active') {
                 showToast(`Parabéns! O seu plano ${res.subscription.plan.toUpperCase()} foi ativado com sucesso!`);
               }
               return res.subscription;

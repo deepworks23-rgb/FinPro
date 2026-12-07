@@ -1893,11 +1893,18 @@ export function createApiApp(): express.Express {
 
       const now = new Date();
       const nowIso = now.toISOString();
-      const prefix = paymentMethod === 'emola' ? 'EM' : paymentMethod === 'card' ? 'CARD' : 'MP';
+      const prefix =
+        paymentMethod === 'escalepay'
+          ? 'EP'
+          : paymentMethod === 'emola'
+            ? 'EM'
+            : paymentMethod === 'card'
+              ? 'CARD'
+              : 'MP';
       const reference = `${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
 
-      // Paid subscriptions require manual Admin approval!
-      // Keep current `plan` and `expires_at` untouched until the Admin approves.
+      // Paid subscriptions require Admin approval or EscalePay webhook confirmation!
+      // Keep current `plan` and `expires_at` untouched until confirmed.
       const updateRes = await pool.query(
         `UPDATE subscriptions
          SET pending_plan = $1,
@@ -1929,8 +1936,201 @@ export function createApiApp(): express.Express {
       res.json({
         ok: true,
         subscription: updated,
-        message: `Pedido de subscrição ${plan === 'pro' ? 'FinPro Pessoal' : 'FinPro Negócios'} enviado! Referência: ${reference}. A conta será ativada após conferência do pagamento pelo administrador.`,
+        message:
+          paymentMethod === 'escalepay'
+            ? `Checkout EscalePay iniciado (Ref: ${reference}). Assim que concluir o pagamento, o seu plano será ativado automaticamente.`
+            : `Pedido de subscrição ${plan === 'pro' ? 'FinPro Pessoal' : 'FinPro Negócios'} enviado! Referência: ${reference}. A conta será ativada após conferência do pagamento pelo administrador.`,
       });
+    })
+  );
+
+  // EscalePay Webhook: automatic plan activation & lifecycle sync
+  app.post(
+    '/api/webhooks/escalepay',
+    asyncHandler(async (req, res) => {
+      const expectedSecret = (process.env.ESCALEPAY_WEBHOOK_SECRET ?? '').trim();
+      if (expectedSecret) {
+        const receivedSecret = String(req.header('x-webhook-secret') ?? '').trim();
+        const a = Buffer.from(receivedSecret, 'utf8');
+        const b = Buffer.from(expectedSecret, 'utf8');
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+          res.status(401).json({ error: 'Invalid webhook secret.' });
+          return;
+        }
+      }
+
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const data = (
+        body.data && typeof body.data === 'object' ? body.data : body
+      ) as Record<string, unknown>;
+      const customer = (
+        data.customer && typeof data.customer === 'object'
+          ? data.customer
+          : data.buyer && typeof data.buyer === 'object'
+            ? data.buyer
+            : body.customer && typeof body.customer === 'object'
+              ? body.customer
+              : {}
+      ) as Record<string, unknown>;
+      const product = (
+        data.product && typeof data.product === 'object'
+          ? data.product
+          : body.product && typeof body.product === 'object'
+            ? body.product
+            : {}
+      ) as Record<string, unknown>;
+
+      const eventType = String(
+        body.event ?? body.event_type ?? body.type ?? data.event ?? data.status ?? 'unknown'
+      ).trim();
+      const externalId = String(
+        data.transaction_id ?? data.payment_id ?? data.subscription_id ?? data.id ?? body.id ?? ''
+      ).trim();
+      const customerEmail = String(
+        customer.email ?? data.customer_email ?? data.email ?? body.email ?? ''
+      )
+        .trim()
+        .toLowerCase();
+      const customerPhone = String(
+        customer.phone ?? customer.telefone ?? data.customer_phone ?? data.phone ?? body.phone ?? ''
+      ).trim();
+      const productId = String(
+        product.id ?? data.product_id ?? body.product_id ?? ''
+      ).trim();
+      const amount = Number(data.amount ?? data.price ?? data.total ?? body.amount ?? 0) || 0;
+
+      const pool = getPool();
+
+      // Match FinTrack user by normalized email or normalized phone
+      let matchedUserId: string | null = null;
+      if (customerEmail) {
+        const byEmail = await pool.query(
+          `SELECT id FROM users WHERE email_normalized = $1 LIMIT 1`,
+          [customerEmail]
+        );
+        if (byEmail.rows[0]) matchedUserId = String(byEmail.rows[0].id);
+      }
+      if (!matchedUserId && customerPhone) {
+        const phoneNorm = normalizePhone(customerPhone);
+        if (phoneNorm) {
+          const byPhone = await pool.query(
+            `SELECT id FROM users WHERE phone_normalized = $1 LIMIT 1`,
+            [phoneNorm]
+          );
+          if (byPhone.rows[0]) matchedUserId = String(byPhone.rows[0].id);
+        }
+      }
+
+      const evtId = `ep_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      const insertEvt = await pool.query(
+        `INSERT INTO payment_webhook_events (
+          id, provider, event_type, external_id, user_id, customer_email, customer_phone, product_id, amount, status, payload
+        ) VALUES ($1, 'escalepay', $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+        ON CONFLICT (provider, external_id, event_type) WHERE external_id <> '' DO NOTHING
+        RETURNING id`,
+        [
+          evtId,
+          eventType,
+          externalId,
+          matchedUserId,
+          customerEmail,
+          customerPhone,
+          productId,
+          amount,
+          matchedUserId ? 'processed' : 'user_not_found',
+          JSON.stringify(body),
+        ]
+      );
+
+      // Idempotent duplicate check
+      if (externalId && insertEvt.rows.length === 0) {
+        res.json({ ok: true, duplicate: true });
+        return;
+      }
+
+      if (!matchedUserId) {
+        res.status(202).json({
+          ok: true,
+          processed: false,
+          reason: 'No FinTrack user matched customer email or phone.',
+        });
+        return;
+      }
+
+      const normEvent = eventType
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+      const isActivation =
+        normEvent.includes('confirmado') ||
+        normEvent.includes('confirmed') ||
+        normEvent.includes('paid') ||
+        normEvent.includes('approved') ||
+        normEvent.includes('reativada') ||
+        normEvent.includes('reactivated');
+
+      const isRevocation =
+        normEvent.includes('cancelada') ||
+        normEvent.includes('canceled') ||
+        normEvent.includes('cancelled') ||
+        normEvent.includes('reembolso') ||
+        normEvent.includes('refund') ||
+        normEvent.includes('chargeback');
+
+      if (isActivation) {
+        await ensureSubscription(matchedUserId);
+        const yearlyProductId = (process.env.ESCALEPAY_YEARLY_PRODUCT_ID ?? '2239201').trim();
+        const intervalHint = String(
+          data.billing_cycle ?? data.interval ?? product.interval ?? ''
+        ).toLowerCase();
+        const billingCycle: 'monthly' | 'yearly' =
+          (yearlyProductId && productId === yearlyProductId) ||
+          amount >= 2000 ||
+          intervalHint.includes('year') ||
+          intervalHint.includes('anual')
+            ? 'yearly'
+            : 'monthly';
+
+        const days = billingCycle === 'yearly' ? 365 : 30;
+        const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        const officialPrice = amount > 0 ? amount : billingCycle === 'yearly' ? 2149 : 199;
+
+        await pool.query(
+          `UPDATE subscriptions
+           SET plan = 'pro',
+               pending_plan = NULL,
+               status = 'active',
+               billing_cycle = $1,
+               payment_method = 'escalepay',
+               payment_phone = CASE WHEN $2 <> '' THEN $2 ELSE payment_phone END,
+               payment_reference = CASE WHEN $3 <> '' THEN $3 ELSE payment_reference END,
+               price_paid = $4,
+               started_at = NOW(),
+               expires_at = $5,
+               updated_at = NOW()
+           WHERE user_id = $6`,
+          [
+            billingCycle,
+            customerPhone,
+            externalId || `EP-${Date.now()}`,
+            officialPrice,
+            expiresAt,
+            matchedUserId,
+          ]
+        );
+      } else if (isRevocation) {
+        await pool.query(
+          `UPDATE subscriptions
+           SET status = 'canceled',
+               pending_plan = NULL,
+               updated_at = NOW()
+           WHERE user_id = $1`,
+          [matchedUserId]
+        );
+      }
+
+      res.json({ ok: true, processed: true, userId: matchedUserId, eventType });
     })
   );
 

@@ -267,9 +267,9 @@ const MANUAL_SECTIONS: ManualSection[] = [
           'A conversão em tempo real para Dólares (USD) é exclusiva do plano FinPro Pessoal. Caso tente mudar para USD no plano Gratuito, o sistema exibe um popup informativo com o botão "Ir para Planos".',
       },
       {
-        title: 'Pagamento, Referência & Aprovação em Análise',
+        title: 'Pagamento Automático via EscalePay (Ativação Imediata)',
         detail:
-          'No modal de Planos, alterne entre Mensal ou Anual (-10% OFF), selecione FinPro Pessoal, escolha M-Pesa, e-Mola ou Cartão, informe o número de pagamento e envie. O sistema gera uma referência (ex.: EM-268087) e exibe "Aprovação em Análise". Enquanto o administrador valida o pagamento, o seu plano atual e respetivos limites mantêm-se em vigor — assim que aprovado, tudo desbloqueia na hora.',
+          'No modal de Planos, alterne entre Mensal (199 MT) ou Anual (2.149 MT, -10% OFF), selecione FinPro Pessoal e escolha "EscalePay (Auto)". Ao clicar em "Pagar com EscalePay", será aberto o checkout seguro da EscalePay (M-Pesa). Assim que concluir o pagamento com o mesmo e-mail ou telefone da sua conta FinTrack, o sistema recebe o webhook da EscalePay e ativa o seu plano automaticamente em segundos, sem esperar aprovação manual.',
       },
     ],
     screenshot: {

@@ -1,5 +1,5 @@
 import { AppIcon } from './AppIcon';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type {
   CurrencyCode,
   SubscriptionPlan,
@@ -7,6 +7,11 @@ import type {
 } from '../types/finance';
 import { subscriptionApi } from '../services/api';
 import { computeTrialDaysRemaining, isValidPhoneMZ } from '../utils/finance';
+
+const ESCALEPAY_CHECKOUT_URLS = {
+  monthly: import.meta.env?.VITE_ESCALEPAY_MONTHLY_URL || 'https://checkout.escalepay.com/1678466',
+  yearly: import.meta.env?.VITE_ESCALEPAY_YEARLY_URL || 'https://checkout.escalepay.com/2239201',
+} as const;
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -31,15 +36,46 @@ export function PricingModal({
 }: PricingModalProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<'mpesa' | 'emola' | 'card'>('mpesa');
+  const [paymentMethod, setPaymentMethod] = useState<'escalepay' | 'mpesa' | 'emola' | 'card'>('escalepay');
   const [phone, setPhone] = useState(currentSubscription?.paymentPhone ?? '');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [awaitingEscalePay, setAwaitingEscalePay] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successInfo, setSuccessInfo] = useState<{
     plan: SubscriptionPlan;
     ref: string;
     msg: string;
+    checkoutUrl?: string;
   } | null>(null);
+
+  // Poll subscription status while waiting for EscalePay webhook confirmation
+  useEffect(() => {
+    if (!isOpen || !authToken || !awaitingEscalePay) return;
+    let cancelled = false;
+
+    const checkStatus = async () => {
+      try {
+        const res = await subscriptionApi.getSubscription(authToken);
+        if (cancelled) return;
+        if (res.subscription.plan === 'pro' && res.subscription.status === 'active') {
+          setAwaitingEscalePay(false);
+          onSubscriptionUpdated?.(res.subscription);
+          onNotify?.('Pagamento confirmado! O seu plano FinPro Pessoal foi ativado automaticamente.');
+          onClose();
+        }
+      } catch {
+        // Ignore transient network errors while polling
+      }
+    };
+
+    const timer = window.setInterval(checkStatus, 4000);
+    window.addEventListener('focus', checkStatus);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', checkStatus);
+    };
+  }, [isOpen, authToken, awaitingEscalePay, onSubscriptionUpdated, onNotify, onClose]);
 
   if (!isOpen) return null;
 
@@ -82,7 +118,7 @@ export function PricingModal({
       return;
     }
 
-    if (paymentMethod !== 'card' && !isValidPhoneMZ(phone)) {
+    if (paymentMethod !== 'card' && paymentMethod !== 'escalepay' && !isValidPhoneMZ(phone)) {
       setErrorMsg('Informe um número de telemóvel válido para cobrança (+258 84/85/86/87...).');
       return;
     }
@@ -99,12 +135,26 @@ export function PricingModal({
       });
 
       onSubscriptionUpdated?.(res.subscription);
-      setSuccessInfo({
-        plan: selectedPlan,
-        ref: res.subscription.paymentReference || 'CONFIRMADO',
-        msg: res.message,
-      });
-      onNotify?.(res.message);
+
+      if (paymentMethod === 'escalepay') {
+        const checkoutUrl = ESCALEPAY_CHECKOUT_URLS[billingCycle];
+        setAwaitingEscalePay(true);
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+        setSuccessInfo({
+          plan: selectedPlan,
+          ref: res.subscription.paymentReference || 'ESCALEPAY',
+          msg: 'Checkout EscalePay aberto! Conclua o pagamento e o seu plano FinPro Pessoal será ativado automaticamente em segundos.',
+          checkoutUrl,
+        });
+        onNotify?.('Checkout EscalePay aberto! A aguardar confirmação automática...');
+      } else {
+        setSuccessInfo({
+          plan: selectedPlan,
+          ref: res.subscription.paymentReference || 'CONFIRMADO',
+          msg: res.message,
+        });
+        onNotify?.(res.message);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Falha ao processar pagamento.');
     } finally {
@@ -149,12 +199,14 @@ export function PricingModal({
         {/* Success / Pending Approval Screen */}
         {successInfo ? (
           <div className="py-8 flex flex-col items-center text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shadow-lg">
-              <AppIcon name="pending_actions" className="text-[36px]" />
+            <div className="w-16 h-16 rounded-full bg-primary-fixed text-primary flex items-center justify-center shadow-lg">
+              <AppIcon name={successInfo.checkoutUrl ? 'bolt' : 'pending_actions'} className="text-[36px]" />
             </div>
             <div>
               <h3 className="text-[20px] font-bold text-on-surface">
-                Pedido de Subscrição Enviado!
+                {successInfo.checkoutUrl
+                  ? 'Conclua o Pagamento na EscalePay'
+                  : 'Pedido de Subscrição Enviado!'}
               </h3>
               <p className="text-[13px] text-on-surface-variant max-w-md mx-auto mt-1">
                 {successInfo.msg}
@@ -164,16 +216,31 @@ export function PricingModal({
                 <span className="text-primary font-bold">{successInfo.ref}</span>
               </div>
               <p className="text-[12px] text-on-surface-variant max-w-sm mx-auto mt-2.5">
-                O seu pagamento será conferido pela administração e o seu plano ativado em instantes. A tela atualizará automaticamente!
+                {successInfo.checkoutUrl
+                  ? 'Esta janela deteta automaticamente assim que a EscalePay confirmar o seu pagamento.'
+                  : 'O seu pagamento será conferido pela administração e o seu plano ativado em instantes.'}
               </p>
             </div>
-            <button
-              className="h-11 px-6 rounded-[10px] bg-primary text-on-primary text-[13px] font-semibold hover:bg-primary-container cursor-pointer shadow-md"
-              onClick={onClose}
-              type="button"
-            >
-              Compreendi, Voltar
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {successInfo.checkoutUrl && (
+                <a
+                  className="h-11 px-6 rounded-[10px] bg-primary text-on-primary text-[13px] font-bold hover:bg-primary-container cursor-pointer shadow-md flex items-center gap-2"
+                  href={successInfo.checkoutUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <AppIcon name="bolt" className="text-[16px]" />
+                  <span>Abrir Checkout EscalePay</span>
+                </a>
+              )}
+              <button
+                className="h-11 px-6 rounded-[10px] bg-surface-container text-on-surface text-[13px] font-semibold hover:bg-surface-container-high cursor-pointer"
+                onClick={onClose}
+                type="button"
+              >
+                {successInfo.checkoutUrl ? 'Fechar' : 'Compreendi, Voltar'}
+              </button>
+            </div>
           </div>
         ) : (
           <>
@@ -418,9 +485,22 @@ export function PricingModal({
                   <label className="text-[11.5px] font-semibold text-on-surface-variant block">
                     Forma de Pagamento
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <button
-                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
+                        paymentMethod === 'escalepay'
+                          ? 'border-primary bg-primary/10 text-primary font-bold shadow-xs'
+                          : 'border-surface-container bg-surface-container-lowest text-on-surface'
+                      }`}
+                      onClick={() => setPaymentMethod('escalepay')}
+                      type="button"
+                    >
+                      <AppIcon name="bolt" className="text-[16px]" />
+                      <span>EscalePay (Auto)</span>
+                    </button>
+
+                    <button
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
                         paymentMethod === 'mpesa'
                           ? 'border-error bg-error/10 text-error font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -433,7 +513,7 @@ export function PricingModal({
                     </button>
 
                     <button
-                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
                         paymentMethod === 'emola'
                           ? 'border-amber-600 bg-amber-500/10 text-amber-700 font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -446,7 +526,7 @@ export function PricingModal({
                     </button>
 
                     <button
-                      className={`h-11 rounded-[10px] flex items-center justify-center gap-2 text-[12px] font-semibold border transition-all cursor-pointer ${
+                      className={`h-11 rounded-[10px] flex items-center justify-center gap-1.5 text-[12px] font-semibold border transition-colors cursor-pointer ${
                         paymentMethod === 'card'
                           ? 'border-primary bg-primary/10 text-primary font-bold shadow-xs'
                           : 'border-surface-container bg-surface-container-lowest text-on-surface'
@@ -455,13 +535,23 @@ export function PricingModal({
                       type="button"
                     >
                       <AppIcon name="credit_card" className="text-[16px]" />
-                      <span>Cartão Bancário</span>
+                      <span>Cartão</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Telefone para Carteira Móvel */}
-                {paymentMethod !== 'card' ? (
+                {/* Informação / Telefone */}
+                {paymentMethod === 'escalepay' ? (
+                  <div className="p-3 rounded-[10px] bg-primary-fixed/35 border border-primary/20 space-y-1">
+                    <div className="flex items-center gap-1.5 text-[12px] font-bold text-primary">
+                      <AppIcon name="verified" className="text-[16px]" />
+                      <span>Ativação Automática Instantânea via EscalePay</span>
+                    </div>
+                    <p className="text-[11.5px] text-on-surface-variant">
+                      Será redirecionado para o checkout seguro da EscalePay (M-Pesa). Use o mesmo e-mail ou telefone da sua conta FinTrack para ativar o plano automaticamente sem esperar aprovação manual.
+                    </p>
+                  </div>
+                ) : paymentMethod !== 'card' ? (
                   <div className="space-y-1">
                     <label
                       className="text-[11.5px] font-semibold text-on-surface-variant block"
@@ -504,8 +594,12 @@ export function PricingModal({
                       <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
                     ) : (
                       <>
-                        <AppIcon name="lock" className="text-[16px]" />
-                        <span>Confirmar e Ativar Assinatura</span>
+                        <AppIcon name={paymentMethod === 'escalepay' ? 'bolt' : 'lock'} className="text-[16px]" />
+                        <span>
+                          {paymentMethod === 'escalepay'
+                            ? 'Pagar com EscalePay (Ativação Automática)'
+                            : 'Confirmar e Ativar Assinatura'}
+                        </span>
                       </>
                     )}
                   </button>
