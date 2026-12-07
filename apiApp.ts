@@ -1905,10 +1905,13 @@ export function createApiApp(): express.Express {
 
       // Paid subscriptions require Admin approval or EscalePay webhook confirmation!
       // Keep current `plan` and `expires_at` untouched until confirmed.
+      // If renewing an already-active plan, keep status = 'active' so access is not interrupted.
+      const isRenewal = currentSub.plan === plan && currentSub.status === 'active';
+      const nextStatus = isRenewal ? 'active' : 'pending_approval';
       const updateRes = await pool.query(
         `UPDATE subscriptions
          SET pending_plan = $1,
-             status = 'pending_approval',
+             status = $9,
              billing_cycle = $2,
              price_paid = $3,
              payment_method = $4,
@@ -1926,6 +1929,7 @@ export function createApiApp(): express.Express {
           reference,
           nowIso,
           user.id,
+          nextStatus,
         ]
       );
 
@@ -1938,8 +1942,47 @@ export function createApiApp(): express.Express {
         subscription: updated,
         message:
           paymentMethod === 'escalepay'
-            ? `Checkout EscalePay iniciado (Ref: ${reference}). Assim que concluir o pagamento, o seu plano será ativado automaticamente.`
+            ? `Checkout EscalePay iniciado (Ref: ${reference}). Assim que concluir o pagamento, o seu plano será ${isRenewal ? 'renovado' : 'ativado'} automaticamente.`
             : `Pedido de subscrição ${plan === 'pro' ? 'FinPro Pessoal' : 'FinPro Negócios'} enviado! Referência: ${reference}. A conta será ativada após conferência do pagamento pelo administrador.`,
+      });
+    })
+  );
+
+  // Cancel current paid subscription
+  app.post(
+    '/api/subscription/cancel',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      const pool = getPool();
+      const currentSub = await ensureSubscription(user.id);
+
+      if (currentSub.plan === 'free' && currentSub.status === 'canceled') {
+        res.json({
+          ok: true,
+          subscription: currentSub,
+          message: 'O plano já se encontra cancelado.',
+        });
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      const updateRes = await pool.query(
+        `UPDATE subscriptions
+         SET plan = 'free',
+             pending_plan = NULL,
+             status = 'canceled',
+             updated_at = $1
+         WHERE user_id = $2
+         RETURNING *`,
+        [nowIso, user.id]
+      );
+
+      const updated = updateRes.rows[0] ? rowToSubscription(updateRes.rows[0]) : currentSub;
+      res.json({
+        ok: true,
+        subscription: updated,
+        message: 'Plano cancelado com sucesso. A sua conta voltou ao modo gratuito.',
       });
     })
   );
@@ -2079,7 +2122,7 @@ export function createApiApp(): express.Express {
         normEvent.includes('chargeback');
 
       if (isActivation) {
-        await ensureSubscription(matchedUserId);
+        const existingSub = await ensureSubscription(matchedUserId);
         const yearlyProductId = (process.env.ESCALEPAY_YEARLY_PRODUCT_ID ?? '2239201').trim();
         const intervalHint = String(
           data.billing_cycle ?? data.interval ?? product.interval ?? ''
@@ -2093,7 +2136,13 @@ export function createApiApp(): express.Express {
             : 'monthly';
 
         const days = billingCycle === 'yearly' ? 365 : 30;
-        const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        const nowMs = Date.now();
+        const currentExpiryMs = existingSub.expiresAt ? new Date(existingSub.expiresAt).getTime() : 0;
+        const baseMs =
+          existingSub.plan === 'pro' && existingSub.status === 'active' && currentExpiryMs > nowMs
+            ? currentExpiryMs
+            : nowMs;
+        const expiresAt = new Date(baseMs + days * 24 * 60 * 60 * 1000).toISOString();
         const officialPrice = amount > 0 ? amount : billingCycle === 'yearly' ? 2149 : 199;
 
         await pool.query(
@@ -2122,7 +2171,8 @@ export function createApiApp(): express.Express {
       } else if (isRevocation) {
         await pool.query(
           `UPDATE subscriptions
-           SET status = 'canceled',
+           SET plan = 'free',
+               status = 'canceled',
                pending_plan = NULL,
                updated_at = NOW()
            WHERE user_id = $1`,

@@ -195,6 +195,15 @@ export const subscriptionApi = {
         body: data,
       }
     ),
+
+  cancelSubscription: (token: string) =>
+    apiRequest<{ ok: boolean; subscription: UserSubscription; message: string }>(
+      '/api/subscription/cancel',
+      {
+        method: 'POST',
+        token,
+      }
+    ),
 };
 
 export const backupsApi = {
