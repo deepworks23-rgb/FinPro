@@ -254,12 +254,12 @@ const MANUAL_SECTIONS: ManualSection[] = [
     title: 'Planos, Multimoeda & Ativação',
     subtitle: 'Compare o plano Gratuito e o FinPro Pessoal, veja como pagar via M-Pesa/e-Mola e como funciona a validação.',
     icon: 'workspace_premium',
-    keywords: ['plano', 'preco', 'pro', 'business', '399', '4309', 'pagar', 'aprovar', 'ativar', 'multimoeda', 'usd'],
+    keywords: ['plano', 'preco', 'pro', 'business', '199', '2149', 'pagar', 'aprovar', 'ativar', 'multimoeda', 'usd'],
     steps: [
       {
         title: 'Planos Disponíveis no MVP',
         detail:
-          '• Gratuito (0 MT / 7 dias): teste único por utilizador/telemóvel, até 25 lançamentos, 3 orçamentos, 2 metas e moeda MZN.\n• FinPro Pessoal (399 MT/mês ou 4.309 MT/ano com -10% OFF): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, Multimoeda em tempo real (MZN & USD), relatórios PDF/CSV, Backups na nuvem e restauro em 1 clique (.json), Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial em preparação, com lançamento previsto após atingirmos 100 utilizadores ativos recorrentes.',
+          '• Gratuito (0 MT / 7 dias): teste único por utilizador/telemóvel, até 25 lançamentos, 3 orçamentos, 2 metas e moeda MZN.\n• FinPro Pessoal (199 MT/mês ou 2.149 MT/ano com -10% OFF): tudo ilimitado — lançamentos, orçamentos e metas ilimitados, Multimoeda em tempo real (MZN & USD), relatórios PDF/CSV, Backups na nuvem e restauro em 1 clique (.json), Acesso Web e App instalável no Android e suporte prioritário.\n• Plano Business (Em breve): edição empresarial em preparação, com lançamento previsto após atingirmos 100 utilizadores ativos recorrentes.',
       },
       {
         title: 'Multimoeda (MZN & USD)',

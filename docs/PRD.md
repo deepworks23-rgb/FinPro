@@ -34,8 +34,8 @@ Definido em [src/utils/finance.ts](../src/utils/finance.ts) (`SAAS_PLAN_LIMITS`)
 
 | Recurso | Teste Grátis (`free` — 7 dias) | FinPro Pessoal (`pro`) |
 | :--- | :---: | :---: |
-| **Preço Mensal** | 0 MT (teste único de 7 dias) | **399 MT/mês** |
-| **Preço Anual** | — | **4.309 MT/ano** (10% desconto) |
+| **Preço Mensal** | 0 MT (teste único de 7 dias) | **199 MT/mês** |
+| **Preço Anual** | — | **2.149 MT/ano** (10% desconto) |
 | **Transações / mês** | Até **25** | Ilimitadas |
 | **Orçamentos por categoria** | Até **3** | Ilimitados |
 | **Metas financeiras** | Até **2** | Ilimitadas |
