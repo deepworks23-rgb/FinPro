@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import type { SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
 import { publicApi } from '../services/api';
 
+const ESCALEPAY_CHECKOUT_URLS = {
+  monthly: import.meta.env?.VITE_ESCALEPAY_MONTHLY_URL || 'https://checkout.escalepay.com/1678466',
+  yearly: import.meta.env?.VITE_ESCALEPAY_YEARLY_URL || 'https://checkout.escalepay.com/2239201',
+} as const;
+
 interface LandingPageProps {
   onGoToLogin: () => void;
   onGoToRegister: () => void;
@@ -622,8 +627,9 @@ export function LandingPage({
                   }`}
                 >
                   {isHighlight && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-black uppercase tracking-wider shadow-sm">
-                      Mais Escolhido ⭐
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
+                      <AppIcon name="stars" className="text-[12px]" />
+                      <span>Mais Escolhido</span>
                     </div>
                   )}
 
@@ -667,27 +673,36 @@ export function LandingPage({
                   </div>
 
                   <div className="mt-8 pt-4">
-                    <button
-                      className={`w-full h-11 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer ${
-                        monthlyPrice === 0
-                          ? 'bg-surface-container-high hover:bg-surface-container text-on-surface'
-                          : isHighlight
+                    {monthlyPrice === 0 ? (
+                      <button
+                        className="w-full h-11 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer bg-surface-container-high hover:bg-surface-container text-on-surface"
+                        onClick={onGoToRegister}
+                        type="button"
+                      >
+                        Criar Conta Grátis
+                      </button>
+                    ) : (
+                      <a
+                        className={`w-full h-11 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                          isHighlight
                             ? 'bg-primary hover:bg-primary-container text-on-primary shadow-md shadow-primary/25 hover:shadow-lg active:scale-[0.98]'
                             : 'bg-on-surface text-surface hover:opacity-90'
-                      }`}
-                      onClick={() => {
-                        if (monthlyPrice === 0) {
-                          onGoToRegister();
-                        } else if (onSelectPlan) {
-                          onSelectPlan(p.slug === 'business' ? 'business' : 'pro');
-                        } else {
-                          onGoToRegister();
-                        }
-                      }}
-                      type="button"
-                    >
-                      {monthlyPrice === 0 ? 'Criar Conta Grátis' : `Assinar ${p.name}`}
-                    </button>
+                        }`}
+                        href={ESCALEPAY_CHECKOUT_URLS[billingCycle]}
+                        onClick={() => {
+                          if (isAuthenticated && onSelectPlan) {
+                            onSelectPlan(p.slug === 'business' ? 'business' : 'pro');
+                          }
+                        }}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        <AppIcon name="bolt" className="text-[16px]" />
+                        <span>
+                          Assinar {p.name} ({billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})
+                        </span>
+                      </a>
+                    )}
                   </div>
                 </div>
               );
