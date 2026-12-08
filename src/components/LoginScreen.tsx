@@ -1,6 +1,7 @@
 import { AppIcon } from './AppIcon';
 import { useState, type FormEvent } from 'react';
 import { authApi, type AuthResponse } from '../services/api';
+import { formatStructuredAddress, isValidAddressText, MOZAMBIQUE_PROVINCES } from '../utils/address';
 import { isValidEmail, isValidPhoneMZ } from '../utils/finance';
 
 interface LoginScreenProps {
@@ -27,6 +28,7 @@ export function LoginScreen({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [province, setProvince] = useState('');
   const [address, setAddress] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -61,6 +63,7 @@ export function LoginScreen({
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
     const trimmedEmail = email.trim();
+    const trimmedProvince = province.trim();
     const trimmedAddress = address.trim();
 
     if (trimmedName.length < 2) {
@@ -75,8 +78,12 @@ export function LoginScreen({
       setErrorMsg('O e-mail informado não tem um formato válido.');
       return;
     }
-    if (trimmedAddress.length < 3) {
-      setErrorMsg('Informe o seu endereço (ex: Bairro, Cidade).');
+    if (!trimmedProvince) {
+      setErrorMsg('Selecione a sua Província ou Cidade.');
+      return;
+    }
+    if (!isValidAddressText(trimmedAddress)) {
+      setErrorMsg('Informe o seu Bairro ou Rua válido (ex: Bairro Polana, Av. 24 de Julho — mínimo 5 caracteres).');
       return;
     }
     if (password.length < 6) {
@@ -99,7 +106,7 @@ export function LoginScreen({
         name: trimmedName,
         phone: trimmedPhone,
         email: trimmedEmail,
-        address: trimmedAddress,
+        address: formatStructuredAddress(trimmedAddress, trimmedProvince),
         password,
         confirmPassword,
         acceptedTerms,
@@ -315,25 +322,50 @@ export function LoginScreen({
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label
-                  className="text-[12px] font-semibold text-on-surface-variant block"
-                  htmlFor="regAddress"
-                >
-                  Endereço *
-                </label>
-                <div className="relative flex items-center">
-                  <AppIcon name="location_on" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
-                  <input
-                    autoComplete="street-address"
-                    className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-                    id="regAddress"
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Ex: Av. 24 de Julho, Polana, Maputo"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label
+                    className="text-[12px] font-semibold text-on-surface-variant block"
+                    htmlFor="regProvince"
+                  >
+                    Província / Cidade *
+                  </label>
+                  <select
+                    className="w-full h-11 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all cursor-pointer"
+                    id="regProvince"
+                    onChange={(e) => setProvince(e.target.value)}
                     required
-                    type="text"
-                    value={address}
-                  />
+                    value={province}
+                  >
+                    <option value="">Selecione a província...</option>
+                    {MOZAMBIQUE_PROVINCES.map((prov) => (
+                      <option key={prov} value={prov}>
+                        {prov}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    className="text-[12px] font-semibold text-on-surface-variant block"
+                    htmlFor="regAddress"
+                  >
+                    Bairro / Rua *
+                  </label>
+                  <div className="relative flex items-center">
+                    <AppIcon name="location_on" className="absolute left-3 text-outline text-[19px] pointer-events-none" />
+                    <input
+                      autoComplete="street-address"
+                      className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13.5px] placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
+                      id="regAddress"
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Ex: Bairro Polana, Av. 24 de Julho"
+                      required
+                      type="text"
+                      value={address}
+                    />
+                  </div>
                 </div>
               </div>
 

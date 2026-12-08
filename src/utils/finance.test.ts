@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { formatStructuredAddress, isValidAddressText } from './address';
 import {
   buildSimplePDF,
   buildStyledReportCSV,
@@ -676,4 +677,15 @@ test('computeNextRecurrenceDate advances weekly, monthly (clamped), and yearly d
   assert.equal(computeNextRecurrenceDate('2026-01-31', 'monthly'), '2026-02-28');
   assert.equal(computeNextRecurrenceDate('2026-12-04', 'yearly'), '2027-12-04');
   assert.equal(computeNextRecurrenceDate('2026-12-04', 'none'), null);
+});
+
+test('isValidAddressText rejects gibberish like 134d and accepts real addresses', () => {
+  assert.equal(isValidAddressText('134d'), false);
+  assert.equal(isValidAddressText('12345'), false);
+  assert.equal(isValidAddressText('aaaaa'), false);
+  assert.equal(isValidAddressText('Bairro Polana'), true);
+  assert.equal(
+    formatStructuredAddress('Bairro Polana', 'Maputo Cidade'),
+    'Bairro Polana, Maputo Cidade'
+  );
 });

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { ensureDbInitialized, getPool, isDatabaseConfigured } from './db.js';
 import { LoginRateLimiter } from './rateLimit.js';
+import { isValidAddressText } from './src/utils/address.js';
 import { computeTrialDaysRemaining } from './src/utils/trial.js';
 import {
   deleteObject,
@@ -798,8 +799,11 @@ export function createApiApp(): express.Express {
         return;
       }
 
-      if (address.length < 3 || address.length > 200) {
-        res.status(400).json({ error: 'Informe o seu endereço (ex: Bairro, Cidade).' });
+      if (!isValidAddressText(address)) {
+        res.status(400).json({
+          error:
+            'Informe um endereço válido (ex: Bairro Polana, Maputo Cidade), com pelo menos 5 caracteres e letras reais.',
+        });
         return;
       }
 
@@ -1042,8 +1046,11 @@ export function createApiApp(): express.Express {
 
       if (typeof body.address === 'string') {
         const trimmedAddress = body.address.trim();
-        if (trimmedAddress.length < 3 || trimmedAddress.length > 200) {
-          res.status(400).json({ error: 'O endereço deve ter pelo menos 3 caracteres.' });
+        if (!isValidAddressText(trimmedAddress)) {
+          res.status(400).json({
+            error:
+              'Informe um endereço válido (ex: Bairro Polana, Maputo Cidade), com pelo menos 5 caracteres e letras reais.',
+          });
           return;
         }
         target.address = trimmedAddress;

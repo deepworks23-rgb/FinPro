@@ -2,6 +2,7 @@ import { AppIcon } from './AppIcon';
 import { AvatarCropModal } from './AvatarCropModal';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { authApi, backupsApi } from '../services/api';
+import { isValidAddressText } from '../utils/address';
 import type {
   AppScreen,
   CurrencyCode,
@@ -363,8 +364,8 @@ export function ProfileScreen({
       setProfileError('O e-mail informado não é válido.');
       return;
     }
-    if (trimmedAddress.length < 3) {
-      setProfileError('Informe o seu endereço (mínimo 3 caracteres).');
+    if (!isValidAddressText(trimmedAddress)) {
+      setProfileError('Informe um endereço válido (ex: Bairro Polana, Maputo Cidade), com pelo menos 5 caracteres e letras reais.');
       return;
     }
 
