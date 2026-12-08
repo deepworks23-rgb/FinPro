@@ -20,6 +20,7 @@ import { TransactionsScreen } from './components/TransactionsScreen';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
 import { WalletSyncModal } from './components/WalletSyncModal';
 import { ManualScreen } from './components/ManualScreen';
+import { formatStructuredAddress, isValidAddressText, MOZAMBIQUE_PROVINCES } from './utils/address';
 import {
   ContextualTipCard,
   DISMISSED_TIPS_KEY,
@@ -170,6 +171,10 @@ export default function App() {
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
+  const [requiredAddressProvince, setRequiredAddressProvince] = useState('');
+  const [requiredAddressDetail, setRequiredAddressDetail] = useState('');
+  const [requiredAddressError, setRequiredAddressError] = useState<string | null>(null);
+  const [isSavingRequiredAddress, setIsSavingRequiredAddress] = useState(false);
   const [pendingCheckoutCycle, setPendingCheckoutCycle] = useState<'monthly' | 'yearly' | null>(() => {
     try {
       const saved = window.sessionStorage.getItem('fintrack_pending_checkout_cycle');
@@ -1944,6 +1949,129 @@ export default function App() {
         )}
 
         <ConfirmDialog request={confirmRequest} onClose={() => setConfirmRequest(null)} />
+
+        {/* Mandatory Alert Modal for Incomplete/Invalid Address (e.g. legacy "134d") */}
+        {isAuthenticated && currentUser && !currentUser.isAdmin && !isValidAddressText(currentUser.address || '') && (
+          <div
+            aria-labelledby="mandatory-address-title"
+            aria-modal="true"
+            className="fixed inset-0 z-[65] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+            role="dialog"
+          >
+            <div className="w-full max-w-md bg-surface-container-lowest rounded-[10px] p-5 sm:p-6 shadow-2xl border border-amber-300 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-[10px] bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                  <AppIcon name="warning" className="text-[22px]" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    className="text-[16px] font-black text-on-surface"
+                    id="mandatory-address-title"
+                  >
+                    Atualização Obrigatória do Cadastro
+                  </h3>
+                  <p className="text-[12px] text-on-surface-variant mt-0.5 leading-relaxed">
+                    Para continuar a utilizar a sua conta com segurança, preencha os novos campos de localização abaixo.
+                  </p>
+                </div>
+              </div>
+
+              <form
+                className="space-y-3"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const prov = requiredAddressProvince.trim();
+                  const detail = requiredAddressDetail.trim();
+                  if (!prov) {
+                    setRequiredAddressError('Selecione a sua Província ou Cidade.');
+                    return;
+                  }
+                  if (!isValidAddressText(detail)) {
+                    setRequiredAddressError(
+                      'Informe um Bairro ou Rua válido (ex: Bairro Polana, Av. 24 de Julho — mínimo 5 caracteres e letras reais).'
+                    );
+                    return;
+                  }
+                  setRequiredAddressError(null);
+                  setIsSavingRequiredAddress(true);
+                  try {
+                    await handleUpdateProfile({
+                      address: formatStructuredAddress(detail, prov),
+                    });
+                    setRequiredAddressProvince('');
+                    setRequiredAddressDetail('');
+                    showToast('Endereço atualizado com sucesso!');
+                  } catch (err) {
+                    setRequiredAddressError(
+                      err instanceof Error ? err.message : 'Não foi possível guardar o endereço.'
+                    );
+                  } finally {
+                    setIsSavingRequiredAddress(false);
+                  }
+                }}
+              >
+                <div className="space-y-1">
+                  <label
+                    className="text-[12px] font-semibold text-on-surface-variant block"
+                    htmlFor="mandatoryProvince"
+                  >
+                    Província / Cidade *
+                  </label>
+                  <select
+                    className="w-full h-11 px-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] border border-surface-container focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30 cursor-pointer"
+                    id="mandatoryProvince"
+                    onChange={(e) => setRequiredAddressProvince(e.target.value)}
+                    required
+                    value={requiredAddressProvince}
+                  >
+                    <option value="">Selecione a província...</option>
+                    {MOZAMBIQUE_PROVINCES.map((prov) => (
+                      <option key={prov} value={prov}>
+                        {prov}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    className="text-[12px] font-semibold text-on-surface-variant block"
+                    htmlFor="mandatoryAddressDetail"
+                  >
+                    Bairro / Rua *
+                  </label>
+                  <div className="relative flex items-center">
+                    <AppIcon name="location_on" className="absolute left-3 text-outline text-[18px] pointer-events-none" />
+                    <input
+                      autoComplete="street-address"
+                      className="w-full h-11 pl-10 pr-3 rounded-[10px] bg-surface-container-low text-on-surface text-[13px] border border-surface-container placeholder:text-outline focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      id="mandatoryAddressDetail"
+                      onChange={(e) => setRequiredAddressDetail(e.target.value)}
+                      placeholder="Ex: Bairro Polana, Av. 24 de Julho"
+                      required
+                      type="text"
+                      value={requiredAddressDetail}
+                    />
+                  </div>
+                </div>
+
+                {requiredAddressError && (
+                  <div className="p-2.5 rounded-[10px] bg-error-container text-on-error-container text-[11.5px] font-semibold break-words">
+                    {requiredAddressError}
+                  </div>
+                )}
+
+                <button
+                  className="w-full h-11 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[13px] font-bold transition-all shadow-md cursor-pointer disabled:opacity-60"
+                  disabled={isSavingRequiredAddress}
+                  type="submit"
+                >
+                  {isSavingRequiredAddress ? 'A guardar...' : 'Guardar Endereço e Continuar'}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
 
         <PricingModal
           authToken={authToken}
