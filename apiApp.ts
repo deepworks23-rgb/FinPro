@@ -2263,7 +2263,7 @@ export function createApiApp(): express.Express {
     })
   );
 
-  // SaaS Admin: Users & Subscriptions List
+  // SaaS Admin: Users & Subscriptions List (with full registration & safe aggregated usage details)
   app.get(
     '/api/admin/users',
     requireAuth,
@@ -2271,35 +2271,92 @@ export function createApiApp(): express.Express {
     asyncHandler(async (_req, res) => {
       const pool = getPool();
       const rowsRes = await pool.query(
-        `SELECT u.id, u.name, u.phone, u.email, u.is_admin, COALESCE(u.is_suspended, FALSE) AS is_suspended, u.created_at,
+        `SELECT u.id, u.name, u.phone, u.phone_normalized, u.email, u.address,
+                u.is_admin, COALESCE(u.is_suspended, FALSE) AS is_suspended,
+                u.accepted_terms_at, u.created_at, u.updated_at,
+                COALESCE(u.trial_used, FALSE) AS trial_used,
+                u.trial_started_at, u.trial_ended_at,
+                (u.avatar_data_url <> '' OR u.avatar_s3_key <> '') AS has_avatar,
                 COALESCE(s.plan, 'free') AS plan,
                 s.pending_plan,
                 COALESCE(s.status, 'active') AS status,
                 COALESCE(s.payment_method, 'free') AS payment_method,
+                COALESCE(s.payment_phone, '') AS payment_phone,
                 COALESCE(s.payment_reference, '') AS payment_reference,
-                COALESCE(s.billing_cycle, 'monthly') AS billing_cycle
+                COALESCE(s.billing_cycle, 'monthly') AS billing_cycle,
+                COALESCE(s.price_paid, 0) AS price_paid,
+                COALESCE(s.currency, 'MZN') AS sub_currency,
+                s.started_at AS sub_started_at,
+                s.expires_at AS sub_expires_at,
+                COALESCE(w.currency, 'MZN') AS workspace_currency,
+                w.updated_at AS workspace_updated_at,
+                CASE WHEN jsonb_typeof(w.transactions) = 'array' THEN jsonb_array_length(w.transactions) ELSE 0 END AS transactions_count,
+                CASE WHEN jsonb_typeof(w.budgets) = 'array' THEN jsonb_array_length(w.budgets) ELSE 0 END AS budgets_count,
+                CASE WHEN jsonb_typeof(w.goals) = 'array' THEN jsonb_array_length(w.goals) ELSE 0 END AS goals_count,
+                CASE WHEN jsonb_typeof(w.wallets) = 'array' THEN jsonb_array_length(w.wallets) ELSE 0 END AS wallets_count,
+                COALESCE(sess.last_login_ms, 0) AS last_login_ms,
+                COALESCE(sess.active_sessions_count, 0) AS active_sessions_count,
+                COALESCE(bk.backups_count, 0) AS backups_count
          FROM users u
          LEFT JOIN subscriptions s ON u.id = s.user_id
+         LEFT JOIN workspaces w ON u.id = w.user_id
+         LEFT JOIN (
+           SELECT user_id,
+                  MAX(created_at) AS last_login_ms,
+                  COUNT(*) FILTER (WHERE expires_at > (EXTRACT(EPOCH FROM NOW()) * 1000)::BIGINT) AS active_sessions_count
+           FROM sessions
+           GROUP BY user_id
+         ) sess ON u.id = sess.user_id
+         LEFT JOIN (
+           SELECT user_id, COUNT(*) AS backups_count
+           FROM workspace_backups
+           GROUP BY user_id
+         ) bk ON u.id = bk.user_id
          WHERE COALESCE(u.is_admin, FALSE) = FALSE
          ORDER BY u.created_at DESC
          LIMIT 100`
       );
 
-      const users = rowsRes.rows.map((r) => ({
-        id: String(r.id),
-        name: String(r.name),
-        phone: String(r.phone),
-        email: String(r.email ?? ''),
-        isAdmin: Boolean(r.is_admin),
-        isSuspended: Boolean(r.is_suspended),
-        createdAt: new Date(String(r.created_at)).toISOString(),
-        plan: String(r.plan),
-        pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
-        status: String(r.status),
-        paymentMethod: String(r.payment_method),
-        paymentReference: String(r.payment_reference),
-        billingCycle: String(r.billing_cycle),
-      }));
+      const users = rowsRes.rows.map((r) => {
+        const lastLoginMs = Number(r.last_login_ms || 0);
+        return {
+          id: String(r.id),
+          name: String(r.name),
+          phone: String(r.phone),
+          phoneNormalized: String(r.phone_normalized ?? ''),
+          email: String(r.email ?? ''),
+          address: String(r.address ?? ''),
+          isAdmin: Boolean(r.is_admin),
+          isSuspended: Boolean(r.is_suspended),
+          hasAvatar: Boolean(r.has_avatar),
+          acceptedTermsAt: r.accepted_terms_at ? new Date(String(r.accepted_terms_at)).toISOString() : null,
+          createdAt: new Date(String(r.created_at)).toISOString(),
+          updatedAt: r.updated_at ? new Date(String(r.updated_at)).toISOString() : null,
+          lastLoginAt: lastLoginMs > 0 ? new Date(lastLoginMs).toISOString() : null,
+          activeSessionsCount: Number(r.active_sessions_count || 0),
+          trialUsed: Boolean(r.trial_used),
+          trialStartedAt: r.trial_started_at ? new Date(String(r.trial_started_at)).toISOString() : null,
+          trialEndedAt: r.trial_ended_at ? new Date(String(r.trial_ended_at)).toISOString() : null,
+          plan: String(r.plan),
+          pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
+          status: String(r.status),
+          paymentMethod: String(r.payment_method),
+          paymentPhone: String(r.payment_phone ?? ''),
+          paymentReference: String(r.payment_reference),
+          billingCycle: String(r.billing_cycle),
+          pricePaid: Number(r.price_paid || 0),
+          currency: String(r.sub_currency || 'MZN'),
+          startedAt: r.sub_started_at ? new Date(String(r.sub_started_at)).toISOString() : null,
+          expiresAt: r.sub_expires_at ? new Date(String(r.sub_expires_at)).toISOString() : null,
+          workspaceCurrency: String(r.workspace_currency || 'MZN'),
+          workspaceUpdatedAt: r.workspace_updated_at ? new Date(String(r.workspace_updated_at)).toISOString() : null,
+          transactionsCount: Number(r.transactions_count || 0),
+          budgetsCount: Number(r.budgets_count || 0),
+          goalsCount: Number(r.goals_count || 0),
+          walletsCount: Number(r.wallets_count || 0),
+          backupsCount: Number(r.backups_count || 0),
+        };
+      });
 
       res.json({ ok: true, users });
     })

@@ -244,15 +244,38 @@ export interface AdminUserItem {
   id: string;
   name: string;
   phone: string;
+  phoneNormalized?: string;
   email: string;
+  address?: string;
   isAdmin: boolean;
   isSuspended?: boolean;
+  hasAvatar?: boolean;
+  acceptedTermsAt?: string | null;
   createdAt: string;
+  updatedAt?: string | null;
+  lastLoginAt?: string | null;
+  activeSessionsCount?: number;
+  trialUsed?: boolean;
+  trialStartedAt?: string | null;
+  trialEndedAt?: string | null;
   plan: SubscriptionPlan;
+  pendingPlan?: SubscriptionPlan | null;
   status: SubscriptionStatus;
   paymentMethod: string;
+  paymentPhone?: string;
   paymentReference: string;
   billingCycle: 'monthly' | 'yearly';
+  pricePaid?: number;
+  currency?: string;
+  startedAt?: string | null;
+  expiresAt?: string | null;
+  workspaceCurrency?: string;
+  workspaceUpdatedAt?: string | null;
+  transactionsCount?: number;
+  budgetsCount?: number;
+  goalsCount?: number;
+  walletsCount?: number;
+  backupsCount?: number;
 }
 
 export interface AdminSubscriptionItem {

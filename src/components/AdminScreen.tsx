@@ -67,6 +67,7 @@ export function AdminScreen({
   const [ticketSearch, setTicketSearch] = useState('');
 
   // Modais de Gestão (CRUD)
+  const [detailModalUser, setDetailModalUser] = useState<AdminUserItem | null>(null);
   const [resetPwdModalUser, setResetPwdModalUser] = useState<AdminUserItem | null>(null);
   const [newPasswordVal, setNewPasswordVal] = useState('');
   const [isResettingPassword, setIsResettingPassword] = useState(false);
@@ -1352,12 +1353,19 @@ export function AdminScreen({
                       filteredUsers.map((user) => (
                         <tr key={user.id} className="hover:bg-surface-container-low/40">
                           <td className="py-2.5 px-3">
-                            <div className="flex items-center gap-2">
+                            <button
+                              className="flex items-center gap-2 text-left cursor-pointer group"
+                              onClick={() => setDetailModalUser(user)}
+                              title="Ver detalhes completos do cliente"
+                              type="button"
+                            >
                               <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
                                 {getUserInitials(user.name)}
                               </div>
-                              <span className="font-bold text-on-surface">{user.name}</span>
-                            </div>
+                              <span className="font-bold text-on-surface group-hover:text-primary transition-colors">
+                                {user.name}
+                              </span>
+                            </button>
                           </td>
                           <td className="py-2.5 px-3 text-on-surface-variant">{user.phone}</td>
                           <td className="py-2.5 px-3">
@@ -1388,6 +1396,15 @@ export function AdminScreen({
                             </span>
                           </td>
                           <td className="py-2.5 px-3 text-right space-x-1.5">
+                            <button
+                              className="px-2 py-1 rounded-[10px] bg-primary-fixed text-primary text-[10.5px] font-bold hover:opacity-90 cursor-pointer align-middle inline-flex items-center gap-1"
+                              onClick={() => setDetailModalUser(user)}
+                              title="Ver todos os detalhes do cadastro e conta"
+                              type="button"
+                            >
+                              <AppIcon name="visibility" className="text-[13px]" />
+                              <span>Detalhes</span>
+                            </button>
                             <a
                               className="inline-flex items-center justify-center w-7 h-7 rounded-[10px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors align-middle"
                               href={`https://wa.me/${user.phone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(user.name)},%20contacto%20do%20FinTrack.`}
@@ -2382,6 +2399,158 @@ export function AdminScreen({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: DETALHES COMPLETOS DO CLIENTE */}
+      {detailModalUser && (
+        <div
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          role="dialog"
+        >
+          <div className="w-full max-w-2xl bg-surface-container-lowest p-5 sm:p-6 rounded-[10px] shadow-2xl border border-surface-container space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-[10px] bg-primary-fixed text-primary font-black text-[14px] flex items-center justify-center shrink-0">
+                  {getUserInitials(detailModalUser.name)}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-[16px] font-black text-on-surface truncate">
+                      {detailModalUser.name}
+                    </h3>
+                    <span
+                      className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
+                        detailModalUser.isSuspended
+                          ? 'bg-error-container text-on-error-container'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {detailModalUser.isSuspended ? 'Suspenso' : 'Ativo'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-[10px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
+                      {detailModalUser.plan} ({detailModalUser.status})
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
+                    ID: {detailModalUser.id}
+                  </p>
+                </div>
+              </div>
+              <button
+                aria-label="Fechar"
+                className="w-8 h-8 rounded-[10px] bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface cursor-pointer shrink-0"
+                onClick={() => setDetailModalUser(null)}
+                type="button"
+              >
+                <AppIcon name="close" className="text-[18px]" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+              {/* Bloco 1: Cadastro */}
+              <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                  <AppIcon name="person" className="text-[14px]" />
+                  <span>Dados do Cadastro</span>
+                </div>
+                <div className="space-y-1.5 text-[11.5px]">
+                  <p><span className="text-on-surface-variant">E-mail:</span> <strong className="text-on-surface break-all">{detailModalUser.email || 'Não informado'}</strong></p>
+                  <p><span className="text-on-surface-variant">Telemóvel:</span> <strong className="text-on-surface">{detailModalUser.phone}</strong></p>
+                  <p><span className="text-on-surface-variant">Endereço / Cidade:</span> <strong className="text-on-surface">{detailModalUser.address || 'Não informado'}</strong></p>
+                  <p><span className="text-on-surface-variant">Registado em:</span> <strong className="text-on-surface">{new Date(detailModalUser.createdAt).toLocaleString('pt-MZ')}</strong></p>
+                  <p><span className="text-on-surface-variant">Termos aceites em:</span> <strong className="text-on-surface">{detailModalUser.acceptedTermsAt ? new Date(detailModalUser.acceptedTermsAt).toLocaleString('pt-MZ') : '—'}</strong></p>
+                  <p><span className="text-on-surface-variant">Último login:</span> <strong className="text-on-surface">{detailModalUser.lastLoginAt ? new Date(detailModalUser.lastLoginAt).toLocaleString('pt-MZ') : 'Sem registo'}</strong></p>
+                  <p><span className="text-on-surface-variant">Sessões ativas:</span> <strong className="text-on-surface">{detailModalUser.activeSessionsCount ?? 0}</strong> · <span className="text-on-surface-variant">Foto:</span> <strong className="text-on-surface">{detailModalUser.hasAvatar ? 'Sim' : 'Não'}</strong></p>
+                </div>
+              </div>
+
+              {/* Bloco 2: Plano & Teste 7 Dias */}
+              <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                  <AppIcon name="verified" className="text-[14px]" />
+                  <span>Plano, Pagamento & Teste</span>
+                </div>
+                <div className="space-y-1.5 text-[11.5px]">
+                  <p><span className="text-on-surface-variant">Plano / Ciclo:</span> <strong className="text-on-surface uppercase">{detailModalUser.plan}</strong> ({detailModalUser.billingCycle === 'yearly' ? 'Anual' : 'Mensal'})</p>
+                  <p><span className="text-on-surface-variant">Estado:</span> <strong className="text-on-surface">{detailModalUser.status}</strong>{detailModalUser.pendingPlan ? ` (Pendente: ${detailModalUser.pendingPlan})` : ''}</p>
+                  <p><span className="text-on-surface-variant">Método / Valor:</span> <strong className="text-on-surface">{detailModalUser.paymentMethod}</strong> · <strong>{detailModalUser.pricePaid ?? 0} {detailModalUser.currency || 'MZN'}</strong></p>
+                  <p><span className="text-on-surface-variant">Referência:</span> <strong className="font-mono text-on-surface">{detailModalUser.paymentReference || '—'}</strong></p>
+                  <p><span className="text-on-surface-variant">Validade do plano:</span> <strong className="text-on-surface">{detailModalUser.expiresAt ? new Date(detailModalUser.expiresAt).toLocaleString('pt-MZ') : '—'}</strong></p>
+                  <p><span className="text-on-surface-variant">Teste 7 dias usado:</span> <strong className="text-on-surface">{detailModalUser.trialUsed ? 'Sim' : 'Não'}</strong></p>
+                  <p><span className="text-on-surface-variant">Período do teste:</span> <strong className="text-on-surface">{detailModalUser.trialStartedAt ? `${new Date(detailModalUser.trialStartedAt).toLocaleDateString('pt-MZ')} → ${detailModalUser.trialEndedAt ? new Date(detailModalUser.trialEndedAt).toLocaleDateString('pt-MZ') : '—'}` : '—'}</strong></p>
+                </div>
+              </div>
+            </div>
+
+            {/* Bloco 3: Contadores Seguros de Uso */}
+            <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                  <AppIcon name="info" className="text-[14px]" />
+                  <span>Uso da Plataforma (apenas contadores, sem valores privados)</span>
+                </div>
+                <span className="text-[10.5px] text-on-surface-variant">
+                  Moeda: <strong>{detailModalUser.workspaceCurrency || 'MZN'}</strong>
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                <div className="p-2 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                  <span className="block text-[16px] font-black text-on-surface">{detailModalUser.transactionsCount ?? 0}</span>
+                  <span className="text-[10.5px] text-on-surface-variant">Lançamentos</span>
+                </div>
+                <div className="p-2 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                  <span className="block text-[16px] font-black text-on-surface">{detailModalUser.walletsCount ?? 0}</span>
+                  <span className="text-[10.5px] text-on-surface-variant">Carteiras</span>
+                </div>
+                <div className="p-2 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                  <span className="block text-[16px] font-black text-on-surface">{detailModalUser.budgetsCount ?? 0}</span>
+                  <span className="text-[10.5px] text-on-surface-variant">Orçamentos</span>
+                </div>
+                <div className="p-2 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                  <span className="block text-[16px] font-black text-on-surface">{detailModalUser.goalsCount ?? 0}</span>
+                  <span className="text-[10.5px] text-on-surface-variant">Metas</span>
+                </div>
+                <div className="p-2 rounded-[10px] bg-surface-container-lowest border border-surface-container col-span-2 sm:col-span-1">
+                  <span className="block text-[16px] font-black text-on-surface">{detailModalUser.backupsCount ?? 0}</span>
+                  <span className="text-[10.5px] text-on-surface-variant">Backups</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-container">
+              <div className="flex items-center gap-2">
+                <a
+                  className="h-9 px-3 rounded-[10px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 text-[11.5px] font-bold inline-flex items-center gap-1.5"
+                  href={`https://wa.me/${detailModalUser.phone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(detailModalUser.name)},%20contacto%20do%20FinTrack.`}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <AppIcon name="chat" className="text-[14px]" />
+                  <span>WhatsApp</span>
+                </a>
+                <button
+                  className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold cursor-pointer"
+                  onClick={() => {
+                    const target = detailModalUser;
+                    setDetailModalUser(null);
+                    setResetPwdModalUser(target);
+                  }}
+                  type="button"
+                >
+                  Alterar Senha
+                </button>
+              </div>
+              <button
+                className="h-9 px-4 rounded-[10px] bg-primary text-on-primary text-[11.5px] font-bold cursor-pointer"
+                onClick={() => setDetailModalUser(null)}
+                type="button"
+              >
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
       )}
