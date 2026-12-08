@@ -170,6 +170,14 @@ export default function App() {
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
   const [pricingModalOpen, setPricingModalOpen] = useState(false);
+  const [pendingCheckoutCycle, setPendingCheckoutCycle] = useState<'monthly' | 'yearly' | null>(() => {
+    try {
+      const saved = window.sessionStorage.getItem('fintrack_pending_checkout_cycle');
+      return saved === 'monthly' || saved === 'yearly' ? saved : null;
+    } catch {
+      return null;
+    }
+  });
 
   // Manual & Contextual Tips State
   const [manualSectionId, setManualSectionId] = useState<string | null>(null);
@@ -602,7 +610,28 @@ export default function App() {
       setScreen(targetScreen);
       syncBrowserPath(targetScreen, true);
 
-      if (mode === 'register') {
+      let queuedCycle: 'monthly' | 'yearly' | null = pendingCheckoutCycle;
+      if (!queuedCycle) {
+        try {
+          const saved = window.sessionStorage.getItem('fintrack_pending_checkout_cycle');
+          if (saved === 'monthly' || saved === 'yearly') {
+            queuedCycle = saved;
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      if (!auth.user.isAdmin && queuedCycle) {
+        try {
+          window.sessionStorage.removeItem('fintrack_pending_checkout_cycle');
+        } catch {
+          // Ignore storage errors
+        }
+        setPendingCheckoutCycle(queuedCycle);
+        setPricingModalOpen(true);
+        showToast('Conta pronta! Conclua a ativação do plano FinPro Pessoal.');
+      } else if (mode === 'register') {
         showToast(`Bem-vindo(a), ${auth.user.name.split(' ')[0]}!`);
       } else if (auth.user.isAdmin) {
         showToast('Bem-vindo ao Painel de Administração SaaS!');
@@ -610,7 +639,7 @@ export default function App() {
         showToast('Sessão iniciada com sucesso!');
       }
     },
-    [applyWorkspace, showToast]
+    [applyWorkspace, pendingCheckoutCycle, showToast]
   );
 
   const handleLogout = useCallback(async () => {
@@ -1304,12 +1333,19 @@ export default function App() {
           onGoToLogin={() => navigateTo('login')}
           onGoToManual={() => navigateTo('manual')}
           onGoToRegister={() => navigateTo('login')}
-          onSelectPlan={() => {
+          onSelectPlan={(_plan, cycle) => {
+            const chosenCycle = cycle ?? 'monthly';
+            setPendingCheckoutCycle(chosenCycle);
             if (isAuthenticated) {
               setPricingModalOpen(true);
             } else {
+              try {
+                window.sessionStorage.setItem('fintrack_pending_checkout_cycle', chosenCycle);
+              } catch {
+                // Ignore storage errors
+              }
+              showToast('Crie ou entre na sua conta primeiro para associarmos o pagamento ao seu perfil.');
               navigateTo('login');
-              setPricingModalOpen(true);
             }
           }}
         />
@@ -1318,8 +1354,12 @@ export default function App() {
           currency={currency}
           currentSubscription={subscription}
           hasUsedTrial={isTrialExpired}
+          initialBillingCycle={pendingCheckoutCycle ?? 'monthly'}
           isOpen={pricingModalOpen}
-          onClose={() => setPricingModalOpen(false)}
+          onClose={() => {
+            setPricingModalOpen(false);
+            setPendingCheckoutCycle(null);
+          }}
           onNotify={showToast}
         />
         {toastMsg && (
@@ -1910,8 +1950,12 @@ export default function App() {
           currentSubscription={subscription}
           currency={currency}
           hasUsedTrial={isTrialExpired}
+          initialBillingCycle={pendingCheckoutCycle ?? 'monthly'}
           isOpen={pricingModalOpen}
-          onClose={() => setPricingModalOpen(false)}
+          onClose={() => {
+            setPricingModalOpen(false);
+            setPendingCheckoutCycle(null);
+          }}
           onNotify={showToast}
           onSubscriptionUpdated={(updated) => setSubscription(updated)}
         />

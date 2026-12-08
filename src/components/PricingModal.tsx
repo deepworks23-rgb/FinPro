@@ -19,6 +19,7 @@ interface PricingModalProps {
   currentSubscription?: UserSubscription | null;
   authToken?: string | null;
   currency: CurrencyCode;
+  initialBillingCycle?: 'monthly' | 'yearly';
   onSubscriptionUpdated?: (updated: UserSubscription) => void;
   onNotify?: (msg: string) => void;
   hasUsedTrial?: boolean;
@@ -30,6 +31,7 @@ export function PricingModal({
   currentSubscription,
   authToken,
   currency: _currency,
+  initialBillingCycle = 'monthly',
   onSubscriptionUpdated,
   onNotify,
   hasUsedTrial,
@@ -44,9 +46,11 @@ export function PricingModal({
   const renewalBaselineExpiryRef = useRef<string | null>(null);
   const wasRenewalRef = useRef(false);
 
-  // Reset transient modal state when closed
+  // Sync initial billing cycle when opened and reset transient state when closed
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      setBillingCycle(initialBillingCycle);
+    } else {
       setConfirmCancel(false);
       setErrorMsg(null);
       setAwaitingEscalePay(false);
@@ -54,7 +58,7 @@ export function PricingModal({
       renewalBaselineExpiryRef.current = null;
       wasRenewalRef.current = false;
     }
-  }, [isOpen]);
+  }, [isOpen, initialBillingCycle]);
 
   // Poll subscription status while waiting for EscalePay webhook confirmation
   useEffect(() => {

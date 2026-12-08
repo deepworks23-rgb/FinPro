@@ -4,16 +4,11 @@ import { useEffect, useState } from 'react';
 import type { SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
 import { publicApi } from '../services/api';
 
-const ESCALEPAY_CHECKOUT_URLS = {
-  monthly: import.meta.env?.VITE_ESCALEPAY_MONTHLY_URL || 'https://checkout.escalepay.com/1678466',
-  yearly: import.meta.env?.VITE_ESCALEPAY_YEARLY_URL || 'https://checkout.escalepay.com/2239201',
-} as const;
-
 interface LandingPageProps {
   onGoToLogin: () => void;
   onGoToRegister: () => void;
   onGoToManual?: () => void;
-  onSelectPlan?: (plan: SubscriptionPlan) => void;
+  onSelectPlan?: (plan: SubscriptionPlan, billingCycle?: 'monthly' | 'yearly') => void;
   isAuthenticated?: boolean;
   onGoToDashboard?: () => void;
 }
@@ -682,26 +677,28 @@ export function LandingPage({
                         Criar Conta Grátis
                       </button>
                     ) : (
-                      <a
+                      <button
                         className={`w-full h-11 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                           isHighlight
                             ? 'bg-primary hover:bg-primary-container text-on-primary shadow-md shadow-primary/25 hover:shadow-lg active:scale-[0.98]'
                             : 'bg-on-surface text-surface hover:opacity-90'
                         }`}
-                        href={ESCALEPAY_CHECKOUT_URLS[billingCycle]}
                         onClick={() => {
-                          if (isAuthenticated && onSelectPlan) {
-                            onSelectPlan(p.slug === 'business' ? 'business' : 'pro');
+                          if (onSelectPlan) {
+                            onSelectPlan(p.slug === 'business' ? 'business' : 'pro', billingCycle);
+                          } else {
+                            onGoToRegister();
                           }
                         }}
-                        rel="noopener noreferrer"
-                        target="_blank"
+                        type="button"
                       >
                         <AppIcon name="bolt" className="text-[16px]" />
                         <span>
-                          Assinar {p.name} ({billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})
+                          {isAuthenticated
+                            ? `Assinar ${p.name} (${billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})`
+                            : `Criar Conta e Assinar (${billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})`}
                         </span>
-                      </a>
+                      </button>
                     )}
                   </div>
                 </div>
