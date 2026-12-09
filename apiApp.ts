@@ -151,6 +151,7 @@ interface StoredWorkspace {
   goals: unknown[];
   wallets: unknown[];
   debts: unknown[];
+  notes: unknown[];
   customCategories: CustomCategoriesShape;
   currency: 'MZN' | 'USD';
   isBalanceHidden: boolean;
@@ -199,6 +200,7 @@ function createEmptyWorkspace(): StoredWorkspace {
     goals: [],
     wallets: [],
     debts: [],
+    notes: [],
     customCategories: { income: [], expense: [] },
     currency: 'MZN',
     isBalanceHidden: false,
@@ -243,6 +245,7 @@ function rowToWorkspace(row: Record<string, unknown>): StoredWorkspace {
     goals: Array.isArray(row.goals) ? row.goals : [],
     wallets: Array.isArray(row.wallets) ? row.wallets : [],
     debts: Array.isArray(row.debts) ? row.debts : [],
+    notes: Array.isArray(row.notes) ? row.notes : [],
     customCategories: sanitizeCustomCategories(row.custom_categories),
     currency: row.currency === 'USD' ? 'USD' : 'MZN',
     isBalanceHidden: Boolean(row.is_balance_hidden),
@@ -504,8 +507,8 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   const empty = createEmptyWorkspace();
   await pool.query(
     `INSERT INTO workspaces (
-      user_id, transactions, budgets, goals, wallets, debts, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7::jsonb, $8, $9, $10::jsonb, $11::jsonb, $12)
+      user_id, transactions, budgets, goals, wallets, debts, notes, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7::jsonb, $8::jsonb, $9, $10, $11::jsonb, $12::jsonb, $13)
     ON CONFLICT (user_id) DO NOTHING`,
     [
       userId,
@@ -514,6 +517,7 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
       JSON.stringify(empty.goals),
       JSON.stringify(empty.wallets),
       JSON.stringify(empty.debts),
+      JSON.stringify(empty.notes),
       JSON.stringify(empty.customCategories),
       empty.currency,
       empty.isBalanceHidden,
@@ -524,7 +528,7 @@ async function ensureWorkspace(userId: string): Promise<StoredWorkspace> {
   );
 
   const res = await pool.query(
-    `SELECT user_id, transactions, budgets, goals, wallets, debts, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+    `SELECT user_id, transactions, budgets, goals, wallets, debts, notes, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
      FROM workspaces
      WHERE user_id = $1`,
     [userId]
@@ -1206,6 +1210,7 @@ export function createApiApp(): express.Express {
         goals: Array.isArray(body.goals) ? body.goals : existing.goals,
         wallets: Array.isArray(body.wallets) ? body.wallets : existing.wallets,
         debts: Array.isArray(body.debts) ? body.debts : existing.debts,
+        notes: Array.isArray(body.notes) ? body.notes : existing.notes,
         customCategories: body.customCategories
           ? sanitizeCustomCategories(body.customCategories)
           : existing.customCategories,
@@ -1277,14 +1282,15 @@ export function createApiApp(): express.Express {
 
       await getPool().query(
         `INSERT INTO workspaces (
-          user_id, transactions, budgets, goals, wallets, debts, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
-        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7::jsonb, $8, $9, $10::jsonb, $11::jsonb, $12)
+          user_id, transactions, budgets, goals, wallets, debts, notes, custom_categories, currency, is_balance_hidden, alert_settings, read_alert_signatures, updated_at
+        ) VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7::jsonb, $8::jsonb, $9, $10, $11::jsonb, $12::jsonb, $13)
         ON CONFLICT (user_id) DO UPDATE SET
           transactions = EXCLUDED.transactions,
           budgets = EXCLUDED.budgets,
           goals = EXCLUDED.goals,
           wallets = EXCLUDED.wallets,
           debts = EXCLUDED.debts,
+          notes = EXCLUDED.notes,
           custom_categories = EXCLUDED.custom_categories,
           currency = EXCLUDED.currency,
           is_balance_hidden = EXCLUDED.is_balance_hidden,
@@ -1298,6 +1304,7 @@ export function createApiApp(): express.Express {
           JSON.stringify(nextWorkspace.goals),
           JSON.stringify(nextWorkspace.wallets),
           JSON.stringify(nextWorkspace.debts),
+          JSON.stringify(nextWorkspace.notes),
           JSON.stringify(nextWorkspace.customCategories),
           nextWorkspace.currency,
           nextWorkspace.isBalanceHidden,
@@ -1333,19 +1340,21 @@ export function createApiApp(): express.Express {
              goals = $3::jsonb,
              wallets = $4::jsonb,
              debts = $5::jsonb,
-             custom_categories = $6::jsonb,
-             currency = $7,
-             is_balance_hidden = $8,
-             alert_settings = $9::jsonb,
-             read_alert_signatures = $10::jsonb,
-             updated_at = $11
-         WHERE user_id = $12`,
+             notes = $6::jsonb,
+             custom_categories = $7::jsonb,
+             currency = $8,
+             is_balance_hidden = $9,
+             alert_settings = $10::jsonb,
+             read_alert_signatures = $11::jsonb,
+             updated_at = $12
+         WHERE user_id = $13`,
         [
           JSON.stringify(empty.transactions),
           JSON.stringify(empty.budgets),
           JSON.stringify(empty.goals),
           JSON.stringify(empty.wallets),
           JSON.stringify(empty.debts),
+          JSON.stringify(empty.notes),
           JSON.stringify(empty.customCategories),
           empty.currency,
           empty.isBalanceHidden,
@@ -1606,6 +1615,7 @@ export function createApiApp(): express.Express {
         goals: Array.isArray(snap.goals) ? snap.goals : [],
         wallets: Array.isArray(snap.wallets) ? snap.wallets : [],
         debts: Array.isArray(snap.debts) ? snap.debts : [],
+        notes: Array.isArray(snap.notes) ? snap.notes : [],
         customCategories: sanitizeCustomCategories(snap.customCategories),
         currency: snap.currency === 'USD' ? 'USD' : 'MZN',
         isBalanceHidden: Boolean(snap.isBalanceHidden),
@@ -1626,12 +1636,13 @@ export function createApiApp(): express.Express {
              goals = $4::jsonb,
              wallets = $5::jsonb,
              debts = $6::jsonb,
-             custom_categories = $7::jsonb,
-             currency = $8,
-             is_balance_hidden = $9,
-             alert_settings = $10::jsonb,
-             read_alert_signatures = $11::jsonb,
-             updated_at = $12
+             notes = $7::jsonb,
+             custom_categories = $8::jsonb,
+             currency = $9,
+             is_balance_hidden = $10,
+             alert_settings = $11::jsonb,
+             read_alert_signatures = $12::jsonb,
+             updated_at = $13
          WHERE user_id = $1`,
         [
           user.id,
@@ -1640,6 +1651,7 @@ export function createApiApp(): express.Express {
           JSON.stringify(restored.goals),
           JSON.stringify(restored.wallets),
           JSON.stringify(restored.debts),
+          JSON.stringify(restored.notes),
           JSON.stringify(restored.customCategories),
           restored.currency,
           restored.isBalanceHidden,
@@ -1678,6 +1690,7 @@ export function createApiApp(): express.Express {
         goals: raw.goals,
         wallets: Array.isArray(raw.wallets) ? raw.wallets : [],
         debts: Array.isArray(raw.debts) ? raw.debts : [],
+        notes: Array.isArray(raw.notes) ? raw.notes : [],
         customCategories: sanitizeCustomCategories(raw.customCategories),
         currency: raw.currency === 'USD' ? 'USD' : 'MZN',
         isBalanceHidden: Boolean(raw.isBalanceHidden),
@@ -1700,12 +1713,13 @@ export function createApiApp(): express.Express {
              goals = $4::jsonb,
              wallets = $5::jsonb,
              debts = $6::jsonb,
-             custom_categories = $7::jsonb,
-             currency = $8,
-             is_balance_hidden = $9,
-             alert_settings = $10::jsonb,
-             read_alert_signatures = $11::jsonb,
-             updated_at = $12
+             notes = $7::jsonb,
+             custom_categories = $8::jsonb,
+             currency = $9,
+             is_balance_hidden = $10,
+             alert_settings = $11::jsonb,
+             read_alert_signatures = $12::jsonb,
+             updated_at = $13
          WHERE user_id = $1`,
         [
           user.id,
@@ -1714,6 +1728,7 @@ export function createApiApp(): express.Express {
           JSON.stringify(restored.goals),
           JSON.stringify(restored.wallets),
           JSON.stringify(restored.debts),
+          JSON.stringify(restored.notes),
           JSON.stringify(restored.customCategories),
           restored.currency,
           restored.isBalanceHidden,

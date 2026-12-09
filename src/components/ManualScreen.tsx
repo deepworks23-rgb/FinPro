@@ -241,6 +241,11 @@ const MANUAL_SECTIONS: ManualSection[] = [
         detail:
           '• Exportar PDF: gera um relatório visual com cabeçalho institucional FinTrack, resumo de Entradas, Saídas, Saldo Líquido, tabela detalhada e carimbo de emissão.\n• Exportar CSV: gera folha de cálculo estruturada pronta para abrir no Microsoft Excel ou Google Sheets.',
       },
+      {
+        title: 'Bloco de Notas & Listas de Compras',
+        detail:
+          'No menu Notas & Listas (ou no botão rápido Notas do Painel Geral), crie checklists de compras com preço estimado por item, marque o que já colocou no carrinho e clique em "Lançar como Despesa" para registar o total diretamente na sua carteira. Também pode guardar notas rápidas fixadas no topo.',
+      },
     ],
     screenshot: {
       src: '/manual/06-relatorios.png',

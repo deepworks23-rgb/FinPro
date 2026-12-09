@@ -28,6 +28,9 @@ export function pathToScreen(pathname: string): AppScreen {
   if (cleanPath === '/app/orcamentos' || cleanPath === '/app/metas') {
     return 'orcamentos';
   }
+  if (cleanPath === '/app/notas' || cleanPath === '/app/listas') {
+    return 'notas';
+  }
   if (cleanPath === '/app/relatorios' || cleanPath === '/app/relatorio') {
     return 'relatorios';
   }
@@ -59,6 +62,8 @@ export function screenToPath(screen: AppScreen): string {
       return '/app/extrato';
     case 'orcamentos':
       return '/app/orcamentos';
+    case 'notas':
+      return '/app/notas';
     case 'relatorios':
       return '/app/relatorios';
     case 'perfil':

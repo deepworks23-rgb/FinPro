@@ -8,6 +8,7 @@ export type AppScreen =
   | 'dashboard-inicio'
   | 'transacoes'
   | 'orcamentos'
+  | 'notas'
   | 'relatorios'
   | 'perfil'
   | 'admin'
@@ -71,12 +72,36 @@ export interface DebtItem {
   createdAt: string;
 }
 
+export interface ShoppingListItem {
+  id: string;
+  name: string;
+  quantity: string;
+  estimatedPrice: number;
+  checked: boolean;
+}
+
+export type NoteColorTag = 'default' | 'emerald' | 'amber' | 'sky';
+
+export interface UserNoteItem {
+  id: string;
+  kind: 'shopping' | 'note';
+  title: string;
+  content: string;
+  items: ShoppingListItem[];
+  pinned: boolean;
+  color: NoteColorTag;
+  convertedTxId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface UserWorkspacePayload {
   transactions: Transaction[];
   budgets: BudgetCategory[];
   goals: FinancialGoal[];
   wallets?: MobileWallet[];
   debts?: DebtItem[];
+  notes?: UserNoteItem[];
   customCategories?: CustomCategories;
   currency: CurrencyCode;
   isBalanceHidden: boolean;

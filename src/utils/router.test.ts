@@ -23,6 +23,7 @@ test('router maps paths to screens correctly', () => {
   assert.equal(pathToScreen('/app/extrato'), 'transacoes');
   assert.equal(pathToScreen('/app/transacoes'), 'transacoes');
   assert.equal(pathToScreen('/app/orcamentos'), 'orcamentos');
+  assert.equal(pathToScreen('/app/notas'), 'notas');
   assert.equal(pathToScreen('/app/relatorios'), 'relatorios');
   assert.equal(pathToScreen('/app/perfil'), 'perfil');
 
@@ -43,6 +44,7 @@ test('router maps screens to clean browser paths correctly', () => {
   assert.equal(screenToPath('dashboard-inicio'), '/app');
   assert.equal(screenToPath('transacoes'), '/app/extrato');
   assert.equal(screenToPath('orcamentos'), '/app/orcamentos');
+  assert.equal(screenToPath('notas'), '/app/notas');
   assert.equal(screenToPath('relatorios'), '/app/relatorios');
   assert.equal(screenToPath('perfil'), '/app/perfil');
 });

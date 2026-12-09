@@ -35,6 +35,7 @@ const SCREEN_TITLES: Record<AppScreen, string> = {
   'dashboard-inicio': 'Painel Geral',
   transacoes: 'Extrato de Transações',
   orcamentos: 'Metas e Orçamentos',
+  notas: 'Notas & Listas',
   relatorios: 'Relatórios Financeiros',
   perfil: 'Meu Perfil',
   admin: 'Painel Administrativo SaaS',

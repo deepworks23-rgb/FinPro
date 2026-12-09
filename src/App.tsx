@@ -22,6 +22,7 @@ import { TransactionsScreen } from './components/TransactionsScreen';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
 import { WalletSyncModal } from './components/WalletSyncModal';
 import { ManualScreen } from './components/ManualScreen';
+import { NotesScreen } from './components/NotesScreen';
 import { formatStructuredAddress, isValidAddressText, MOZAMBIQUE_PROVINCES } from './utils/address';
 import {
   ContextualTipCard,
@@ -47,6 +48,7 @@ import type {
   Transaction,
   TransactionStatus,
   TransactionType,
+  UserNoteItem,
   UserProfile,
   UserSubscription,
   UserWorkspacePayload,
@@ -150,6 +152,7 @@ export default function App() {
   const [goals, setGoals] = useState<FinancialGoal[]>([]);
   const [wallets, setWallets] = useState<MobileWallet[]>([]);
   const [debts, setDebts] = useState<DebtItem[]>([]);
+  const [notes, setNotes] = useState<UserNoteItem[]>([]);
   const [customCategories, setCustomCategories] = useState<CustomCategories>({
     income: [],
     expense: [],
@@ -258,6 +261,7 @@ export default function App() {
     setGoals(Array.isArray(ws.goals) ? ws.goals : []);
     setWallets(Array.isArray(ws.wallets) ? ws.wallets : []);
     setDebts(Array.isArray(ws.debts) ? ws.debts : []);
+    setNotes(Array.isArray(ws.notes) ? ws.notes : []);
     setCustomCategories({
       income: Array.isArray(ws.customCategories?.income) ? ws.customCategories.income : [],
       expense: Array.isArray(ws.customCategories?.expense) ? ws.customCategories.expense : [],
@@ -288,6 +292,7 @@ export default function App() {
       goals,
       wallets,
       debts,
+      notes,
       customCategories,
       currency,
       isBalanceHidden,
@@ -312,6 +317,7 @@ export default function App() {
     goals,
     wallets,
     debts,
+    notes,
     customCategories,
     currency,
     isBalanceHidden,
@@ -728,6 +734,7 @@ export default function App() {
     setGoals([]);
     setWallets([]);
     setDebts([]);
+    setNotes([]);
     setCustomCategories({ income: [], expense: [] });
     setCurrency('MZN');
     setIsBalanceHidden(false);
@@ -1922,6 +1929,64 @@ export default function App() {
               onPayDebtInstallment={handlePayDebtInstallment}
               onRequestConfirm={requestConfirm}
               onUpdateBudget={handleUpdateBudget}
+            />
+          )}
+
+          {isAuthenticated && activeScreen === 'notas' && (
+            <NotesScreen
+              currency={currency}
+              expenseCategories={customCategories.expense}
+              notes={notes}
+              onAddNote={(draft) => {
+                const nowIso = new Date().toISOString();
+                const created: UserNoteItem = {
+                  ...draft,
+                  id: makeEntityId('note'),
+                  createdAt: nowIso,
+                  updatedAt: nowIso,
+                };
+                setNotes((prev) => [created, ...prev]);
+                showToast(
+                  draft.kind === 'shopping'
+                    ? 'Lista de compras criada!'
+                    : 'Nota guardada!'
+                );
+              }}
+              onConvertListToExpense={(note, amount, account, category) => {
+                const txId = makeEntityId('tx');
+                const newTx: Transaction = {
+                  id: txId,
+                  type: 'expense',
+                  description: `Compras: ${note.title}`,
+                  amount,
+                  category,
+                  date: toLocalISODate(new Date()),
+                  account,
+                  status: 'completed',
+                  notes: `Gerado a partir da lista (${note.items.length} itens)`,
+                };
+                setTransactions((prev) => [newTx, ...prev]);
+                setNotes((prev) =>
+                  prev.map((n) =>
+                    n.id === note.id
+                      ? { ...n, convertedTxId: txId, updatedAt: new Date().toISOString() }
+                      : n
+                  )
+                );
+                showToast(`Despesa de ${formatMoney(amount, currency)} lançada em ${account}!`);
+              }}
+              onDeleteNote={(id) => {
+                setNotes((prev) => prev.filter((n) => n.id !== id));
+                showToast('Registo removido.');
+              }}
+              onUpdateNote={(id, patch) => {
+                setNotes((prev) =>
+                  prev.map((n) =>
+                    n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n
+                  )
+                );
+              }}
+              wallets={wallets}
             />
           )}
 

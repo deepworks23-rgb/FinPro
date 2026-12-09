@@ -47,6 +47,7 @@ export function Sidebar({
     { screen: 'dashboard-inicio', label: 'Painel Geral', icon: 'dashboard' },
     { screen: 'transacoes', label: 'Extrato & Transações', icon: 'receipt_long' },
     { screen: 'orcamentos', label: 'Metas & Orçamentos', icon: 'pie_chart' },
+    { screen: 'notas', label: 'Notas & Listas', icon: 'sticky_note' },
     { screen: 'relatorios', label: 'Relatórios & Análise', icon: 'analytics' },
     { screen: 'perfil', label: 'Meu Perfil & Conta', icon: 'person' },
   ];
