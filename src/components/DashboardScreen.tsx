@@ -335,29 +335,16 @@ export function DashboardScreen({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenWalletSync && (
             <button
-              className="h-8 px-2.5 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
-              onClick={() => onNavigate('notas')}
+              className="h-8 px-3 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
+              onClick={onOpenWalletSync}
               type="button"
             >
-              <AppIcon name="sticky_note" className="text-[15px] text-primary" />
-              <span>Notas</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold uppercase leading-none">
-                Novo
-              </span>
+              <AppIcon name="sms" className="text-[15px]" />
+              <span>Sincronizar SMS</span>
             </button>
-            {onOpenWalletSync && (
-              <button
-                className="h-8 px-3 rounded-[10px] bg-primary text-on-primary hover:bg-primary-container text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-xs"
-                onClick={onOpenWalletSync}
-                type="button"
-              >
-                <AppIcon name="sms" className="text-[15px]" />
-                <span>Sincronizar SMS</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
 
         {wallets.length > 0 ? (
