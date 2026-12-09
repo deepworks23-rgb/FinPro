@@ -3,8 +3,10 @@ import type {
   AdminOverviewStats,
   AdminSubscriptionItem,
   AdminUserItem,
+  PlatformSettings,
   SubscriptionPlanItem,
   SubscriptionResponse,
+  SupportMessageItem,
   SupportTicket,
   UserProfile,
   UserSubscription,
@@ -432,11 +434,79 @@ export const adminApi = {
       method: 'DELETE',
       token,
     }),
+
+  getSettings: (token: string) =>
+    apiRequest<{ ok: boolean; settings: PlatformSettings }>('/api/admin/settings', {
+      method: 'GET',
+      token,
+    }),
+
+  updateSettings: (token: string, data: Partial<PlatformSettings>) =>
+    apiRequest<{ ok: boolean; message: string; settings: PlatformSettings }>('/api/admin/settings', {
+      method: 'PUT',
+      token,
+      body: data,
+    }),
+
+  getMessages: (token: string, recipientId?: string) =>
+    apiRequest<{ ok: boolean; messages: SupportMessageItem[] }>(
+      recipientId ? `/api/admin/messages?recipientId=${encodeURIComponent(recipientId)}` : '/api/admin/messages',
+      { method: 'GET', token }
+    ),
+
+  markMessagesRead: (token: string, recipientId: string) =>
+    apiRequest<{ ok: boolean }>('/api/admin/messages/read', {
+      method: 'POST',
+      token,
+      body: { recipientId },
+    }),
+
+  sendMessage: (
+    token: string,
+    data: {
+      target: 'individual' | 'all' | 'trialing' | 'expiring_soon' | 'pro';
+      recipientId?: string;
+      category?: string;
+      title?: string;
+      body: string;
+    }
+  ) =>
+    apiRequest<{ ok: boolean; sentCount: number; message: string }>('/api/admin/messages/send', {
+      method: 'POST',
+      token,
+      body: data,
+    }),
+};
+
+export const messagesApi = {
+  list: (token: string) =>
+    apiRequest<{ ok: boolean; messages: SupportMessageItem[]; unreadCount: number }>('/api/messages', {
+      method: 'GET',
+      token,
+    }),
+
+  send: (token: string, data: { body: string; title?: string; category?: string }) =>
+    apiRequest<{ ok: boolean; message: SupportMessageItem }>('/api/messages', {
+      method: 'POST',
+      token,
+      body: data,
+    }),
+
+  markRead: (token: string) =>
+    apiRequest<{ ok: boolean }>('/api/messages/read', {
+      method: 'POST',
+      token,
+    }),
 };
 
 export const publicApi = {
   getPlans: () =>
     apiRequest<{ ok: boolean; plans: SubscriptionPlanItem[] }>('/api/public/plans', {
+      method: 'GET',
+    }),
+
+  getSettings: () =>
+    apiRequest<{ ok: boolean; settings: PlatformSettings }>('/api/public/settings', {
       method: 'GET',
     }),
 };

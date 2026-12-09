@@ -1,7 +1,8 @@
 import { AppIcon } from './AppIcon';
+import { FestiveBadge } from './FestiveEffects';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import type { SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
+import type { PlatformSettings, SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
 import { publicApi } from '../services/api';
 
 interface LandingPageProps {
@@ -11,6 +12,7 @@ interface LandingPageProps {
   onSelectPlan?: (plan: SubscriptionPlan, billingCycle?: 'monthly' | 'yearly') => void;
   isAuthenticated?: boolean;
   onGoToDashboard?: () => void;
+  platformSettings?: PlatformSettings | null;
 }
 
 export function LandingPage({
@@ -20,6 +22,7 @@ export function LandingPage({
   onSelectPlan,
   isAuthenticated = false,
   onGoToDashboard,
+  platformSettings,
 }: LandingPageProps) {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -607,8 +610,16 @@ export function LandingPage({
                   },
                 ]
             ).map((p) => {
-              const monthlyPrice = Number(p.priceMonthly);
-              const yearlyMonthlyEquiv = Math.round(Number(p.priceYearly) / 12);
+              const isPromoActive = Boolean(platformSettings?.promoActive) && p.slug === 'pro';
+              const baseMonthly = Number(p.priceMonthly);
+              const baseYearly = Number(p.priceYearly);
+              const monthlyPrice = isPromoActive
+                ? Number(platformSettings?.promoMonthlyPrice || 149)
+                : baseMonthly;
+              const yearlyTotal = isPromoActive
+                ? Number(platformSettings?.promoYearlyPrice || 1599)
+                : baseYearly;
+              const yearlyMonthlyEquiv = Math.round(yearlyTotal / 12);
               const priceDisplay = billingCycle === 'monthly' ? monthlyPrice : yearlyMonthlyEquiv;
               const isHighlight = p.isPopular;
 
@@ -624,28 +635,38 @@ export function LandingPage({
                   {isHighlight && (
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-[10px] bg-primary text-on-primary text-[11px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <AppIcon name="stars" className="text-[12px]" />
-                      <span>Mais Escolhido</span>
+                      <span>{isPromoActive ? platformSettings?.promoBadge || 'Black Friday' : 'Mais Escolhido'}</span>
                     </div>
                   )}
 
                   <div>
-                    <span
-                      className={`text-[14px] font-bold block mb-1 ${
-                        isHighlight ? 'text-primary' : 'text-on-surface'
-                      }`}
-                    >
-                      {p.name}
-                    </span>
-                    <div className="flex items-baseline gap-1 my-3">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        className={`text-[14px] font-bold block ${
+                          isHighlight ? 'text-primary' : 'text-on-surface'
+                        }`}
+                      >
+                        {p.name}
+                      </span>
+                      {platformSettings?.festiveThemeEnabled && p.slug === 'pro' && (
+                        <FestiveBadge label="Boas Festas" />
+                      )}
+                    </div>
+                    <div className="flex items-baseline gap-1.5 flex-wrap my-3">
+                      {isPromoActive && (
+                        <span className="text-[16px] font-bold text-on-surface-variant line-through">
+                          {billingCycle === 'monthly' ? baseMonthly : baseYearly.toLocaleString('pt-MZ')} MT
+                        </span>
+                      )}
                       <span className="text-[36px] font-black text-on-surface">
                         {priceDisplay}
                       </span>
                       <span className="text-[13px] font-bold text-on-surface-variant">
                         {p.slug === 'free' ? 'MT / 7 dias' : 'MT / mês'}
                       </span>
-                      {billingCycle === 'yearly' && Number(p.priceYearly) > 0 && (
+                      {billingCycle === 'yearly' && yearlyTotal > 0 && (
                         <span className="text-[11px] text-secondary font-bold block ml-1">
-                          ({Number(p.priceYearly).toLocaleString('pt-MZ')} MT / ano)
+                          ({yearlyTotal.toLocaleString('pt-MZ')} MT / ano)
                         </span>
                       )}
                     </div>
@@ -695,8 +716,8 @@ export function LandingPage({
                         <AppIcon name="bolt" className="text-[16px]" />
                         <span>
                           {isAuthenticated
-                            ? `Assinar ${p.name} (${billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})`
-                            : `Criar Conta e Assinar (${billingCycle === 'monthly' ? '199 MT/mês' : '2.149 MT/ano'})`}
+                            ? `Assinar ${p.name} (${billingCycle === 'monthly' ? `${monthlyPrice} MT/mês` : `${yearlyTotal.toLocaleString('pt-MZ')} MT/ano`})`
+                            : `Criar Conta e Assinar (${billingCycle === 'monthly' ? `${monthlyPrice} MT/mês` : `${yearlyTotal.toLocaleString('pt-MZ')} MT/ano`})`}
                         </span>
                       </button>
                     )}

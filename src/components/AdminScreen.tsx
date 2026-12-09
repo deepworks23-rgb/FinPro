@@ -6,8 +6,10 @@ import type {
   AdminSubscriptionItem,
   AdminUserItem,
   CurrencyCode,
+  PlatformSettings,
   SubscriptionPlan,
   SubscriptionPlanItem,
+  SupportMessageItem,
   SupportTicket,
   UserProfile,
 } from '../types/finance';
@@ -80,7 +82,32 @@ export function AdminScreen({
   const [isPublishingAnn, setIsPublishingAnn] = useState(false);
 
   // Sub-abas de Configurações
-  const [settingsSubTab, setSettingsSubTab] = useState<'plans' | 'users' | 'infra'>('plans');
+  const [settingsSubTab, setSettingsSubTab] = useState<'plans' | 'campaigns' | 'users' | 'infra'>('plans');
+
+  // Comunicação em Tempo Real (Suporte)
+  const [adminMessages, setAdminMessages] = useState<SupportMessageItem[]>([]);
+  const [msgTarget, setMsgTarget] = useState<'individual' | 'all' | 'trialing' | 'expiring_soon' | 'pro'>('individual');
+  const [msgUserId, setMsgUserId] = useState('');
+  const [msgCategory, setMsgCategory] = useState<'boas_vindas' | 'vencimento' | 'promocao' | 'suporte' | 'geral'>('geral');
+  const [msgTitle, setMsgTitle] = useState('');
+  const [msgBody, setMsgBody] = useState('');
+  const [isSendingMsg, setIsSendingMsg] = useState(false);
+
+  // Configurações Black Friday & Natal
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings>({
+    festiveThemeEnabled: true,
+    promoActive: false,
+    promoBadge: 'Black Friday',
+    promoTitle: 'Oferta Especial Black Friday',
+    promoMonthlyPrice: 149,
+    promoYearlyPrice: 1599,
+    promoMonthlyUrl: 'https://checkout.escalepay.com/6570575',
+    promoYearlyUrl: 'https://checkout.escalepay.com/9532687',
+    promoMonthlyProductId: '6570575',
+    promoYearlyProductId: '9532687',
+    promoEndsAt: null,
+  });
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
 
   // Modal de Criar Administrador
   const [createAdminModalOpen, setCreateAdminModalOpen] = useState(false);
@@ -111,13 +138,15 @@ export function AdminScreen({
     else setIsLiveSyncing(true);
     setErrorMsg(null);
     try {
-      const [overviewRes, usersRes, subscriptionsRes, plansRes, ticketsRes, annRes] = await Promise.all([
+      const [overviewRes, usersRes, subscriptionsRes, plansRes, ticketsRes, annRes, msgsRes, settingsRes] = await Promise.all([
         adminApi.getOverview(authToken).catch(() => ({ ok: false, stats: null })),
         adminApi.getUsers(authToken).catch(() => ({ ok: false, users: [] })),
         adminApi.getSubscriptions(authToken).catch(() => ({ ok: false, subscriptions: [] })),
         adminApi.getPlans(authToken).catch(() => ({ ok: false, plans: [] })),
         adminApi.getTickets(authToken).catch(() => ({ ok: false, tickets: [] })),
         adminApi.getAnnouncements(authToken).catch(() => ({ ok: false, announcements: [] })),
+        adminApi.getMessages(authToken).catch(() => ({ ok: false, messages: [] })),
+        adminApi.getSettings(authToken).catch(() => ({ ok: false, settings: null })),
       ]);
 
       if (overviewRes.stats) setStats(overviewRes.stats);
@@ -126,6 +155,8 @@ export function AdminScreen({
       if (Array.isArray(plansRes.plans)) setPlans(plansRes.plans);
       if (Array.isArray(ticketsRes.tickets)) setTickets(ticketsRes.tickets);
       if (Array.isArray(annRes.announcements)) setAnnouncements(annRes.announcements);
+      if (Array.isArray(msgsRes.messages)) setAdminMessages(msgsRes.messages);
+      if (settingsRes.settings) setPlatformSettings(settingsRes.settings);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Falha ao sincronizar dados da base de dados.');
     } finally {
@@ -1337,6 +1368,7 @@ export function AdminScreen({
                       <th className="py-2.5 px-3">Cliente</th>
                       <th className="py-2.5 px-3">Contacto</th>
                       <th className="py-2.5 px-3">Plano Atual</th>
+                      <th className="py-2.5 px-3">Dias Restantes</th>
                       <th className="py-2.5 px-3">Alterar Plano</th>
                       <th className="py-2.5 px-3">Estado</th>
                       <th className="py-2.5 px-3 text-right">Ações</th>
@@ -1374,6 +1406,29 @@ export function AdminScreen({
                             </span>
                           </td>
                           <td className="py-2.5 px-3">
+                            {typeof user.daysRemaining === 'number' ? (
+                              <span
+                                className={`px-2 py-0.5 rounded-[10px] text-[10.5px] font-bold ${
+                                  user.daysRemaining === 0
+                                    ? 'bg-rose-100 text-rose-800'
+                                    : user.daysRemaining <= 3
+                                      ? 'bg-amber-100 text-amber-900'
+                                      : user.plan === 'pro'
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-primary-fixed text-primary'
+                                }`}
+                              >
+                                {user.daysRemaining === 0
+                                  ? 'Expirado'
+                                  : user.daysRemaining === 1
+                                    ? 'Resta 1 dia'
+                                    : `Restam ${user.daysRemaining} dias`}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-on-surface-variant">—</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3">
                             <select
                               className="h-7 px-2 rounded-[10px] bg-surface-container text-on-surface text-[10.5px] font-bold cursor-pointer disabled:opacity-50"
                               disabled={updatingUserId === user.id}
@@ -1404,6 +1459,19 @@ export function AdminScreen({
                             >
                               <AppIcon name="visibility" className="text-[13px]" />
                               <span>Detalhes</span>
+                            </button>
+                            <button
+                              className="px-2 py-1 rounded-[10px] bg-secondary-container text-secondary text-[10.5px] font-bold hover:opacity-90 cursor-pointer align-middle inline-flex items-center gap-1"
+                              onClick={() => {
+                                setMsgTarget('individual');
+                                setMsgUserId(user.id);
+                                setActiveTab('support');
+                              }}
+                              title="Enviar mensagem no chat do app"
+                              type="button"
+                            >
+                              <AppIcon name="chat" className="text-[13px]" />
+                              <span>Mensagem</span>
                             </button>
                             <a
                               className="inline-flex items-center justify-center w-7 h-7 rounded-[10px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors align-middle"
@@ -1800,7 +1868,234 @@ export function AdminScreen({
 
           {/* TAB 7: SUPORTE & HELPDESK */}
           {activeTab === 'support' && (
-            <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4 animate-fade-in">
+            <div className="space-y-4 animate-fade-in">
+              {/* Comunicação Direta & Coletiva em Tempo Real */}
+              <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-[18px] font-black text-on-surface tracking-tight">
+                      Comunicação em Tempo Real (Individual & Coletiva)
+                    </h2>
+                    <p className="text-[11.5px] text-on-surface-variant">
+                      Envie mensagens diretas, boas-vindas, alertas de vencimento ou promoções diretamente no app do cliente.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      className="px-2.5 py-1 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-[11px] font-bold text-on-surface cursor-pointer"
+                      onClick={() => {
+                        setMsgCategory('boas_vindas');
+                        setMsgTitle('Bem-vindo ao FinTrack!');
+                        setMsgBody('Olá! Seja muito bem-vindo(a) ao FinTrack. Aproveite os seus 7 dias grátis para organizar todas as suas carteiras M-Pesa, e-Mola e metas. Qualquer dúvida, responda por aqui!');
+                      }}
+                      type="button"
+                    >
+                      + Boas-vindas
+                    </button>
+                    <button
+                      className="px-2.5 py-1 rounded-[10px] bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900 cursor-pointer"
+                      onClick={() => {
+                        setMsgCategory('vencimento');
+                        setMsgTitle('Aviso de Vencimento Antecipado');
+                        setMsgBody('O seu período atual no FinTrack está quase a terminar. Renove ou ative o FinPro Pessoal diretamente no botão Planos para continuar sem interrupções!');
+                      }}
+                      type="button"
+                    >
+                      + Aviso Vencimento
+                    </button>
+                    <button
+                      className="px-2.5 py-1 rounded-[10px] bg-rose-100 hover:bg-rose-200 text-[11px] font-bold text-rose-800 cursor-pointer"
+                      onClick={() => {
+                        setMsgCategory('promocao');
+                        setMsgTitle('Campanha Especial Black Friday');
+                        setMsgBody('Aproveite a nossa campanha promocional com desconto especial nos planos Mensal e Anual! Abra a opção Planos no app para garantir o preço promocional.');
+                      }}
+                      type="button"
+                    >
+                      + Promoção
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Formulário de Envio */}
+                  <form
+                    className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-3"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (msgTarget === 'individual' && !msgUserId) {
+                        onNotify('Selecione o utilizador destinatário.');
+                        return;
+                      }
+                      if (msgBody.trim().length < 2) {
+                        onNotify('Escreva uma mensagem válida.');
+                        return;
+                      }
+                      setIsSendingMsg(true);
+                      try {
+                        const res = await adminApi.sendMessage(authToken, {
+                          target: msgTarget,
+                          recipientId: msgTarget === 'individual' ? msgUserId : undefined,
+                          category: msgCategory,
+                          title: msgTitle.trim(),
+                          body: msgBody.trim(),
+                        });
+                        onNotify(res.message);
+                        setMsgBody('');
+                        await loadData(true);
+                      } catch (err) {
+                        onNotify(err instanceof Error ? err.message : 'Erro ao enviar mensagem.');
+                      } finally {
+                        setIsSendingMsg(false);
+                      }
+                    }}
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                          Público-alvo
+                        </label>
+                        <select
+                          className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
+                          onChange={(e) => setMsgTarget(e.target.value as any)}
+                          value={msgTarget}
+                        >
+                          <option value="individual">Individual (1 Utilizador)</option>
+                          <option value="all">Coletiva: Todos os Utilizadores</option>
+                          <option value="trialing">Coletiva: Em Teste Gratuito</option>
+                          <option value="expiring_soon">Coletiva: A Expirar (≤ 3 dias)</option>
+                          <option value="pro">Coletiva: Apenas Plano Pro</option>
+                        </select>
+                      </div>
+
+                      {msgTarget === 'individual' ? (
+                        <div>
+                          <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                            Selecionar Cliente
+                          </label>
+                          <select
+                            className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
+                            onChange={(e) => setMsgUserId(e.target.value)}
+                            value={msgUserId}
+                          >
+                            <option value="">Escolha um cliente...</option>
+                            {users.map((u) => (
+                              <option key={u.id} value={u.id}>
+                                {u.name} ({u.phone})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                            Categoria
+                          </label>
+                          <select
+                            className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
+                            onChange={(e) => setMsgCategory(e.target.value as any)}
+                            value={msgCategory}
+                          >
+                            <option value="geral">Comunicado Geral</option>
+                            <option value="boas_vindas">Boas-vindas</option>
+                            <option value="vencimento">Alerta de Vencimento</option>
+                            <option value="promocao">Promoção / Marketing</option>
+                            <option value="suporte">Suporte</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    <input
+                      className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] text-on-surface placeholder:text-outline"
+                      onChange={(e) => setMsgTitle(e.target.value)}
+                      placeholder="Título da mensagem (ex: Boas-vindas ao FinTrack)"
+                      type="text"
+                      value={msgTitle}
+                    />
+                    <textarea
+                      className="w-full p-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] text-on-surface placeholder:text-outline min-h-[86px]"
+                      onChange={(e) => setMsgBody(e.target.value)}
+                      placeholder="Escreva a mensagem que aparecerá em tempo real no app..."
+                      required
+                      value={msgBody}
+                    />
+                    <button
+                      className="w-full h-10 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-bold cursor-pointer disabled:opacity-60"
+                      disabled={isSendingMsg}
+                      type="submit"
+                    >
+                      {isSendingMsg
+                        ? 'A enviar...'
+                        : msgTarget === 'individual'
+                          ? 'Enviar Mensagem Individual'
+                          : 'Disparar Mensagem Coletiva'}
+                    </button>
+                  </form>
+
+                  {/* Histórico Recente de Mensagens */}
+                  <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[310px]">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[12px] font-bold text-on-surface">
+                        Histórico de Mensagens ({adminMessages.length})
+                      </span>
+                      <button
+                        className="text-[11px] font-bold text-primary cursor-pointer hover:underline"
+                        onClick={() => loadData(true)}
+                        type="button"
+                      >
+                        Atualizar
+                      </button>
+                    </div>
+                    <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+                      {adminMessages.length === 0 ? (
+                        <p className="text-[11.5px] text-on-surface-variant text-center py-8">
+                          Nenhuma mensagem enviada ou recebida ainda.
+                        </p>
+                      ) : (
+                        adminMessages.slice(0, 30).map((m) => (
+                          <div
+                            key={m.id}
+                            className={`p-2.5 rounded-[10px] border text-[11.5px] space-y-1 ${
+                              m.senderRole === 'user'
+                                ? 'bg-amber-50 border-amber-200'
+                                : 'bg-surface-container-lowest border-surface-container'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-on-surface">
+                                {m.senderRole === 'user'
+                                  ? `Cliente: ${m.userName || m.senderName}`
+                                  : `Admin → ${m.userName || 'Cliente'}`}
+                              </span>
+                              <span className="text-[10px] text-on-surface-variant">
+                                {new Date(m.createdAt).toLocaleString('pt-MZ')}
+                              </span>
+                            </div>
+                            {m.title && <p className="font-bold text-[11px] text-primary">{m.title}</p>}
+                            <p className="text-on-surface-variant break-words">{m.body}</p>
+                            {m.senderRole === 'user' && (
+                              <button
+                                className="text-[10.5px] font-bold text-primary hover:underline cursor-pointer"
+                                onClick={() => {
+                                  setMsgTarget('individual');
+                                  setMsgUserId(m.userId);
+                                  setMsgTitle(`Re: ${m.title || 'Atendimento FinTrack'}`);
+                                }}
+                                type="button"
+                              >
+                                Responder a {m.userName || 'este cliente'}
+                              </button>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-[18px] font-black text-on-surface tracking-tight">
@@ -1936,6 +2231,7 @@ export function AdminScreen({
                 )}
               </div>
             </div>
+            </div>
           )}
 
           {/* TAB 8: CONFIGURAÇÕES (CRUD de Planos, Gestão de Utilizadores Administradores & Infraestrutura) */}
@@ -1989,6 +2285,17 @@ export function AdminScreen({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setSettingsSubTab('campaigns')}
+                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-bold transition-all cursor-pointer ${
+                    settingsSubTab === 'campaigns'
+                      ? 'bg-surface-container-lowest text-primary shadow-xs'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  Black Friday & Natal
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSettingsSubTab('users')}
                   className={`px-3 py-1.5 rounded-[10px] text-[12px] font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                     settingsSubTab === 'users'
@@ -2011,6 +2318,163 @@ export function AdminScreen({
                   Infraestrutura Cloud
                 </button>
               </div>
+
+              {/* SUB-ABA 2: CAMPANHA BLACK FRIDAY & TEMA FESTIVO (NATAL) */}
+              {settingsSubTab === 'campaigns' && (
+                <form
+                  className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container space-y-4 max-w-2xl"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setIsSavingSettings(true);
+                    try {
+                      const res = await adminApi.updateSettings(authToken, platformSettings);
+                      if (res.settings) setPlatformSettings(res.settings);
+                      onNotify(res.message);
+                    } catch (err) {
+                      onNotify(err instanceof Error ? err.message : 'Falha ao guardar campanha.');
+                    } finally {
+                      setIsSavingSettings(false);
+                    }
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                    <div>
+                      <span className="text-[13px] font-bold text-on-surface block">
+                        Efeitos de Natal / Quadra Festiva
+                      </span>
+                      <span className="text-[11px] text-on-surface-variant">
+                        Exibe neve suave em SVG e selo Boas Festas na página pública e no app.
+                      </span>
+                    </div>
+                    <input
+                      checked={platformSettings.festiveThemeEnabled}
+                      className="w-5 h-5 accent-primary cursor-pointer"
+                      onChange={(e) =>
+                        setPlatformSettings((s) => ({ ...s, festiveThemeEnabled: e.target.checked }))
+                      }
+                      type="checkbox"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-[10px] bg-surface-container-lowest border border-surface-container">
+                    <div>
+                      <span className="text-[13px] font-bold text-on-surface block">
+                        Ativar Promoção / Black Friday nos Planos
+                      </span>
+                      <span className="text-[11px] text-on-surface-variant">
+                        Mostra o preço antigo riscado e aplica o preço/link promocional na EscalePay.
+                      </span>
+                    </div>
+                    <input
+                      checked={platformSettings.promoActive}
+                      className="w-5 h-5 accent-primary cursor-pointer"
+                      onChange={(e) =>
+                        setPlatformSettings((s) => ({ ...s, promoActive: e.target.checked }))
+                      }
+                      type="checkbox"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Etiqueta da Campanha
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({ ...s, promoBadge: e.target.value }))
+                        }
+                        type="text"
+                        value={platformSettings.promoBadge}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Título da Promoção
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({ ...s, promoTitle: e.target.value }))
+                        }
+                        type="text"
+                        value={platformSettings.promoTitle}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Preço Promo Mensal (MT)
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        min={1}
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({
+                            ...s,
+                            promoMonthlyPrice: Number(e.target.value) || 149,
+                          }))
+                        }
+                        type="number"
+                        value={platformSettings.promoMonthlyPrice}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Preço Promo Anual (MT)
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        min={1}
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({
+                            ...s,
+                            promoYearlyPrice: Number(e.target.value) || 1599,
+                          }))
+                        }
+                        type="number"
+                        value={platformSettings.promoYearlyPrice}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Link EscalePay Promo Mensal
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({ ...s, promoMonthlyUrl: e.target.value }))
+                        }
+                        placeholder="https://checkout.escalepay.com/..."
+                        type="url"
+                        value={platformSettings.promoMonthlyUrl}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                        Link EscalePay Promo Anual
+                      </label>
+                      <input
+                        className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px]"
+                        onChange={(e) =>
+                          setPlatformSettings((s) => ({ ...s, promoYearlyUrl: e.target.value }))
+                        }
+                        placeholder="https://checkout.escalepay.com/..."
+                        type="url"
+                        value={platformSettings.promoYearlyUrl}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-bold cursor-pointer disabled:opacity-60"
+                    disabled={isSavingSettings}
+                    type="submit"
+                  >
+                    {isSavingSettings ? 'A guardar...' : 'Guardar Campanha & Tema Festivo'}
+                  </button>
+                </form>
+              )}
 
               {/* SUB-ABA 1: PLANOS DE SUBSCRIÇÃO */}
               {settingsSubTab === 'plans' && (

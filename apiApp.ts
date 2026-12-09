@@ -2130,13 +2130,20 @@ export function createApiApp(): express.Express {
 
       if (isActivation) {
         const existingSub = await ensureSubscription(matchedUserId);
+        const settingsRes = await pool.query(
+          `SELECT promo_yearly_product_id, promo_monthly_price, promo_yearly_price
+           FROM platform_settings WHERE id = 'default' LIMIT 1`
+        );
+        const settingsRow = settingsRes.rows[0];
         const yearlyProductId = (process.env.ESCALEPAY_YEARLY_PRODUCT_ID ?? '2239201').trim();
+        const promoYearlyProductId = String(settingsRow?.promo_yearly_product_id ?? '').trim();
         const intervalHint = String(
           data.billing_cycle ?? data.interval ?? product.interval ?? ''
         ).toLowerCase();
         const billingCycle: 'monthly' | 'yearly' =
           (yearlyProductId && productId === yearlyProductId) ||
-          amount >= 2000 ||
+          (promoYearlyProductId && productId === promoYearlyProductId) ||
+          amount >= 1500 ||
           intervalHint.includes('year') ||
           intervalHint.includes('anual')
             ? 'yearly'
@@ -2324,8 +2331,10 @@ export function createApiApp(): express.Express {
          LIMIT 100`
       );
 
+      const nowMs = Date.now();
       const users = rowsRes.rows.map((r) => {
         const lastLoginMs = Number(r.last_login_ms || 0);
+        const expiresAtIso = r.sub_expires_at ? new Date(String(r.sub_expires_at)).toISOString() : null;
         return {
           id: String(r.id),
           name: String(r.name),
@@ -2354,7 +2363,8 @@ export function createApiApp(): express.Express {
           pricePaid: Number(r.price_paid || 0),
           currency: String(r.sub_currency || 'MZN'),
           startedAt: r.sub_started_at ? new Date(String(r.sub_started_at)).toISOString() : null,
-          expiresAt: r.sub_expires_at ? new Date(String(r.sub_expires_at)).toISOString() : null,
+          expiresAt: expiresAtIso,
+          daysRemaining: expiresAtIso ? computeTrialDaysRemaining(expiresAtIso, nowMs) : null,
           workspaceCurrency: String(r.workspace_currency || 'MZN'),
           workspaceUpdatedAt: r.workspace_updated_at ? new Date(String(r.workspace_updated_at)).toISOString() : null,
           transactionsCount: Number(r.transactions_count || 0),
@@ -2702,6 +2712,408 @@ export function createApiApp(): express.Express {
           severity: String(r.severity),
           createdAt: new Date(String(r.created_at)).toISOString(),
         })),
+      });
+    })
+  );
+
+  // Public Platform Settings (Festive theme & Black Friday / Promo configuration)
+  app.get(
+    '/api/public/settings',
+    asyncHandler(async (_req, res) => {
+      const pool = getPool();
+      const sRes = await pool.query(`SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1`);
+      const row = sRes.rows[0];
+      const promoEndsAt = row?.promo_ends_at ? new Date(String(row.promo_ends_at)).toISOString() : null;
+      const isPromoExpired = Boolean(promoEndsAt && new Date(promoEndsAt).getTime() <= Date.now());
+      res.json({
+        ok: true,
+        settings: {
+          festiveThemeEnabled: row ? Boolean(row.festive_theme_enabled) : true,
+          promoActive: Boolean(row?.promo_active) && !isPromoExpired,
+          promoBadge: String(row?.promo_badge ?? 'Black Friday'),
+          promoTitle: String(row?.promo_title ?? 'Oferta Especial Black Friday'),
+          promoMonthlyPrice: Number(row?.promo_monthly_price ?? 149),
+          promoYearlyPrice: Number(row?.promo_yearly_price ?? 1599),
+          promoMonthlyUrl: String(row?.promo_monthly_url ?? ''),
+          promoYearlyUrl: String(row?.promo_yearly_url ?? ''),
+          promoMonthlyProductId: String(row?.promo_monthly_product_id ?? ''),
+          promoYearlyProductId: String(row?.promo_yearly_product_id ?? ''),
+          promoEndsAt,
+        },
+      });
+    })
+  );
+
+  // SaaS Admin: Platform Settings (Get & Update Festive/Black Friday)
+  app.get(
+    '/api/admin/settings',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      const pool = getPool();
+      await pool.query(
+        `INSERT INTO platform_settings (id, festive_theme_enabled, promo_active)
+         VALUES ('default', TRUE, FALSE)
+         ON CONFLICT (id) DO NOTHING`
+      );
+      const sRes = await pool.query(`SELECT * FROM platform_settings WHERE id = 'default' LIMIT 1`);
+      const row = sRes.rows[0];
+      res.json({
+        ok: true,
+        settings: {
+          festiveThemeEnabled: Boolean(row.festive_theme_enabled),
+          promoActive: Boolean(row.promo_active),
+          promoBadge: String(row.promo_badge ?? 'Black Friday'),
+          promoTitle: String(row.promo_title ?? 'Oferta Especial Black Friday'),
+          promoMonthlyPrice: Number(row.promo_monthly_price ?? 149),
+          promoYearlyPrice: Number(row.promo_yearly_price ?? 1599),
+          promoMonthlyUrl: String(row.promo_monthly_url ?? ''),
+          promoYearlyUrl: String(row.promo_yearly_url ?? ''),
+          promoMonthlyProductId: String(row.promo_monthly_product_id ?? ''),
+          promoYearlyProductId: String(row.promo_yearly_product_id ?? ''),
+          promoEndsAt: row.promo_ends_at ? new Date(String(row.promo_ends_at)).toISOString() : null,
+        },
+      });
+    })
+  );
+
+  app.put(
+    '/api/admin/settings',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const pool = getPool();
+      const body = (req.body || {}) as Record<string, unknown>;
+      const festiveThemeEnabled = Boolean(body.festiveThemeEnabled);
+      const promoActive = Boolean(body.promoActive);
+      const promoBadge = String(body.promoBadge ?? 'Black Friday').trim().slice(0, 40) || 'Black Friday';
+      const promoTitle =
+        String(body.promoTitle ?? 'Oferta Especial Black Friday').trim().slice(0, 120) ||
+        'Oferta Especial Black Friday';
+      const promoMonthlyPrice = Math.max(1, Number(body.promoMonthlyPrice ?? 149) || 149);
+      const promoYearlyPrice = Math.max(1, Number(body.promoYearlyPrice ?? 1599) || 1599);
+      const promoMonthlyUrl = String(body.promoMonthlyUrl ?? '').trim().slice(0, 300);
+      const promoYearlyUrl = String(body.promoYearlyUrl ?? '').trim().slice(0, 300);
+      const extractProductId = (url: string, explicit: unknown): string => {
+        const exp = String(explicit ?? '').trim();
+        if (exp) return exp;
+        const m = url.match(/checkout\.escalepay\.com\/([A-Za-z0-9_-]+)/);
+        return m ? m[1] : '';
+      };
+      const promoMonthlyProductId = extractProductId(promoMonthlyUrl, body.promoMonthlyProductId);
+      const promoYearlyProductId = extractProductId(promoYearlyUrl, body.promoYearlyProductId);
+      const promoEndsAtRaw = typeof body.promoEndsAt === 'string' && body.promoEndsAt.trim()
+        ? new Date(body.promoEndsAt.trim())
+        : null;
+      const promoEndsAt = promoEndsAtRaw && !Number.isNaN(promoEndsAtRaw.getTime())
+        ? promoEndsAtRaw.toISOString()
+        : null;
+
+      await pool.query(
+        `INSERT INTO platform_settings (
+           id, festive_theme_enabled, promo_active, promo_badge, promo_title,
+           promo_monthly_price, promo_yearly_price, promo_monthly_url, promo_yearly_url,
+           promo_monthly_product_id, promo_yearly_product_id, promo_ends_at, updated_at
+         )
+         VALUES ('default', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+         ON CONFLICT (id) DO UPDATE SET
+           festive_theme_enabled = EXCLUDED.festive_theme_enabled,
+           promo_active = EXCLUDED.promo_active,
+           promo_badge = EXCLUDED.promo_badge,
+           promo_title = EXCLUDED.promo_title,
+           promo_monthly_price = EXCLUDED.promo_monthly_price,
+           promo_yearly_price = EXCLUDED.promo_yearly_price,
+           promo_monthly_url = EXCLUDED.promo_monthly_url,
+           promo_yearly_url = EXCLUDED.promo_yearly_url,
+           promo_monthly_product_id = EXCLUDED.promo_monthly_product_id,
+           promo_yearly_product_id = EXCLUDED.promo_yearly_product_id,
+           promo_ends_at = EXCLUDED.promo_ends_at,
+           updated_at = NOW()`,
+        [
+          festiveThemeEnabled,
+          promoActive,
+          promoBadge,
+          promoTitle,
+          promoMonthlyPrice,
+          promoYearlyPrice,
+          promoMonthlyUrl,
+          promoYearlyUrl,
+          promoMonthlyProductId,
+          promoYearlyProductId,
+          promoEndsAt,
+        ]
+      );
+
+      res.json({
+        ok: true,
+        message: 'Configurações da campanha e tema atualizadas!',
+        settings: {
+          festiveThemeEnabled,
+          promoActive,
+          promoBadge,
+          promoTitle,
+          promoMonthlyPrice,
+          promoYearlyPrice,
+          promoMonthlyUrl,
+          promoYearlyUrl,
+          promoMonthlyProductId,
+          promoYearlyProductId,
+          promoEndsAt,
+        },
+      });
+    })
+  );
+
+  // Client Real-Time Support Messages (Inbox & Reply, strictly scoped to req.authUser)
+  app.get(
+    '/api/messages',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      const pool = getPool();
+      const rowsRes = await pool.query(
+        `SELECT id, user_id, sender_role, sender_name, category, title, body,
+                is_read_by_user, is_read_by_admin, created_at
+         FROM support_messages
+         WHERE user_id = $1
+         ORDER BY created_at ASC
+         LIMIT 100`,
+        [user.id]
+      );
+      const messages = rowsRes.rows.map((r) => ({
+        id: String(r.id),
+        userId: String(r.user_id),
+        senderRole: String(r.sender_role) as 'admin' | 'user',
+        senderName: String(r.sender_name ?? ''),
+        category: String(r.category ?? 'geral'),
+        title: String(r.title ?? ''),
+        body: String(r.body),
+        isReadByUser: Boolean(r.is_read_by_user),
+        isReadByAdmin: Boolean(r.is_read_by_admin),
+        createdAt: new Date(String(r.created_at)).toISOString(),
+      }));
+      const unreadCount = messages.filter((m) => m.senderRole === 'admin' && !m.isReadByUser).length;
+      res.json({ ok: true, messages, unreadCount });
+    })
+  );
+
+  app.post(
+    '/api/messages',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      const pool = getPool();
+      const bodyObj = (req.body || {}) as Record<string, unknown>;
+      const text = typeof bodyObj.body === 'string' ? bodyObj.body.trim() : '';
+      const title = typeof bodyObj.title === 'string' ? bodyObj.title.trim().slice(0, 120) : 'Resposta do Cliente';
+      const category = typeof bodyObj.category === 'string' ? bodyObj.category.trim().slice(0, 40) : 'suporte';
+      if (text.length < 2 || text.length > 2000) {
+        res.status(400).json({ error: 'A mensagem deve ter entre 2 e 2000 caracteres.' });
+        return;
+      }
+      const id = `msg_${crypto.randomUUID()}`;
+      const ins = await pool.query(
+        `INSERT INTO support_messages (
+           id, user_id, sender_role, sender_name, category, title, body,
+           is_read_by_user, is_read_by_admin, created_at
+         )
+         VALUES ($1, $2, 'user', $3, $4, $5, $6, TRUE, FALSE, NOW())
+         RETURNING *`,
+        [id, user.id, user.name, category, title, text]
+      );
+      const r = ins.rows[0];
+      res.status(201).json({
+        ok: true,
+        message: {
+          id: String(r.id),
+          userId: String(r.user_id),
+          senderRole: 'user',
+          senderName: String(r.sender_name),
+          category: String(r.category),
+          title: String(r.title),
+          body: String(r.body),
+          isReadByUser: true,
+          isReadByAdmin: false,
+          createdAt: new Date(String(r.created_at)).toISOString(),
+        },
+      });
+    })
+  );
+
+  app.post(
+    '/api/messages/read',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      const user = req.authUser!;
+      const pool = getPool();
+      await pool.query(
+        `UPDATE support_messages
+         SET is_read_by_user = TRUE
+         WHERE user_id = $1 AND sender_role = 'admin' AND is_read_by_user = FALSE`,
+        [user.id]
+      );
+      res.json({ ok: true });
+    })
+  );
+
+  // SaaS Admin: Real-Time Support Messages (List, Mark Read, Send Individual or Segmented Broadcast)
+  app.get(
+    '/api/admin/messages',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const pool = getPool();
+      const filterUserId = typeof req.query.recipientId === 'string' ? req.query.recipientId.trim() : '';
+      const rowsRes = filterUserId
+        ? await pool.query(
+            `SELECT m.*, u.name AS user_name, u.phone AS user_phone, u.email AS user_email
+             FROM support_messages m
+             JOIN users u ON m.user_id = u.id
+             WHERE m.user_id = $1
+             ORDER BY m.created_at ASC
+             LIMIT 200`,
+            [filterUserId]
+          )
+        : await pool.query(
+            `SELECT m.*, u.name AS user_name, u.phone AS user_phone, u.email AS user_email
+             FROM support_messages m
+             JOIN users u ON m.user_id = u.id
+             ORDER BY m.created_at DESC
+             LIMIT 200`
+          );
+
+      res.json({
+        ok: true,
+        messages: rowsRes.rows.map((r) => ({
+          id: String(r.id),
+          userId: String(r.user_id),
+          userName: String(r.user_name ?? ''),
+          userPhone: String(r.user_phone ?? ''),
+          userEmail: String(r.user_email ?? ''),
+          senderRole: String(r.sender_role) as 'admin' | 'user',
+          senderName: String(r.sender_name ?? ''),
+          category: String(r.category ?? 'geral'),
+          title: String(r.title ?? ''),
+          body: String(r.body),
+          isReadByUser: Boolean(r.is_read_by_user),
+          isReadByAdmin: Boolean(r.is_read_by_admin),
+          createdAt: new Date(String(r.created_at)).toISOString(),
+        })),
+      });
+    })
+  );
+
+  app.post(
+    '/api/admin/messages/read',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const pool = getPool();
+      const recipientId = typeof req.body?.recipientId === 'string' ? req.body.recipientId.trim() : '';
+      if (!recipientId) {
+        res.status(400).json({ error: 'recipientId é obrigatório.' });
+        return;
+      }
+      await pool.query(
+        `UPDATE support_messages
+         SET is_read_by_admin = TRUE
+         WHERE user_id = $1 AND sender_role = 'user' AND is_read_by_admin = FALSE`,
+        [recipientId]
+      );
+      res.json({ ok: true });
+    })
+  );
+
+  app.post(
+    '/api/admin/messages/send',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const adminUser = req.authUser!;
+      const pool = getPool();
+      const bodyObj = (req.body || {}) as Record<string, unknown>;
+      const target = String(bodyObj.target ?? 'individual');
+      const targetRecipientId = typeof bodyObj.recipientId === 'string' ? bodyObj.recipientId.trim() : '';
+      const category = typeof bodyObj.category === 'string' ? bodyObj.category.trim().slice(0, 40) : 'geral';
+      const title = typeof bodyObj.title === 'string' ? bodyObj.title.trim().slice(0, 120) : '';
+      const text = typeof bodyObj.body === 'string' ? bodyObj.body.trim() : '';
+
+      if (text.length < 2 || text.length > 2000) {
+        res.status(400).json({ error: 'A mensagem deve ter entre 2 e 2000 caracteres.' });
+        return;
+      }
+
+      let recipientIds: string[] = [];
+      if (target === 'individual') {
+        if (!targetRecipientId) {
+          res.status(400).json({ error: 'Selecione um utilizador para envio individual.' });
+          return;
+        }
+        const uCheck = await pool.query(`SELECT id FROM users WHERE id = $1 LIMIT 1`, [targetRecipientId]);
+        if (uCheck.rows.length === 0) {
+          res.status(404).json({ error: 'Utilizador não encontrado.' });
+          return;
+        }
+        recipientIds = [targetRecipientId];
+      } else if (target === 'trialing') {
+        const uRes = await pool.query(
+          `SELECT u.id FROM users u
+           LEFT JOIN subscriptions s ON u.id = s.user_id
+           WHERE COALESCE(u.is_admin, FALSE) = FALSE
+             AND COALESCE(s.plan, 'free') = 'free'
+             AND COALESCE(s.status, 'trialing') = 'trialing'`
+        );
+        recipientIds = uRes.rows.map((r) => String(r.id));
+      } else if (target === 'expiring_soon') {
+        const uRes = await pool.query(
+          `SELECT u.id FROM users u
+           JOIN subscriptions s ON u.id = s.user_id
+           WHERE COALESCE(u.is_admin, FALSE) = FALSE
+             AND s.expires_at IS NOT NULL
+             AND s.expires_at > NOW()
+             AND s.expires_at <= NOW() + INTERVAL '3 days'`
+        );
+        recipientIds = uRes.rows.map((r) => String(r.id));
+      } else if (target === 'pro') {
+        const uRes = await pool.query(
+          `SELECT u.id FROM users u
+           JOIN subscriptions s ON u.id = s.user_id
+           WHERE COALESCE(u.is_admin, FALSE) = FALSE
+             AND s.plan = 'pro' AND s.status = 'active'`
+        );
+        recipientIds = uRes.rows.map((r) => String(r.id));
+      } else {
+        // 'all'
+        const uRes = await pool.query(
+          `SELECT id FROM users WHERE COALESCE(is_admin, FALSE) = FALSE`
+        );
+        recipientIds = uRes.rows.map((r) => String(r.id));
+      }
+
+      if (recipientIds.length === 0) {
+        res.status(400).json({ error: 'Nenhum utilizador encontrado para este segmento.' });
+        return;
+      }
+
+      for (const uid of recipientIds) {
+        const msgId = `msg_${crypto.randomUUID()}`;
+        await pool.query(
+          `INSERT INTO support_messages (
+             id, user_id, sender_role, sender_name, category, title, body,
+             is_read_by_user, is_read_by_admin, created_at
+           )
+           VALUES ($1, $2, 'admin', $3, $4, $5, $6, FALSE, TRUE, NOW())`,
+          [msgId, uid, adminUser.name, category, title || 'Mensagem do Suporte FinTrack', text]
+        );
+      }
+
+      res.status(201).json({
+        ok: true,
+        sentCount: recipientIds.length,
+        message:
+          recipientIds.length === 1
+            ? 'Mensagem enviada ao utilizador com sucesso!'
+            : `Mensagem enviada para ${recipientIds.length} utilizadores com sucesso!`,
       });
     })
   );

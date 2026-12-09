@@ -269,6 +269,7 @@ export interface AdminUserItem {
   currency?: string;
   startedAt?: string | null;
   expiresAt?: string | null;
+  daysRemaining?: number | null;
   workspaceCurrency?: string;
   workspaceUpdatedAt?: string | null;
   transactionsCount?: number;
@@ -320,5 +321,35 @@ export interface SubscriptionPlanItem {
   displayOrder: number;
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface SupportMessageItem {
+  id: string;
+  userId: string;
+  userName?: string;
+  userPhone?: string;
+  userEmail?: string;
+  senderRole: 'admin' | 'user';
+  senderName: string;
+  category: string;
+  title: string;
+  body: string;
+  isReadByUser: boolean;
+  isReadByAdmin: boolean;
+  createdAt: string;
+}
+
+export interface PlatformSettings {
+  festiveThemeEnabled: boolean;
+  promoActive: boolean;
+  promoBadge: string;
+  promoTitle: string;
+  promoMonthlyPrice: number;
+  promoYearlyPrice: number;
+  promoMonthlyUrl: string;
+  promoYearlyUrl: string;
+  promoMonthlyProductId: string;
+  promoYearlyProductId: string;
+  promoEndsAt: string | null;
 }
 

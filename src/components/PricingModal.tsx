@@ -2,6 +2,7 @@ import { AppIcon } from './AppIcon';
 import { useEffect, useRef, useState } from 'react';
 import type {
   CurrencyCode,
+  PlatformSettings,
   SubscriptionPlan,
   UserSubscription,
 } from '../types/finance';
@@ -20,6 +21,7 @@ interface PricingModalProps {
   authToken?: string | null;
   currency: CurrencyCode;
   initialBillingCycle?: 'monthly' | 'yearly';
+  platformSettings?: PlatformSettings | null;
   onSubscriptionUpdated?: (updated: UserSubscription) => void;
   onNotify?: (msg: string) => void;
   hasUsedTrial?: boolean;
@@ -32,6 +34,7 @@ export function PricingModal({
   authToken,
   currency: _currency,
   initialBillingCycle = 'monthly',
+  platformSettings,
   onSubscriptionUpdated,
   onNotify,
   hasUsedTrial,
@@ -128,6 +131,21 @@ export function PricingModal({
   const currentPlan: SubscriptionPlan = isBusinessActive ? 'business' : isProActive ? 'pro' : 'free';
   const daysRemaining = computeTrialDaysRemaining(currentSubscription?.expiresAt, serverNowMs);
 
+  const isPromoActive = Boolean(platformSettings?.promoActive);
+  const monthlyPrice = isPromoActive ? Number(platformSettings?.promoMonthlyPrice || 149) : 199;
+  const yearlyPrice = isPromoActive ? Number(platformSettings?.promoYearlyPrice || 1599) : 2149;
+  const yearlyMonthlyEquiv = Math.round(yearlyPrice / 12);
+  const resolvedCheckoutUrls = {
+    monthly:
+      isPromoActive && platformSettings?.promoMonthlyUrl
+        ? platformSettings.promoMonthlyUrl
+        : ESCALEPAY_CHECKOUT_URLS.monthly,
+    yearly:
+      isPromoActive && platformSettings?.promoYearlyUrl
+        ? platformSettings.promoYearlyUrl
+        : ESCALEPAY_CHECKOUT_URLS.yearly,
+  };
+
   const handleActivateOrRenew = async () => {
     if (!authToken) {
       setErrorMsg('Inicie sessão ou crie uma conta para ativar o plano.');
@@ -138,7 +156,7 @@ export function PricingModal({
     setErrorMsg(null);
     setConfirmCancel(false);
 
-    const checkoutUrl = ESCALEPAY_CHECKOUT_URLS[billingCycle];
+    const checkoutUrl = resolvedCheckoutUrls[billingCycle];
     wasRenewalRef.current = isProActive;
     renewalBaselineExpiryRef.current = currentSubscription?.expiresAt ?? null;
 
@@ -190,7 +208,10 @@ export function PricingModal({
     }
   };
 
-  const cycleActionPrice = billingCycle === 'monthly' ? '199 MT' : '2.149 MT';
+  const cycleActionPrice =
+    billingCycle === 'monthly'
+      ? `${monthlyPrice.toLocaleString('pt-MZ')} MT`
+      : `${yearlyPrice.toLocaleString('pt-MZ')} MT`;
 
   return (
     <div
@@ -235,7 +256,7 @@ export function PricingModal({
             onClick={() => setBillingCycle('monthly')}
             type="button"
           >
-            Mensal (199 MT)
+            Mensal ({monthlyPrice.toLocaleString('pt-MZ')} MT)
           </button>
           <button
             aria-label="Alternar ciclo de faturação entre mensal e anual"
@@ -254,9 +275,9 @@ export function PricingModal({
             onClick={() => setBillingCycle('yearly')}
             type="button"
           >
-            <span>Anual (2.149 MT)</span>
+            <span>Anual ({yearlyPrice.toLocaleString('pt-MZ')} MT)</span>
             <span className="px-2 py-0.5 rounded-full bg-secondary-container text-secondary text-[10px] font-bold">
-              Poupe 10%
+              {isPromoActive ? platformSettings?.promoBadge || 'Promoção' : 'Poupe 10%'}
             </span>
           </button>
         </div>
@@ -365,17 +386,28 @@ export function PricingModal({
                   </span>
                 ) : null}
               </div>
-              <div className="flex items-baseline gap-1">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                {isPromoActive && (
+                  <span className="text-[14px] font-bold text-on-surface-variant line-through">
+                    {billingCycle === 'monthly' ? '199' : '2.149'} MT
+                  </span>
+                )}
                 <span className="text-[26px] font-extrabold text-on-surface">
-                  {billingCycle === 'monthly' ? '199' : '179'}
+                  {billingCycle === 'monthly' ? monthlyPrice : yearlyMonthlyEquiv}
                 </span>
                 <span className="text-[12px] font-bold text-on-surface-variant">MT / mês</span>
                 {billingCycle === 'yearly' && (
                   <span className="text-[10px] text-secondary font-bold block">
-                    (2.149 MT / ano)
+                    ({yearlyPrice.toLocaleString('pt-MZ')} MT / ano)
                   </span>
                 )}
               </div>
+              {isPromoActive && (
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] bg-rose-100 text-rose-800 border border-rose-200 text-[10.5px] font-bold">
+                  <AppIcon name="bolt" className="text-[12px]" />
+                  <span>{platformSettings?.promoBadge || 'Black Friday'} · {platformSettings?.promoTitle || 'Oferta Especial'}</span>
+                </div>
+              )}
               <p className="text-[11.5px] text-on-surface-variant">
                 Liberdade total para organizar todas as suas finanças pessoais e poupança.
               </p>

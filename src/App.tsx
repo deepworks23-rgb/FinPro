@@ -7,6 +7,7 @@ import { BottomNav } from './components/BottomNav';
 import { BudgetsScreen } from './components/BudgetsScreen';
 import { ConfirmDialog, type ConfirmDialogRequest } from './components/ConfirmDialog';
 import { DashboardScreen } from './components/DashboardScreen';
+import { FestiveEffects } from './components/FestiveEffects';
 import { Header } from './components/Header';
 import { LandingPage } from './components/LandingPage';
 import { LoginScreen } from './components/LoginScreen';
@@ -15,6 +16,7 @@ import { PricingModal } from './components/PricingModal';
 import { ProfileScreen } from './components/ProfileScreen';
 import { ReportsScreen } from './components/ReportsScreen';
 import { Sidebar } from './components/Sidebar';
+import { SupportInboxModal } from './components/SupportInboxModal';
 import { TransactionModal } from './components/TransactionModal';
 import { TransactionsScreen } from './components/TransactionsScreen';
 import { TrialCountdownBanner } from './components/TrialCountdownBanner';
@@ -28,7 +30,7 @@ import {
   resetAllTips,
 } from './components/ContextualTipCard';
 import { DEFAULT_ALERT_SETTINGS } from './data/seed';
-import { adminApi, authApi, subscriptionApi, type AuthResponse } from './services/api';
+import { adminApi, authApi, messagesApi, publicApi, subscriptionApi, type AuthResponse } from './services/api';
 import type {
   AdminAnnouncement,
   AlertSettings,
@@ -39,7 +41,9 @@ import type {
   DebtItem,
   FinancialGoal,
   MobileWallet,
+  PlatformSettings,
   SubscriptionPlan,
+  SupportMessageItem,
   Transaction,
   TransactionStatus,
   TransactionType,
@@ -457,8 +461,13 @@ export default function App() {
     };
   }, [authToken, currentUser?.isAdmin, showToast]);
 
-  // Global Platform Announcements for clients
+  // Global Platform Announcements & Settings + Real-Time Support Messages
   const [announcements, setAnnouncements] = useState<AdminAnnouncement[]>([]);
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null);
+  const [supportMessages, setSupportMessages] = useState<SupportMessageItem[]>([]);
+  const [supportUnreadCount, setSupportUnreadCount] = useState(0);
+  const [supportInboxOpen, setSupportInboxOpen] = useState(false);
+  const prevSupportUnreadRef = useRef(0);
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('fintrack_dismissed_announcements');
@@ -506,6 +515,62 @@ export default function App() {
       window.removeEventListener('focus', onFocus);
     };
   }, []);
+
+  // Poll public platform settings (Festive theme & Black Friday promo)
+  useEffect(() => {
+    let cancelled = false;
+    const fetchSettings = () => {
+      publicApi
+        .getSettings()
+        .then((res) => {
+          if (!cancelled && res.ok && res.settings) {
+            setPlatformSettings(res.settings);
+          }
+        })
+        .catch(() => {});
+    };
+    fetchSettings();
+    const timer = window.setInterval(fetchSettings, 20000);
+    window.addEventListener('focus', fetchSettings);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', fetchSettings);
+    };
+  }, []);
+
+  // Poll real-time support messages for authenticated non-admin clients
+  useEffect(() => {
+    if (!authToken || !currentUser || currentUser.isAdmin) {
+      setSupportMessages([]);
+      setSupportUnreadCount(0);
+      prevSupportUnreadRef.current = 0;
+      return;
+    }
+    let cancelled = false;
+    const fetchMessages = () => {
+      messagesApi
+        .list(authToken)
+        .then((res) => {
+          if (cancelled || !res.ok) return;
+          setSupportMessages(res.messages);
+          setSupportUnreadCount(res.unreadCount);
+          if (res.unreadCount > prevSupportUnreadRef.current) {
+            showToast('Nova mensagem do Suporte FinTrack! Abra o chat para ler.');
+          }
+          prevSupportUnreadRef.current = res.unreadCount;
+        })
+        .catch(() => {});
+    };
+    fetchMessages();
+    const timer = window.setInterval(fetchMessages, 8000);
+    window.addEventListener('focus', fetchMessages);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', fetchMessages);
+    };
+  }, [authToken, currentUser, showToast]);
 
   // Estados para Primeiro Arranque e Login Administrativo
   const [adminNeedsSetup, setAdminNeedsSetup] = useState<boolean | null>(null);
@@ -1332,6 +1397,7 @@ export default function App() {
   if (activeScreen === 'landing') {
     return (
       <>
+        <FestiveEffects enabled={Boolean(platformSettings?.festiveThemeEnabled)} />
         <LandingPage
           isAuthenticated={isAuthenticated}
           onGoToDashboard={() => navigateTo('dashboard-inicio')}
@@ -1353,6 +1419,7 @@ export default function App() {
               navigateTo('login');
             }
           }}
+          platformSettings={platformSettings}
         />
         <PricingModal
           authToken={authToken}
@@ -1366,6 +1433,7 @@ export default function App() {
             setPendingCheckoutCycle(null);
           }}
           onNotify={showToast}
+          platformSettings={platformSettings}
         />
         {toastMsg && (
           <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-[10px] shadow-lg text-[13px] font-medium flex items-center gap-2 animate-fade-in pointer-events-none">
@@ -2086,7 +2154,48 @@ export default function App() {
           }}
           onNotify={showToast}
           onSubscriptionUpdated={(updated) => setSubscription(updated)}
+          platformSettings={platformSettings}
         />
+
+        <FestiveEffects enabled={Boolean(platformSettings?.festiveThemeEnabled)} />
+
+        {isAuthenticated && currentUser && !currentUser.isAdmin && (
+          <>
+            <button
+              aria-label="Abrir mensagens e suporte FinTrack"
+              className="fixed bottom-20 md:bottom-6 right-4 z-40 h-11 px-4 rounded-full bg-primary hover:bg-primary-container text-on-primary shadow-xl flex items-center gap-2 text-[12.5px] font-bold cursor-pointer transition-transform active:scale-95"
+              onClick={() => setSupportInboxOpen(true)}
+              type="button"
+            >
+              <AppIcon name="chat" className="text-[18px]" />
+              <span>Suporte</span>
+              {supportUnreadCount > 0 && (
+                <span className="min-w-5 h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10.5px] font-black flex items-center justify-center">
+                  {supportUnreadCount}
+                </span>
+              )}
+            </button>
+
+            <SupportInboxModal
+              isOpen={supportInboxOpen}
+              messages={supportMessages}
+              onClose={() => setSupportInboxOpen(false)}
+              onMarkRead={() => {
+                if (!authToken) return;
+                setSupportUnreadCount(0);
+                prevSupportUnreadRef.current = 0;
+                messagesApi.markRead(authToken).catch(() => {});
+              }}
+              onSendMessage={async (text) => {
+                if (!authToken) return;
+                const res = await messagesApi.send(authToken, { body: text });
+                if (res.ok && res.message) {
+                  setSupportMessages((prev) => [...prev, res.message]);
+                }
+              }}
+            />
+          </>
+        )}
 
         {/* Toast Notification Box */}
         {toastMsg && (
