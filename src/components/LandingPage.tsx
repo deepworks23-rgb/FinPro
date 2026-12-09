@@ -1,5 +1,5 @@
 import { AppIcon } from './AppIcon';
-import { FestiveBadge } from './FestiveEffects';
+import { FestiveBadge, FestiveHeaderGarland } from './FestiveEffects';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { PlatformSettings, SubscriptionPlan, SubscriptionPlanItem } from '../types/finance';
@@ -184,6 +184,7 @@ export function LandingPage({
             )}
           </div>
         </div>
+        <FestiveHeaderGarland enabled={Boolean(platformSettings?.festiveThemeEnabled)} />
       </header>
 
       {/* 2. Hero Section */}

@@ -90,3 +90,105 @@ export function FestiveBadge({ label = 'Boas Festas' }: { label?: string }) {
     </span>
   );
 }
+
+/**
+ * Decorative pine garland with twinkling lights, baubles, and mini gift boxes
+ * anchored cleanly to the bottom border of <header>. Non-interactive (pointer-events-none).
+ */
+export function FestiveHeaderGarland({ enabled }: { enabled: boolean }) {
+  if (!enabled) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none select-none absolute left-0 right-0 -bottom-[21px] h-[22px] overflow-hidden z-10"
+    >
+      <style>{`
+        @keyframes fintrack-twinkle-a {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.35; transform: scale(0.88); }
+        }
+        @keyframes fintrack-twinkle-b {
+          0%, 100% { opacity: 0.4; transform: scale(0.9); }
+          50% { opacity: 1; transform: scale(1.06); }
+        }
+        .fintrack-bulb-a {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: fintrack-twinkle-a 1.9s ease-in-out infinite;
+        }
+        .fintrack-bulb-b {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: fintrack-twinkle-b 2.2s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .fintrack-bulb-a, .fintrack-bulb-b { animation: none; }
+        }
+      `}</style>
+      <svg className="w-full h-[22px] block" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern height="22" id="fintrack-garland-tile" patternUnits="userSpaceOnUse" width="180">
+            {/* Pine garland swag */}
+            <path
+              d="M0 2 Q 22 10 45 4 Q 68 10 90 4 Q 112 10 135 4 Q 158 10 180 2"
+              fill="none"
+              stroke="#15803d"
+              strokeLinecap="round"
+              strokeWidth="4.5"
+            />
+            <path
+              d="M0 3 Q 22 11 45 5 Q 68 11 90 5 Q 112 11 135 5 Q 158 11 180 3"
+              fill="none"
+              stroke="#22c55e"
+              strokeDasharray="3 5"
+              strokeLinecap="round"
+              strokeWidth="2.4"
+            />
+
+            {/* Mini pine needles */}
+            <path d="M14 5 L11 10 M24 7 L24 12 M34 6 L37 11 M58 6 L55 11 M70 7 L70 12 M104 6 L101 11 M116 7 L116 12 M148 6 L145 11 M162 7 L165 11" stroke="#166534" strokeLinecap="round" strokeWidth="1.4" />
+
+            {/* Twinkling Christmas lights */}
+            <g className="fintrack-bulb-a">
+              <circle cx="18" cy="11" fill="#ef4444" opacity="0.28" r="5" />
+              <circle cx="18" cy="11" fill="#ef4444" r="2.7" />
+              <circle cx="108" cy="11" fill="#3b82f6" opacity="0.28" r="5" />
+              <circle cx="108" cy="11" fill="#3b82f6" r="2.7" />
+            </g>
+            <g className="fintrack-bulb-b">
+              <circle cx="63" cy="11" fill="#f59e0b" opacity="0.3" r="5" />
+              <circle cx="63" cy="11" fill="#fbbf24" r="2.7" />
+              <circle cx="153" cy="11" fill="#10b981" opacity="0.28" r="5" />
+              <circle cx="153" cy="11" fill="#10b981" r="2.7" />
+            </g>
+
+            {/* Shiny baubles */}
+            <line stroke="#94a3b8" strokeWidth="1" x1="39" x2="39" y1="5" y2="9" />
+            <circle cx="39" cy="13" fill="#dc2626" r="4" />
+            <circle cx="37.8" cy="11.8" fill="#fecaca" r="1.1" />
+
+            <line stroke="#94a3b8" strokeWidth="1" x1="129" x2="129" y1="5" y2="9" />
+            <circle cx="129" cy="13" fill="#eab308" r="4" />
+            <circle cx="127.8" cy="11.8" fill="#fef9c3" r="1.1" />
+
+            {/* Mini gift box 1 (red + gold ribbon) */}
+            <line stroke="#94a3b8" strokeWidth="1" x1="86" x2="86" y1="4" y2="8" />
+            <rect fill="#dc2626" height="9" rx="1.5" width="10" x="81" y="9" />
+            <rect fill="#fbbf24" height="9" width="2.2" x="84.9" y="9" />
+            <rect fill="#fbbf24" height="2" width="10" x="81" y="12.5" />
+            <path d="M86 9 C84 6.5, 81.5 7.5, 84.5 9 M86 9 C88 6.5, 90.5 7.5, 87.5 9" fill="none" stroke="#fbbf24" strokeLinecap="round" strokeWidth="1.3" />
+
+            {/* Mini gift box 2 (emerald/blue + gold ribbon) */}
+            <line stroke="#94a3b8" strokeWidth="1" x1="170" x2="170" y1="3" y2="8" />
+            <rect fill="#1d4ed8" height="9" rx="1.5" width="10" x="165" y="9" />
+            <rect fill="#fbbf24" height="9" width="2.2" x="168.9" y="9" />
+            <rect fill="#fbbf24" height="2" width="10" x="165" y="12.5" />
+            <path d="M170 9 C168 6.5, 165.5 7.5, 168.5 9 M170 9 C172 6.5, 174.5 7.5, 171.5 9" fill="none" stroke="#fbbf24" strokeLinecap="round" strokeWidth="1.3" />
+          </pattern>
+        </defs>
+        <rect fill="url(#fintrack-garland-tile)" height="22" width="100%" />
+      </svg>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { FestiveHeaderGarland } from './FestiveEffects';
 import { useMemo } from 'react';
 import type { AppScreen, CurrencyCode, SubscriptionPlan } from '../types/finance';
 import { formatHeaderDateLabel } from '../utils/finance';
@@ -25,6 +26,7 @@ interface HeaderProps {
   onQuickIncome?: () => void;
   onOpenWalletSync?: () => void;
   onOpenManual?: () => void;
+  festiveThemeEnabled?: boolean;
 }
 
 const SCREEN_TITLES: Record<AppScreen, string> = {
@@ -61,6 +63,7 @@ export function Header({
   onQuickIncome,
   onOpenWalletSync,
   onOpenManual,
+  festiveThemeEnabled = false,
 }: HeaderProps) {
   const headerDateLabel = useMemo(() => formatHeaderDateLabel(now), [now]);
 
@@ -139,6 +142,7 @@ export function Header({
             )}
           </div>
         </div>
+        <FestiveHeaderGarland enabled={festiveThemeEnabled} />
       </header>
     );
   }
@@ -222,6 +226,7 @@ export function Header({
           </button>
         </div>
       </div>
+      <FestiveHeaderGarland enabled={festiveThemeEnabled} />
     </header>
   );
 }

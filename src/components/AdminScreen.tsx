@@ -1,5 +1,5 @@
 import { AppIcon } from './AppIcon';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type {
   AdminAnnouncement,
   AdminOverviewStats,
@@ -86,12 +86,15 @@ export function AdminScreen({
 
   // Comunicação em Tempo Real (Suporte)
   const [adminMessages, setAdminMessages] = useState<SupportMessageItem[]>([]);
-  const [msgTarget, setMsgTarget] = useState<'individual' | 'all' | 'trialing' | 'expiring_soon' | 'pro'>('individual');
+  const [supportViewMode, setSupportViewMode] = useState<'chat' | 'broadcast'>('chat');
+  const [msgTarget, setMsgTarget] = useState<'individual' | 'all' | 'trialing' | 'expiring_soon' | 'pro'>('all');
   const [msgUserId, setMsgUserId] = useState('');
   const [msgCategory, setMsgCategory] = useState<'boas_vindas' | 'vencimento' | 'promocao' | 'suporte' | 'geral'>('geral');
   const [msgTitle, setMsgTitle] = useState('');
   const [msgBody, setMsgBody] = useState('');
   const [isSendingMsg, setIsSendingMsg] = useState(false);
+  const prevUnreadMsgsRef = useRef<number | null>(null);
+  const prevOpenTicketsRef = useRef<number | null>(null);
 
   // Configurações Black Friday & Natal
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>({
@@ -153,9 +156,23 @@ export function AdminScreen({
       if (Array.isArray(usersRes.users)) setUsers(usersRes.users);
       if (Array.isArray(subscriptionsRes.subscriptions)) setSubscriptions(subscriptionsRes.subscriptions);
       if (Array.isArray(plansRes.plans)) setPlans(plansRes.plans);
-      if (Array.isArray(ticketsRes.tickets)) setTickets(ticketsRes.tickets);
+      if (Array.isArray(ticketsRes.tickets)) {
+        setTickets(ticketsRes.tickets);
+        const openCnt = ticketsRes.tickets.filter((t) => t.status === 'aberto').length;
+        if (silent && prevOpenTicketsRef.current !== null && openCnt > prevOpenTicketsRef.current) {
+          onNotify('Novo chamado aberto na Central de Suporte!');
+        }
+        prevOpenTicketsRef.current = openCnt;
+      }
       if (Array.isArray(annRes.announcements)) setAnnouncements(annRes.announcements);
-      if (Array.isArray(msgsRes.messages)) setAdminMessages(msgsRes.messages);
+      if (Array.isArray(msgsRes.messages)) {
+        setAdminMessages(msgsRes.messages);
+        const unreadCnt = msgsRes.messages.filter((m) => m.senderRole === 'user' && !m.isReadByAdmin).length;
+        if (silent && prevUnreadMsgsRef.current !== null && unreadCnt > prevUnreadMsgsRef.current) {
+          onNotify('Nova mensagem de cliente na Central de Suporte!');
+        }
+        prevUnreadMsgsRef.current = unreadCnt;
+      }
       if (settingsRes.settings) setPlatformSettings(settingsRes.settings);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Falha ao sincronizar dados da base de dados.');
@@ -754,11 +771,16 @@ export function AdminScreen({
             >
               <AppIcon name="support_agent" className="text-[19px]" filled={activeTab === 'support'} />
               <span className="flex-1">Suporte</span>
-              {tickets.filter((t) => t.status === 'aberto').length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-[10px] bg-error-container text-on-error-container text-[9.5px] font-bold">
-                  {tickets.filter((t) => t.status === 'aberto').length}
-                </span>
-              )}
+              {(() => {
+                const openTickets = tickets.filter((t) => t.status === 'aberto').length;
+                const unreadMsgs = adminMessages.filter((m) => m.senderRole === 'user' && !m.isReadByAdmin).length;
+                const total = openTickets + unreadMsgs;
+                return total > 0 ? (
+                  <span className="px-1.5 py-0.5 rounded-[10px] bg-rose-600 text-white text-[9.5px] font-black tabular-nums">
+                    {total}
+                  </span>
+                ) : null;
+              })()}
             </button>
 
             {/* 8. Configurações */}
@@ -862,6 +884,21 @@ export function AdminScreen({
                   <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 ${isLiveSyncing ? 'animate-ping' : 'animate-pulse'}`} />
                   <span>Em tempo real</span>
                 </span>
+                {(() => {
+                  const openTickets = tickets.filter((t) => t.status === 'aberto').length;
+                  const unreadMsgs = adminMessages.filter((m) => m.senderRole === 'user' && !m.isReadByAdmin).length;
+                  const total = openTickets + unreadMsgs;
+                  return total > 0 ? (
+                    <button
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] bg-rose-100 text-rose-800 border border-rose-200 text-[10.5px] font-bold cursor-pointer hover:bg-rose-200"
+                      onClick={() => setActiveTab('support')}
+                      type="button"
+                    >
+                      <AppIcon name="notifications_active" className="text-[13px]" />
+                      <span>{total} {total === 1 ? 'notificação no Suporte' : 'notificações no Suporte'}</span>
+                    </button>
+                  ) : null;
+                })()}
               </div>
               <span className="text-[11px] font-medium text-on-surface-variant block leading-tight mt-0.5">
                 FinTrack Backoffice Master · Maputo
@@ -1463,15 +1500,16 @@ export function AdminScreen({
                             <button
                               className="px-2 py-1 rounded-[10px] bg-secondary-container text-secondary text-[10.5px] font-bold hover:opacity-90 cursor-pointer align-middle inline-flex items-center gap-1"
                               onClick={() => {
-                                setMsgTarget('individual');
+                                setSupportViewMode('chat');
                                 setMsgUserId(user.id);
                                 setActiveTab('support');
+                                adminApi.markMessagesRead(authToken, user.id).catch(() => {});
                               }}
-                              title="Enviar mensagem no chat do app"
+                              title="Abrir chat individual no app"
                               type="button"
                             >
                               <AppIcon name="chat" className="text-[13px]" />
-                              <span>Mensagem</span>
+                              <span>Chat</span>
                             </button>
                             <a
                               className="inline-flex items-center justify-center w-7 h-7 rounded-[10px] bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors align-middle"
@@ -1869,73 +1907,325 @@ export function AdminScreen({
           {/* TAB 7: SUPORTE & HELPDESK */}
           {activeTab === 'support' && (
             <div className="space-y-4 animate-fade-in">
-              {/* Comunicação Direta & Coletiva em Tempo Real */}
+              {/* Comunicação Direta (Estilo WhatsApp) & Coletiva em Tempo Real */}
               <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                      Comunicação em Tempo Real (Individual & Coletiva)
+                      Atendimento & Chat em Tempo Real
                     </h2>
                     <p className="text-[11.5px] text-on-surface-variant">
-                      Envie mensagens diretas, boas-vindas, alertas de vencimento ou promoções diretamente no app do cliente.
+                      Converse individualmente com cada utilizador estilo WhatsApp ou envie campanhas coletivas segmentadas.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 p-1 rounded-[10px] bg-surface-container-low w-fit">
                     <button
-                      className="px-2.5 py-1 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-[11px] font-bold text-on-surface cursor-pointer"
-                      onClick={() => {
-                        setMsgCategory('boas_vindas');
-                        setMsgTitle('Bem-vindo ao FinTrack!');
-                        setMsgBody('Olá! Seja muito bem-vindo(a) ao FinTrack. Aproveite os seus 7 dias grátis para organizar todas as suas carteiras M-Pesa, e-Mola e metas. Qualquer dúvida, responda por aqui!');
-                      }}
+                      className={`px-3 py-1.5 rounded-[10px] text-[11.5px] font-bold cursor-pointer transition-all ${
+                        supportViewMode === 'chat'
+                          ? 'bg-primary text-on-primary shadow-xs'
+                          : 'text-on-surface-variant hover:text-on-surface'
+                      }`}
+                      onClick={() => setSupportViewMode('chat')}
                       type="button"
                     >
-                      + Boas-vindas
+                      Chat Individual
                     </button>
                     <button
-                      className="px-2.5 py-1 rounded-[10px] bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900 cursor-pointer"
-                      onClick={() => {
-                        setMsgCategory('vencimento');
-                        setMsgTitle('Aviso de Vencimento Antecipado');
-                        setMsgBody('O seu período atual no FinTrack está quase a terminar. Renove ou ative o FinPro Pessoal diretamente no botão Planos para continuar sem interrupções!');
-                      }}
+                      className={`px-3 py-1.5 rounded-[10px] text-[11.5px] font-bold cursor-pointer transition-all ${
+                        supportViewMode === 'broadcast'
+                          ? 'bg-primary text-on-primary shadow-xs'
+                          : 'text-on-surface-variant hover:text-on-surface'
+                      }`}
+                      onClick={() => setSupportViewMode('broadcast')}
                       type="button"
                     >
-                      + Aviso Vencimento
-                    </button>
-                    <button
-                      className="px-2.5 py-1 rounded-[10px] bg-rose-100 hover:bg-rose-200 text-[11px] font-bold text-rose-800 cursor-pointer"
-                      onClick={() => {
-                        setMsgCategory('promocao');
-                        setMsgTitle('Campanha Especial Black Friday');
-                        setMsgBody('Aproveite a nossa campanha promocional com desconto especial nos planos Mensal e Anual! Abra a opção Planos no app para garantir o preço promocional.');
-                      }}
-                      type="button"
-                    >
-                      + Promoção
+                      Envio Coletivo
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {/* Formulário de Envio */}
+                {/* Templates Rápidos */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-on-surface-variant mr-1">Modelos rápidos:</span>
+                  <button
+                    className="px-2.5 py-1 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-[11px] font-bold text-on-surface cursor-pointer"
+                    onClick={() => {
+                      setMsgCategory('boas_vindas');
+                      setMsgTitle('Bem-vindo ao FinTrack!');
+                      setMsgBody('Olá! Seja muito bem-vindo(a) ao FinTrack. Aproveite os seus 7 dias grátis para organizar todas as suas carteiras M-Pesa, e-Mola e metas. Qualquer dúvida, responda por aqui!');
+                    }}
+                    type="button"
+                  >
+                    + Boas-vindas
+                  </button>
+                  <button
+                    className="px-2.5 py-1 rounded-[10px] bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-amber-900 cursor-pointer"
+                    onClick={() => {
+                      setMsgCategory('vencimento');
+                      setMsgTitle('Aviso de Vencimento Antecipado');
+                      setMsgBody('O seu período atual no FinTrack está quase a terminar. Renove ou ative o FinPro Pessoal diretamente no botão Planos para continuar sem interrupções!');
+                    }}
+                    type="button"
+                  >
+                    + Aviso Vencimento
+                  </button>
+                  <button
+                    className="px-2.5 py-1 rounded-[10px] bg-rose-100 hover:bg-rose-200 text-[11px] font-bold text-rose-800 cursor-pointer"
+                    onClick={() => {
+                      setMsgCategory('promocao');
+                      setMsgTitle('Campanha Especial Black Friday');
+                      setMsgBody('Aproveite a nossa campanha promocional com desconto especial (99 MT mensal)! Abra a opção Planos no app para garantir o preço promocional.');
+                    }}
+                    type="button"
+                  >
+                    + Promoção
+                  </button>
+                </div>
+
+                {supportViewMode === 'chat' ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[380px]">
+                    {/* Lista de Utilizadores (Esquerda - estilo WhatsApp) */}
+                    <div className="lg:col-span-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[420px] overflow-hidden">
+                      <div className="px-3 py-2.5 border-b border-surface-container flex items-center justify-between">
+                        <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                          Conversas ({users.length})
+                        </span>
+                        <button
+                          className="text-[11px] font-bold text-primary cursor-pointer hover:underline"
+                          onClick={() => loadData(true)}
+                          type="button"
+                        >
+                          Atualizar
+                        </button>
+                      </div>
+                      <div className="flex-1 overflow-y-auto divide-y divide-surface-container/60">
+                        {[...users]
+                          .sort((a, b) => {
+                            const unreadA = adminMessages.filter((m) => m.userId === a.id && m.senderRole === 'user' && !m.isReadByAdmin).length;
+                            const unreadB = adminMessages.filter((m) => m.userId === b.id && m.senderRole === 'user' && !m.isReadByAdmin).length;
+                            if (unreadA !== unreadB) return unreadB - unreadA;
+                            const lastA = adminMessages.filter((m) => m.userId === a.id).sort((x, y) => new Date(y.createdAt).getTime() - new Date(x.createdAt).getTime())[0]?.createdAt ?? '';
+                            const lastB = adminMessages.filter((m) => m.userId === b.id).sort((x, y) => new Date(y.createdAt).getTime() - new Date(x.createdAt).getTime())[0]?.createdAt ?? '';
+                            return lastB.localeCompare(lastA);
+                          })
+                          .map((u) => {
+                            const userMsgs = adminMessages.filter((m) => m.userId === u.id);
+                            const lastMsg = [...userMsgs].sort(
+                              (x, y) => new Date(y.createdAt).getTime() - new Date(x.createdAt).getTime()
+                            )[0];
+                            const unread = userMsgs.filter((m) => m.senderRole === 'user' && !m.isReadByAdmin).length;
+                            const isSelected = msgUserId === u.id;
+
+                            return (
+                              <button
+                                key={u.id}
+                                className={`w-full px-3 py-2.5 text-left flex items-center gap-2.5 cursor-pointer transition-colors ${
+                                  isSelected ? 'bg-primary-fixed/50' : 'hover:bg-surface-container/60'
+                                }`}
+                                onClick={() => {
+                                  setMsgUserId(u.id);
+                                  if (unread > 0) {
+                                    setAdminMessages((prev) =>
+                                      prev.map((m) =>
+                                        m.userId === u.id && m.senderRole === 'user'
+                                          ? { ...m, isReadByAdmin: true }
+                                          : m
+                                      )
+                                    );
+                                    adminApi.markMessagesRead(authToken, u.id).catch(() => {});
+                                  }
+                                }}
+                                type="button"
+                              >
+                                <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0">
+                                  {getUserInitials(u.name)}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[12px] font-bold text-on-surface truncate">
+                                      {u.name}
+                                    </span>
+                                    {unread > 0 && (
+                                      <span className="min-w-5 h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">
+                                        {unread}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[11px] text-on-surface-variant truncate">
+                                    {lastMsg ? lastMsg.body : `${u.phone} · ${u.plan.toUpperCase()}`}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+
+                    {/* Janela de Chat Individual (Direita) */}
+                    <div className="lg:col-span-8 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[420px] overflow-hidden">
+                      {(() => {
+                        const selectedUser = users.find((u) => u.id === msgUserId) ?? null;
+                        if (!selectedUser) {
+                          return (
+                            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2">
+                              <AppIcon name="chat" className="text-[32px] text-primary" />
+                              <p className="text-[13px] font-bold text-on-surface">
+                                Selecione um cliente à esquerda para abrir o chat
+                              </p>
+                              <p className="text-[11.5px] text-on-surface-variant max-w-sm">
+                                Cada utilizador tem o seu histórico individual estilo WhatsApp para atendimento direto no aplicativo.
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        const thread = adminMessages
+                          .filter((m) => m.userId === selectedUser.id)
+                          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+                        return (
+                          <>
+                            <div className="px-4 py-2.5 border-b border-surface-container bg-surface-container-lowest flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-8 h-8 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0">
+                                  {getUserInitials(selectedUser.name)}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-[12.5px] font-bold text-on-surface truncate">
+                                    {selectedUser.name}
+                                  </p>
+                                  <p className="text-[10.5px] text-on-surface-variant truncate">
+                                    {selectedUser.phone} · {selectedUser.plan.toUpperCase()}
+                                    {typeof selectedUser.daysRemaining === 'number'
+                                      ? ` (${selectedUser.daysRemaining === 0 ? 'Expirado' : `Restam ${selectedUser.daysRemaining} dias`})`
+                                      : ''}
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                className="px-2.5 py-1 rounded-[10px] bg-surface-container text-[11px] font-bold text-on-surface hover:bg-surface-container-high cursor-pointer shrink-0"
+                                onClick={() => setDetailModalUser(selectedUser)}
+                                type="button"
+                              >
+                                Ver Perfil
+                              </button>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+                              {thread.length === 0 ? (
+                                <p className="text-[11.5px] text-on-surface-variant text-center py-10">
+                                  Nenhuma mensagem nesta conversa ainda. Envie a primeira mensagem abaixo!
+                                </p>
+                              ) : (
+                                thread.map((m) => {
+                                  const isAdminMsg = m.senderRole === 'admin';
+                                  return (
+                                    <div
+                                      key={m.id}
+                                      className={`flex flex-col ${isAdminMsg ? 'items-end' : 'items-start'}`}
+                                    >
+                                      <div
+                                        className={`max-w-[82%] rounded-[10px] p-2.5 border text-[12px] space-y-1 ${
+                                          isAdminMsg
+                                            ? 'bg-primary text-on-primary border-primary'
+                                            : 'bg-surface-container-lowest text-on-surface border-surface-container'
+                                        }`}
+                                      >
+                                        <div className="flex items-center justify-between gap-3 text-[10px] font-bold opacity-85">
+                                          <span>{isAdminMsg ? 'Você (Admin)' : selectedUser.name}</span>
+                                          <span>
+                                            {new Date(m.createdAt).toLocaleString('pt-MZ', {
+                                              day: '2-digit',
+                                              month: '2-digit',
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                            })}
+                                          </span>
+                                        </div>
+                                        {m.title && (
+                                          <p className="font-extrabold text-[11.5px]">{m.title}</p>
+                                        )}
+                                        <p className="whitespace-pre-line break-words leading-relaxed">
+                                          {m.body}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  );
+                                })
+                              )}
+                            </div>
+
+                            <form
+                              className="p-3 border-t border-surface-container bg-surface-container-lowest space-y-2"
+                              onSubmit={async (e) => {
+                                e.preventDefault();
+                                if (msgBody.trim().length < 2) {
+                                  onNotify('Escreva uma mensagem válida.');
+                                  return;
+                                }
+                                setIsSendingMsg(true);
+                                try {
+                                  const res = await adminApi.sendMessage(authToken, {
+                                    target: 'individual',
+                                    recipientId: selectedUser.id,
+                                    category: msgCategory,
+                                    title: msgTitle.trim(),
+                                    body: msgBody.trim(),
+                                  });
+                                  onNotify(res.message);
+                                  setMsgBody('');
+                                  await loadData(true);
+                                } catch (err) {
+                                  onNotify(err instanceof Error ? err.message : 'Erro ao enviar mensagem.');
+                                } finally {
+                                  setIsSendingMsg(false);
+                                }
+                              }}
+                            >
+                              <input
+                                className="w-full h-8 px-2.5 rounded-[10px] bg-surface-container-low border border-surface-container text-[11.5px] text-on-surface placeholder:text-outline"
+                                onChange={(e) => setMsgTitle(e.target.value)}
+                                placeholder="Assunto opcional (ex: Boas-vindas)"
+                                type="text"
+                                value={msgTitle}
+                              />
+                              <div className="flex items-center gap-2">
+                                <input
+                                  className="flex-1 h-9 px-3 rounded-[10px] bg-surface-container-low border border-surface-container text-[12px] text-on-surface placeholder:text-outline"
+                                  onChange={(e) => setMsgBody(e.target.value)}
+                                  placeholder={`Responder para ${selectedUser.name}...`}
+                                  required
+                                  type="text"
+                                  value={msgBody}
+                                />
+                                <button
+                                  className="h-9 px-4 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12px] font-bold cursor-pointer disabled:opacity-60 shrink-0"
+                                  disabled={isSendingMsg}
+                                  type="submit"
+                                >
+                                  {isSendingMsg ? 'A enviar...' : 'Enviar'}
+                                </button>
+                              </div>
+                            </form>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                ) : (
                   <form
-                    className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-3"
+                    className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container space-y-3 max-w-2xl"
                     onSubmit={async (e) => {
                       e.preventDefault();
-                      if (msgTarget === 'individual' && !msgUserId) {
-                        onNotify('Selecione o utilizador destinatário.');
-                        return;
-                      }
                       if (msgBody.trim().length < 2) {
                         onNotify('Escreva uma mensagem válida.');
                         return;
                       }
                       setIsSendingMsg(true);
                       try {
+                        const targetGroup = msgTarget === 'individual' ? 'all' : msgTarget;
                         const res = await adminApi.sendMessage(authToken, {
-                          target: msgTarget,
-                          recipientId: msgTarget === 'individual' ? msgUserId : undefined,
+                          target: targetGroup,
                           category: msgCategory,
                           title: msgTitle.trim(),
                           body: msgBody.trim(),
@@ -1953,146 +2243,59 @@ export function AdminScreen({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
-                          Público-alvo
+                          Segmento de Utilizadores
                         </label>
                         <select
                           className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
                           onChange={(e) => setMsgTarget(e.target.value as any)}
-                          value={msgTarget}
+                          value={msgTarget === 'individual' ? 'all' : msgTarget}
                         >
-                          <option value="individual">Individual (1 Utilizador)</option>
-                          <option value="all">Coletiva: Todos os Utilizadores</option>
-                          <option value="trialing">Coletiva: Em Teste Gratuito</option>
-                          <option value="expiring_soon">Coletiva: A Expirar (≤ 3 dias)</option>
-                          <option value="pro">Coletiva: Apenas Plano Pro</option>
+                          <option value="all">Todos os Utilizadores</option>
+                          <option value="trialing">Apenas em Teste Gratuito</option>
+                          <option value="expiring_soon">A Expirar (≤ 3 dias)</option>
+                          <option value="pro">Apenas Plano Pro</option>
                         </select>
                       </div>
-
-                      {msgTarget === 'individual' ? (
-                        <div>
-                          <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
-                            Selecionar Cliente
-                          </label>
-                          <select
-                            className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
-                            onChange={(e) => setMsgUserId(e.target.value)}
-                            value={msgUserId}
-                          >
-                            <option value="">Escolha um cliente...</option>
-                            {users.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.name} ({u.phone})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      ) : (
-                        <div>
-                          <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
-                            Categoria
-                          </label>
-                          <select
-                            className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
-                            onChange={(e) => setMsgCategory(e.target.value as any)}
-                            value={msgCategory}
-                          >
-                            <option value="geral">Comunicado Geral</option>
-                            <option value="boas_vindas">Boas-vindas</option>
-                            <option value="vencimento">Alerta de Vencimento</option>
-                            <option value="promocao">Promoção / Marketing</option>
-                            <option value="suporte">Suporte</option>
-                          </select>
-                        </div>
-                      )}
+                      <div>
+                        <label className="text-[11px] font-bold text-on-surface-variant block mb-1">
+                          Categoria
+                        </label>
+                        <select
+                          className="w-full h-9 px-2.5 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] font-semibold text-on-surface cursor-pointer"
+                          onChange={(e) => setMsgCategory(e.target.value as any)}
+                          value={msgCategory}
+                        >
+                          <option value="geral">Comunicado Geral</option>
+                          <option value="boas_vindas">Boas-vindas</option>
+                          <option value="vencimento">Alerta de Vencimento</option>
+                          <option value="promocao">Promoção / Marketing</option>
+                          <option value="suporte">Suporte</option>
+                        </select>
+                      </div>
                     </div>
-
                     <input
                       className="w-full h-9 px-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] text-on-surface placeholder:text-outline"
                       onChange={(e) => setMsgTitle(e.target.value)}
-                      placeholder="Título da mensagem (ex: Boas-vindas ao FinTrack)"
+                      placeholder="Título da mensagem coletiva"
                       type="text"
                       value={msgTitle}
                     />
                     <textarea
-                      className="w-full p-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] text-on-surface placeholder:text-outline min-h-[86px]"
+                      className="w-full p-3 rounded-[10px] bg-surface-container-lowest border border-surface-container text-[12px] text-on-surface placeholder:text-outline min-h-[90px]"
                       onChange={(e) => setMsgBody(e.target.value)}
-                      placeholder="Escreva a mensagem que aparecerá em tempo real no app..."
+                      placeholder="Escreva a mensagem coletiva..."
                       required
                       value={msgBody}
                     />
                     <button
-                      className="w-full h-10 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-bold cursor-pointer disabled:opacity-60"
+                      className="h-10 px-5 rounded-[10px] bg-primary hover:bg-primary-container text-on-primary text-[12.5px] font-bold cursor-pointer disabled:opacity-60"
                       disabled={isSendingMsg}
                       type="submit"
                     >
-                      {isSendingMsg
-                        ? 'A enviar...'
-                        : msgTarget === 'individual'
-                          ? 'Enviar Mensagem Individual'
-                          : 'Disparar Mensagem Coletiva'}
+                      {isSendingMsg ? 'A disparar...' : 'Disparar Mensagem Coletiva'}
                     </button>
                   </form>
-
-                  {/* Histórico Recente de Mensagens */}
-                  <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[310px]">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[12px] font-bold text-on-surface">
-                        Histórico de Mensagens ({adminMessages.length})
-                      </span>
-                      <button
-                        className="text-[11px] font-bold text-primary cursor-pointer hover:underline"
-                        onClick={() => loadData(true)}
-                        type="button"
-                      >
-                        Atualizar
-                      </button>
-                    </div>
-                    <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-                      {adminMessages.length === 0 ? (
-                        <p className="text-[11.5px] text-on-surface-variant text-center py-8">
-                          Nenhuma mensagem enviada ou recebida ainda.
-                        </p>
-                      ) : (
-                        adminMessages.slice(0, 30).map((m) => (
-                          <div
-                            key={m.id}
-                            className={`p-2.5 rounded-[10px] border text-[11.5px] space-y-1 ${
-                              m.senderRole === 'user'
-                                ? 'bg-amber-50 border-amber-200'
-                                : 'bg-surface-container-lowest border-surface-container'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-bold text-on-surface">
-                                {m.senderRole === 'user'
-                                  ? `Cliente: ${m.userName || m.senderName}`
-                                  : `Admin → ${m.userName || 'Cliente'}`}
-                              </span>
-                              <span className="text-[10px] text-on-surface-variant">
-                                {new Date(m.createdAt).toLocaleString('pt-MZ')}
-                              </span>
-                            </div>
-                            {m.title && <p className="font-bold text-[11px] text-primary">{m.title}</p>}
-                            <p className="text-on-surface-variant break-words">{m.body}</p>
-                            {m.senderRole === 'user' && (
-                              <button
-                                className="text-[10.5px] font-bold text-primary hover:underline cursor-pointer"
-                                onClick={() => {
-                                  setMsgTarget('individual');
-                                  setMsgUserId(m.userId);
-                                  setMsgTitle(`Re: ${m.title || 'Atendimento FinTrack'}`);
-                                }}
-                                type="button"
-                              >
-                                Responder a {m.userName || 'este cliente'}
-                              </button>
-                            )}
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
 
               <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">

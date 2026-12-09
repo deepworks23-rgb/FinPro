@@ -1786,6 +1786,7 @@ export default function App() {
             balanceAlertStatus={balanceAlertStatus}
             currency={currency}
             desktop={false}
+            festiveThemeEnabled={Boolean(platformSettings?.festiveThemeEnabled)}
             hasCriticalAlert={hasCriticalAlert}
             now={nowTick}
             onBack={() =>
@@ -1814,6 +1815,7 @@ export default function App() {
             balanceAlertStatus={balanceAlertStatus}
             currency={currency}
             desktop={true}
+            festiveThemeEnabled={Boolean(platformSettings?.festiveThemeEnabled)}
             hasCriticalAlert={hasCriticalAlert}
             isBalanceHidden={isBalanceHidden}
             now={nowTick}
