@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 
 interface FestiveEffectsProps {
   enabled: boolean;
@@ -96,12 +96,14 @@ export function FestiveBadge({ label = 'Boas Festas' }: { label?: string }) {
  * anchored cleanly to the bottom border of <header>. Non-interactive (pointer-events-none).
  */
 export function FestiveHeaderGarland({ enabled }: { enabled: boolean }) {
+  const rawPatternId = useId();
+  const patternId = `fintrack-garland-${rawPatternId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   if (!enabled) return null;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none absolute left-0 right-0 -bottom-[21px] h-[22px] overflow-hidden z-10"
+      className="pointer-events-none select-none absolute left-0 right-0 -bottom-[21px] h-[22px] overflow-hidden z-30"
     >
       <style>{`
         @keyframes fintrack-twinkle-a {
@@ -128,7 +130,7 @@ export function FestiveHeaderGarland({ enabled }: { enabled: boolean }) {
       `}</style>
       <svg className="w-full h-[22px] block" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern height="22" id="fintrack-garland-tile" patternUnits="userSpaceOnUse" width="180">
+          <pattern height="22" id={patternId} patternUnits="userSpaceOnUse" width="180">
             {/* Pine garland swag */}
             <path
               d="M0 2 Q 22 10 45 4 Q 68 10 90 4 Q 112 10 135 4 Q 158 10 180 2"
@@ -187,7 +189,7 @@ export function FestiveHeaderGarland({ enabled }: { enabled: boolean }) {
             <path d="M170 9 C168 6.5, 165.5 7.5, 168.5 9 M170 9 C172 6.5, 174.5 7.5, 171.5 9" fill="none" stroke="#fbbf24" strokeLinecap="round" strokeWidth="1.3" />
           </pattern>
         </defs>
-        <rect fill="url(#fintrack-garland-tile)" height="22" width="100%" />
+        <rect fill={`url(#${patternId})`} height="22" width="100%" />
       </svg>
     </div>
   );

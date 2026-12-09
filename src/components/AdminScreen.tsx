@@ -1428,8 +1428,12 @@ export function AdminScreen({
                               title="Ver detalhes completos do cliente"
                               type="button"
                             >
-                              <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0">
-                                {getUserInitials(user.name)}
+                              <div className="w-7 h-7 rounded-[10px] bg-primary-fixed text-primary font-bold text-[10.5px] flex items-center justify-center shrink-0 overflow-hidden">
+                                {user.avatarUrl ? (
+                                  <img alt={user.name} className="w-full h-full object-cover" src={user.avatarUrl} />
+                                ) : (
+                                  getUserInitials(user.name)
+                                )}
                               </div>
                               <span className="font-bold text-on-surface group-hover:text-primary transition-colors">
                                 {user.name}
@@ -2037,8 +2041,12 @@ export function AdminScreen({
                                 }}
                                 type="button"
                               >
-                                <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0">
-                                  {getUserInitials(u.name)}
+                                <div className="w-9 h-9 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0 overflow-hidden">
+                                  {u.avatarUrl ? (
+                                    <img alt={u.name} className="w-full h-full object-cover" src={u.avatarUrl} />
+                                  ) : (
+                                    getUserInitials(u.name)
+                                  )}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center justify-between gap-1">
@@ -2087,8 +2095,12 @@ export function AdminScreen({
                           <>
                             <div className="px-4 py-2.5 border-b border-surface-container bg-surface-container-lowest flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-8 h-8 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0">
-                                  {getUserInitials(selectedUser.name)}
+                                <div className="w-8 h-8 rounded-[10px] bg-primary-fixed text-primary font-bold text-[11px] flex items-center justify-center shrink-0 overflow-hidden">
+                                  {selectedUser.avatarUrl ? (
+                                    <img alt={selectedUser.name} className="w-full h-full object-cover" src={selectedUser.avatarUrl} />
+                                  ) : (
+                                    getUserInitials(selectedUser.name)
+                                  )}
                                 </div>
                                 <div className="min-w-0">
                                   <p className="text-[12.5px] font-bold text-on-surface truncate">
@@ -3078,10 +3090,18 @@ export function AdminScreen({
           role="dialog"
         >
           <div className="w-full max-w-2xl bg-surface-container-lowest p-5 sm:p-6 rounded-[10px] shadow-2xl border border-surface-container space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-[10px] bg-primary-fixed text-primary font-black text-[14px] flex items-center justify-center shrink-0">
-                  {getUserInitials(detailModalUser.name)}
+            <div className="flex items-start justify-between gap-3 border-b border-surface-container pb-3.5">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-14 h-14 rounded-[10px] bg-primary-fixed text-primary font-black text-[16px] flex items-center justify-center shrink-0 overflow-hidden border border-surface-container shadow-xs">
+                  {detailModalUser.avatarUrl ? (
+                    <img
+                      alt={detailModalUser.name}
+                      className="w-full h-full object-cover"
+                      src={detailModalUser.avatarUrl}
+                    />
+                  ) : (
+                    getUserInitials(detailModalUser.name)
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -3098,7 +3118,7 @@ export function AdminScreen({
                       {detailModalUser.isSuspended ? 'Suspenso' : 'Ativo'}
                     </span>
                     <span className="px-2 py-0.5 rounded-[10px] text-[10px] font-extrabold uppercase bg-primary-fixed text-primary">
-                      {detailModalUser.plan} ({detailModalUser.status})
+                      {detailModalUser.plan === 'pro' ? 'FinPro Pessoal' : 'Teste Grátis'}
                     </span>
                   </div>
                   <p className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">
@@ -3116,41 +3136,199 @@ export function AdminScreen({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
-              {/* Bloco 1: Cadastro */}
-              <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                  <AppIcon name="person" className="text-[14px]" />
-                  <span>Dados do Cadastro</span>
-                </div>
-                <div className="space-y-1.5 text-[11.5px]">
-                  <p><span className="text-on-surface-variant">E-mail:</span> <strong className="text-on-surface break-all">{detailModalUser.email || 'Não informado'}</strong></p>
-                  <p><span className="text-on-surface-variant">Telemóvel:</span> <strong className="text-on-surface">{detailModalUser.phone}</strong></p>
-                  <p><span className="text-on-surface-variant">Endereço / Cidade:</span> <strong className="text-on-surface">{detailModalUser.address || 'Não informado'}</strong></p>
-                  <p><span className="text-on-surface-variant">Registado em:</span> <strong className="text-on-surface">{new Date(detailModalUser.createdAt).toLocaleString('pt-MZ')}</strong></p>
-                  <p><span className="text-on-surface-variant">Termos aceites em:</span> <strong className="text-on-surface">{detailModalUser.acceptedTermsAt ? new Date(detailModalUser.acceptedTermsAt).toLocaleString('pt-MZ') : '—'}</strong></p>
-                  <p><span className="text-on-surface-variant">Último login:</span> <strong className="text-on-surface">{detailModalUser.lastLoginAt ? new Date(detailModalUser.lastLoginAt).toLocaleString('pt-MZ') : 'Sem registo'}</strong></p>
-                  <p><span className="text-on-surface-variant">Sessões ativas:</span> <strong className="text-on-surface">{detailModalUser.activeSessionsCount ?? 0}</strong> · <span className="text-on-surface-variant">Foto:</span> <strong className="text-on-surface">{detailModalUser.hasAvatar ? 'Sim' : 'Não'}</strong></p>
-                </div>
-              </div>
+            {(() => {
+              const statusLabels: Record<string, { label: string; cls: string }> = {
+                active: { label: 'Ativo', cls: 'bg-emerald-100 text-emerald-800' },
+                trialing: { label: 'Em Teste (7 dias)', cls: 'bg-primary-fixed text-primary' },
+                pending_approval: { label: 'Aguardando Aprovação', cls: 'bg-amber-100 text-amber-900' },
+                past_due: { label: 'Expirado', cls: 'bg-rose-100 text-rose-800' },
+                canceled: { label: 'Cancelado', cls: 'bg-rose-100 text-rose-800' },
+              };
+              const methodLabels: Record<string, string> = {
+                escalepay: 'EscalePay (Auto)',
+                mpesa: 'M-Pesa',
+                emola: 'e-Mola',
+                card: 'Cartão',
+                free: 'Gratuito',
+              };
+              const st = statusLabels[detailModalUser.status] ?? {
+                label: detailModalUser.status,
+                cls: 'bg-surface-container text-on-surface',
+              };
+              const copyField = (label: string, val?: string) => {
+                if (!val) return;
+                navigator.clipboard?.writeText(val).then(() => onNotify(`${label} copiado!`)).catch(() => {});
+              };
 
-              {/* Bloco 2: Plano & Teste 7 Dias */}
-              <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-                  <AppIcon name="verified" className="text-[14px]" />
-                  <span>Plano, Pagamento & Teste</span>
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-[12px]">
+                  {/* Bloco 1: Cadastro */}
+                  <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary pb-1.5 border-b border-surface-container">
+                      <AppIcon name="person" className="text-[14px]" />
+                      <span>Dados do Cadastro</span>
+                    </div>
+                    <div className="divide-y divide-surface-container/70 text-[11.5px]">
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant shrink-0">E-mail</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <strong className="text-on-surface truncate">{detailModalUser.email || 'Não informado'}</strong>
+                          {detailModalUser.email && (
+                            <button
+                              className="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-[10px] font-bold text-primary cursor-pointer shrink-0"
+                              onClick={() => copyField('E-mail', detailModalUser.email)}
+                              type="button"
+                            >
+                              Copiar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant shrink-0">Telemóvel</span>
+                        <div className="flex items-center gap-1.5">
+                          <strong className="text-on-surface font-mono">{detailModalUser.phone}</strong>
+                          <button
+                            className="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-[10px] font-bold text-primary cursor-pointer shrink-0"
+                            onClick={() => copyField('Telemóvel', detailModalUser.phone)}
+                            type="button"
+                          >
+                            Copiar
+                          </button>
+                        </div>
+                      </div>
+                      <div className="py-1.5 flex items-start justify-between gap-3">
+                        <span className="text-on-surface-variant shrink-0">Endereço</span>
+                        <strong className="text-on-surface text-right break-words">
+                          {detailModalUser.address || 'Não informado'}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Registado em</span>
+                        <strong className="text-on-surface tabular-nums">
+                          {new Date(detailModalUser.createdAt).toLocaleString('pt-MZ')}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Termos aceites</span>
+                        <strong className="text-on-surface tabular-nums">
+                          {detailModalUser.acceptedTermsAt
+                            ? new Date(detailModalUser.acceptedTermsAt).toLocaleString('pt-MZ')
+                            : '—'}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Último login</span>
+                        <strong className="text-on-surface tabular-nums">
+                          {detailModalUser.lastLoginAt
+                            ? new Date(detailModalUser.lastLoginAt).toLocaleString('pt-MZ')
+                            : 'Sem registo'}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Sessões ativas</span>
+                        <strong className="text-on-surface">{detailModalUser.activeSessionsCount ?? 0}</strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Foto de perfil</span>
+                        <strong className="text-on-surface">{detailModalUser.hasAvatar ? 'Sim' : 'Não'}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bloco 2: Plano & Teste 7 Dias */}
+                  <div className="p-4 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-surface-container">
+                      <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                        <AppIcon name="verified" className="text-[14px]" />
+                        <span>Plano, Pagamento & Teste</span>
+                      </div>
+                      {typeof detailModalUser.daysRemaining === 'number' && (
+                        <span
+                          className={`px-2 py-0.5 rounded-[10px] text-[10px] font-bold ${
+                            detailModalUser.daysRemaining === 0
+                              ? 'bg-rose-100 text-rose-800'
+                              : detailModalUser.daysRemaining <= 3
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {detailModalUser.daysRemaining === 0
+                            ? 'Expirado'
+                            : detailModalUser.daysRemaining === 1
+                              ? 'Resta 1 dia'
+                              : `Restam ${detailModalUser.daysRemaining} dias`}
+                        </span>
+                      )}
+                    </div>
+                    <div className="divide-y divide-surface-container/70 text-[11.5px]">
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Plano / Ciclo</span>
+                        <strong className="text-on-surface">
+                          {detailModalUser.plan === 'pro' ? 'PRO' : 'Gratuito'} (
+                          {detailModalUser.billingCycle === 'yearly' ? 'Anual' : 'Mensal'})
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Estado</span>
+                        <span className={`px-2 py-0.5 rounded-[10px] text-[10.5px] font-bold ${st.cls}`}>
+                          {st.label}
+                        </span>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Método / Valor</span>
+                        <strong className="text-on-surface">
+                          {methodLabels[detailModalUser.paymentMethod] || detailModalUser.paymentMethod} ·{' '}
+                          {detailModalUser.pricePaid ?? 0}{' '}
+                          {(detailModalUser.currency || 'MZN') === 'MZN' ? 'MT' : detailModalUser.currency}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Referência</span>
+                        <div className="flex items-center gap-1.5">
+                          <strong className="font-mono text-on-surface">
+                            {detailModalUser.paymentReference || '—'}
+                          </strong>
+                          {detailModalUser.paymentReference && (
+                            <button
+                              className="px-1.5 py-0.5 rounded bg-surface-container hover:bg-surface-container-high text-[10px] font-bold text-primary cursor-pointer"
+                              onClick={() => copyField('Referência', detailModalUser.paymentReference)}
+                              type="button"
+                            >
+                              Copiar
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Validade do plano</span>
+                        <strong className="text-on-surface tabular-nums">
+                          {detailModalUser.expiresAt
+                            ? new Date(detailModalUser.expiresAt).toLocaleString('pt-MZ')
+                            : '—'}
+                        </strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Teste 7 dias usado</span>
+                        <strong className="text-on-surface">{detailModalUser.trialUsed ? 'Sim' : 'Não'}</strong>
+                      </div>
+                      <div className="py-1.5 flex items-center justify-between gap-2">
+                        <span className="text-on-surface-variant">Período do teste</span>
+                        <strong className="text-on-surface tabular-nums">
+                          {detailModalUser.trialStartedAt
+                            ? `${new Date(detailModalUser.trialStartedAt).toLocaleDateString('pt-MZ')} → ${
+                                detailModalUser.trialEndedAt
+                                  ? new Date(detailModalUser.trialEndedAt).toLocaleDateString('pt-MZ')
+                                  : '—'
+                              }`
+                            : '—'}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="space-y-1.5 text-[11.5px]">
-                  <p><span className="text-on-surface-variant">Plano / Ciclo:</span> <strong className="text-on-surface uppercase">{detailModalUser.plan}</strong> ({detailModalUser.billingCycle === 'yearly' ? 'Anual' : 'Mensal'})</p>
-                  <p><span className="text-on-surface-variant">Estado:</span> <strong className="text-on-surface">{detailModalUser.status}</strong>{detailModalUser.pendingPlan ? ` (Pendente: ${detailModalUser.pendingPlan})` : ''}</p>
-                  <p><span className="text-on-surface-variant">Método / Valor:</span> <strong className="text-on-surface">{detailModalUser.paymentMethod}</strong> · <strong>{detailModalUser.pricePaid ?? 0} {detailModalUser.currency || 'MZN'}</strong></p>
-                  <p><span className="text-on-surface-variant">Referência:</span> <strong className="font-mono text-on-surface">{detailModalUser.paymentReference || '—'}</strong></p>
-                  <p><span className="text-on-surface-variant">Validade do plano:</span> <strong className="text-on-surface">{detailModalUser.expiresAt ? new Date(detailModalUser.expiresAt).toLocaleString('pt-MZ') : '—'}</strong></p>
-                  <p><span className="text-on-surface-variant">Teste 7 dias usado:</span> <strong className="text-on-surface">{detailModalUser.trialUsed ? 'Sim' : 'Não'}</strong></p>
-                  <p><span className="text-on-surface-variant">Período do teste:</span> <strong className="text-on-surface">{detailModalUser.trialStartedAt ? `${new Date(detailModalUser.trialStartedAt).toLocaleDateString('pt-MZ')} → ${detailModalUser.trialEndedAt ? new Date(detailModalUser.trialEndedAt).toLocaleDateString('pt-MZ') : '—'}` : '—'}</strong></p>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Bloco 3: Contadores Seguros de Uso */}
             <div className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container space-y-2">

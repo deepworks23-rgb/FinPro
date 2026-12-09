@@ -2290,6 +2290,7 @@ export function createApiApp(): express.Express {
                 u.accepted_terms_at, u.created_at, u.updated_at,
                 COALESCE(u.trial_used, FALSE) AS trial_used,
                 u.trial_started_at, u.trial_ended_at,
+                u.avatar_data_url, u.avatar_s3_key,
                 (u.avatar_data_url <> '' OR u.avatar_s3_key <> '') AS has_avatar,
                 COALESCE(s.plan, 'free') AS plan,
                 s.pending_plan,
@@ -2332,48 +2333,60 @@ export function createApiApp(): express.Express {
       );
 
       const nowMs = Date.now();
-      const users = rowsRes.rows.map((r) => {
-        const lastLoginMs = Number(r.last_login_ms || 0);
-        const expiresAtIso = r.sub_expires_at ? new Date(String(r.sub_expires_at)).toISOString() : null;
-        return {
-          id: String(r.id),
-          name: String(r.name),
-          phone: String(r.phone),
-          phoneNormalized: String(r.phone_normalized ?? ''),
-          email: String(r.email ?? ''),
-          address: String(r.address ?? ''),
-          isAdmin: Boolean(r.is_admin),
-          isSuspended: Boolean(r.is_suspended),
-          hasAvatar: Boolean(r.has_avatar),
-          acceptedTermsAt: r.accepted_terms_at ? new Date(String(r.accepted_terms_at)).toISOString() : null,
-          createdAt: new Date(String(r.created_at)).toISOString(),
-          updatedAt: r.updated_at ? new Date(String(r.updated_at)).toISOString() : null,
-          lastLoginAt: lastLoginMs > 0 ? new Date(lastLoginMs).toISOString() : null,
-          activeSessionsCount: Number(r.active_sessions_count || 0),
-          trialUsed: Boolean(r.trial_used),
-          trialStartedAt: r.trial_started_at ? new Date(String(r.trial_started_at)).toISOString() : null,
-          trialEndedAt: r.trial_ended_at ? new Date(String(r.trial_ended_at)).toISOString() : null,
-          plan: String(r.plan),
-          pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
-          status: String(r.status),
-          paymentMethod: String(r.payment_method),
-          paymentPhone: String(r.payment_phone ?? ''),
-          paymentReference: String(r.payment_reference),
-          billingCycle: String(r.billing_cycle),
-          pricePaid: Number(r.price_paid || 0),
-          currency: String(r.sub_currency || 'MZN'),
-          startedAt: r.sub_started_at ? new Date(String(r.sub_started_at)).toISOString() : null,
-          expiresAt: expiresAtIso,
-          daysRemaining: expiresAtIso ? computeTrialDaysRemaining(expiresAtIso, nowMs) : null,
-          workspaceCurrency: String(r.workspace_currency || 'MZN'),
-          workspaceUpdatedAt: r.workspace_updated_at ? new Date(String(r.workspace_updated_at)).toISOString() : null,
-          transactionsCount: Number(r.transactions_count || 0),
-          budgetsCount: Number(r.budgets_count || 0),
-          goalsCount: Number(r.goals_count || 0),
-          walletsCount: Number(r.wallets_count || 0),
-          backupsCount: Number(r.backups_count || 0),
-        };
-      });
+      const users = await Promise.all(
+        rowsRes.rows.map(async (r) => {
+          const lastLoginMs = Number(r.last_login_ms || 0);
+          const expiresAtIso = r.sub_expires_at ? new Date(String(r.sub_expires_at)).toISOString() : null;
+          let avatarUrl = String(r.avatar_data_url ?? '');
+          const avatarS3Key = String(r.avatar_s3_key ?? '');
+          if (avatarS3Key && isStorageConfigured()) {
+            try {
+              avatarUrl = await getPresignedObjectUrl(avatarS3Key, 3600);
+            } catch {
+              // Keep avatar_data_url fallback if presign fails
+            }
+          }
+          return {
+            id: String(r.id),
+            name: String(r.name),
+            phone: String(r.phone),
+            phoneNormalized: String(r.phone_normalized ?? ''),
+            email: String(r.email ?? ''),
+            address: String(r.address ?? ''),
+            isAdmin: Boolean(r.is_admin),
+            isSuspended: Boolean(r.is_suspended),
+            hasAvatar: Boolean(r.has_avatar),
+            avatarUrl,
+            acceptedTermsAt: r.accepted_terms_at ? new Date(String(r.accepted_terms_at)).toISOString() : null,
+            createdAt: new Date(String(r.created_at)).toISOString(),
+            updatedAt: r.updated_at ? new Date(String(r.updated_at)).toISOString() : null,
+            lastLoginAt: lastLoginMs > 0 ? new Date(lastLoginMs).toISOString() : null,
+            activeSessionsCount: Number(r.active_sessions_count || 0),
+            trialUsed: Boolean(r.trial_used),
+            trialStartedAt: r.trial_started_at ? new Date(String(r.trial_started_at)).toISOString() : null,
+            trialEndedAt: r.trial_ended_at ? new Date(String(r.trial_ended_at)).toISOString() : null,
+            plan: String(r.plan),
+            pendingPlan: r.pending_plan ? String(r.pending_plan) : null,
+            status: String(r.status),
+            paymentMethod: String(r.payment_method),
+            paymentPhone: String(r.payment_phone ?? ''),
+            paymentReference: String(r.payment_reference),
+            billingCycle: String(r.billing_cycle),
+            pricePaid: Number(r.price_paid || 0),
+            currency: String(r.sub_currency || 'MZN'),
+            startedAt: r.sub_started_at ? new Date(String(r.sub_started_at)).toISOString() : null,
+            expiresAt: expiresAtIso,
+            daysRemaining: expiresAtIso ? computeTrialDaysRemaining(expiresAtIso, nowMs) : null,
+            workspaceCurrency: String(r.workspace_currency || 'MZN'),
+            workspaceUpdatedAt: r.workspace_updated_at ? new Date(String(r.workspace_updated_at)).toISOString() : null,
+            transactionsCount: Number(r.transactions_count || 0),
+            budgetsCount: Number(r.budgets_count || 0),
+            goalsCount: Number(r.goals_count || 0),
+            walletsCount: Number(r.wallets_count || 0),
+            backupsCount: Number(r.backups_count || 0),
+          };
+        })
+      );
 
       res.json({ ok: true, users });
     })

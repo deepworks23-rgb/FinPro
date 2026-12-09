@@ -250,6 +250,7 @@ export interface AdminUserItem {
   isAdmin: boolean;
   isSuspended?: boolean;
   hasAvatar?: boolean;
+  avatarUrl?: string;
   acceptedTermsAt?: string | null;
   createdAt: string;
   updatedAt?: string | null;
