@@ -2732,7 +2732,7 @@ export function createApiApp(): express.Express {
           promoActive: Boolean(row?.promo_active) && !isPromoExpired,
           promoBadge: String(row?.promo_badge ?? 'Black Friday'),
           promoTitle: String(row?.promo_title ?? 'Oferta Especial Black Friday'),
-          promoMonthlyPrice: Number(row?.promo_monthly_price ?? 149),
+          promoMonthlyPrice: Number(row?.promo_monthly_price ?? 99),
           promoYearlyPrice: Number(row?.promo_yearly_price ?? 1599),
           promoMonthlyUrl: String(row?.promo_monthly_url ?? ''),
           promoYearlyUrl: String(row?.promo_yearly_url ?? ''),
@@ -2765,7 +2765,7 @@ export function createApiApp(): express.Express {
           promoActive: Boolean(row.promo_active),
           promoBadge: String(row.promo_badge ?? 'Black Friday'),
           promoTitle: String(row.promo_title ?? 'Oferta Especial Black Friday'),
-          promoMonthlyPrice: Number(row.promo_monthly_price ?? 149),
+          promoMonthlyPrice: Number(row.promo_monthly_price ?? 99),
           promoYearlyPrice: Number(row.promo_yearly_price ?? 1599),
           promoMonthlyUrl: String(row.promo_monthly_url ?? ''),
           promoYearlyUrl: String(row.promo_yearly_url ?? ''),
@@ -2790,7 +2790,7 @@ export function createApiApp(): express.Express {
       const promoTitle =
         String(body.promoTitle ?? 'Oferta Especial Black Friday').trim().slice(0, 120) ||
         'Oferta Especial Black Friday';
-      const promoMonthlyPrice = Math.max(1, Number(body.promoMonthlyPrice ?? 149) || 149);
+      const promoMonthlyPrice = Math.max(1, Number(body.promoMonthlyPrice ?? 99) || 99);
       const promoYearlyPrice = Math.max(1, Number(body.promoYearlyPrice ?? 1599) || 1599);
       const promoMonthlyUrl = String(body.promoMonthlyUrl ?? '').trim().slice(0, 300);
       const promoYearlyUrl = String(body.promoYearlyUrl ?? '').trim().slice(0, 300);

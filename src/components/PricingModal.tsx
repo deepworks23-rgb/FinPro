@@ -132,7 +132,7 @@ export function PricingModal({
   const daysRemaining = computeTrialDaysRemaining(currentSubscription?.expiresAt, serverNowMs);
 
   const isPromoActive = Boolean(platformSettings?.promoActive);
-  const monthlyPrice = isPromoActive ? Number(platformSettings?.promoMonthlyPrice || 149) : 199;
+  const monthlyPrice = isPromoActive ? Number(platformSettings?.promoMonthlyPrice || 99) : 199;
   const yearlyPrice = isPromoActive ? Number(platformSettings?.promoYearlyPrice || 1599) : 2149;
   const yearlyMonthlyEquiv = Math.round(yearlyPrice / 12);
   const resolvedCheckoutUrls = {

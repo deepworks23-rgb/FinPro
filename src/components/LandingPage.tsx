@@ -614,7 +614,7 @@ export function LandingPage({
               const baseMonthly = Number(p.priceMonthly);
               const baseYearly = Number(p.priceYearly);
               const monthlyPrice = isPromoActive
-                ? Number(platformSettings?.promoMonthlyPrice || 149)
+                ? Number(platformSettings?.promoMonthlyPrice || 99)
                 : baseMonthly;
               const yearlyTotal = isPromoActive
                 ? Number(platformSettings?.promoYearlyPrice || 1599)

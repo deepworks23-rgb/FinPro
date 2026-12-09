@@ -99,7 +99,7 @@ export function AdminScreen({
     promoActive: false,
     promoBadge: 'Black Friday',
     promoTitle: 'Oferta Especial Black Friday',
-    promoMonthlyPrice: 149,
+    promoMonthlyPrice: 99,
     promoYearlyPrice: 1599,
     promoMonthlyUrl: 'https://checkout.escalepay.com/6570575',
     promoYearlyUrl: 'https://checkout.escalepay.com/9532687',
@@ -2412,7 +2412,7 @@ export function AdminScreen({
                         onChange={(e) =>
                           setPlatformSettings((s) => ({
                             ...s,
-                            promoMonthlyPrice: Number(e.target.value) || 149,
+                            promoMonthlyPrice: Number(e.target.value) || 99,
                           }))
                         }
                         type="number"
