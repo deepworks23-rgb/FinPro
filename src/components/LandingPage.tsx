@@ -567,50 +567,56 @@ export function LandingPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-6">
-            {(plans.length > 0
-              ? plans.filter((p) => p.slug !== 'business')
-              : [
-                  {
-                    id: 'plan_free',
-                    name: 'Gratuito',
-                    slug: 'free',
-                    description: 'Para experimentar o FinTrack por 7 dias (uso único por utilizador).',
-                    priceMonthly: 0,
-                    priceYearly: 0,
-                    currency: 'MZN',
-                    features: [
-                      'Até 25 lançamentos no período de teste',
-                      '3 categorias de orçamento',
-                      '2 metas financeiras',
-                      'Uso único de 7 dias por utilizador',
-                    ],
-                    isPopular: false,
-                    isActive: true,
-                    displayOrder: 1,
-                  },
-                  {
-                    id: 'plan_pro',
-                    name: 'FinPro Pessoal',
-                    slug: 'pro',
-                    description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
-                    priceMonthly: 199,
-                    priceYearly: 2149,
-                    currency: 'MZN',
-                    features: [
-                      'Lançamentos ilimitados',
-                      'Orçamentos e Metas ilimitados',
-                      'Multimoeda em tempo real (MZN & USD)',
-                      'Relatórios PDF/CSV com carimbo profissional',
-                      'Backups na nuvem e restauro (.json)',
-                      'Acesso Web e App instalável no Android',
-                      'Suporte prioritário via WhatsApp',
-                    ],
-                    isPopular: true,
-                    isActive: true,
-                    displayOrder: 2,
-                  },
-                ]
-            ).map((p) => {
+            {(() => {
+              const fallbackFree: SubscriptionPlanItem = {
+                id: 'plan_free',
+                name: 'Gratuito',
+                slug: 'free',
+                description: 'Para experimentar o FinTrack por 7 dias (uso único por utilizador).',
+                priceMonthly: 0,
+                priceYearly: 0,
+                currency: 'MZN',
+                features: [
+                  'Até 25 lançamentos no período de teste',
+                  '3 categorias de orçamento',
+                  '2 metas financeiras',
+                  'Uso único de 7 dias por utilizador',
+                ],
+                isPopular: false,
+                isActive: true,
+                displayOrder: 1,
+              };
+              const fallbackPro: SubscriptionPlanItem = {
+                id: 'plan_pro',
+                name: 'FinPro Pessoal',
+                slug: 'pro',
+                description: 'Tudo ilimitado para organizar as suas finanças pessoais e poupança.',
+                priceMonthly: 199,
+                priceYearly: 2149,
+                currency: 'MZN',
+                features: [
+                  'Lançamentos ilimitados',
+                  'Orçamentos e Metas ilimitados',
+                  'Multimoeda em tempo real (MZN & USD)',
+                  'Relatórios PDF/CSV com carimbo profissional',
+                  'Backups na nuvem e restauro (.json)',
+                  'Acesso Web e App instalável no Android',
+                  'Suporte prioritário via WhatsApp',
+                ],
+                isPopular: true,
+                isActive: true,
+                displayOrder: 2,
+              };
+              const activePublicPlans = plans.filter((p) => p.slug !== 'business');
+              if (activePublicPlans.length === 0) return [fallbackFree, fallbackPro];
+              const hasFree = activePublicPlans.some((p) => p.slug === 'free');
+              const hasPro = activePublicPlans.some((p) => p.slug === 'pro');
+              return [
+                ...(hasFree ? [] : [fallbackFree]),
+                ...activePublicPlans,
+                ...(hasPro ? [] : [fallbackPro]),
+              ];
+            })().map((p) => {
               const isPromoActive = Boolean(platformSettings?.promoActive) && p.slug === 'pro';
               const baseMonthly = Number(p.priceMonthly);
               const baseYearly = Number(p.priceYearly);
