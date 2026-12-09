@@ -1908,11 +1908,11 @@ export function AdminScreen({
             </div>
           )}
 
-          {/* TAB 7: SUPORTE & HELPDESK */}
+          {/* TAB 7: SUPORTE & CHAT EM TEMPO REAL (100vh) */}
           {activeTab === 'support' && (
-            <div className="space-y-4 animate-fade-in">
+            <div className="h-[calc(100vh-6.5rem)] min-h-[520px] flex flex-col animate-fade-in">
               {/* Comunicação Direta (Estilo WhatsApp) & Coletiva em Tempo Real */}
-              <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">
+              <div className="flex-1 min-h-0 p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[18px] font-black text-on-surface tracking-tight">
@@ -1987,9 +1987,9 @@ export function AdminScreen({
                 </div>
 
                 {supportViewMode === 'chat' ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[380px]">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
                     {/* Lista de Utilizadores (Esquerda - estilo WhatsApp) */}
-                    <div className="lg:col-span-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[420px] overflow-hidden">
+                    <div className="lg:col-span-4 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col min-h-0 overflow-hidden">
                       <div className="px-3 py-2.5 border-b border-surface-container flex items-center justify-between">
                         <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-on-surface-variant">
                           Conversas ({users.length})
@@ -2070,7 +2070,7 @@ export function AdminScreen({
                     </div>
 
                     {/* Janela de Chat Individual (Direita) */}
-                    <div className="lg:col-span-8 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col max-h-[420px] overflow-hidden">
+                    <div className="lg:col-span-8 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col min-h-0 overflow-hidden">
                       {(() => {
                         const selectedUser = users.find((u) => u.id === msgUserId) ?? null;
                         if (!selectedUser) {
@@ -2309,143 +2309,6 @@ export function AdminScreen({
                   </form>
                 )}
               </div>
-
-              <div className="p-4 sm:p-5 rounded-[10px] bg-surface-container-lowest border border-surface-container shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-[18px] font-black text-on-surface tracking-tight">
-                    Central de Atendimento & Helpdesk em Tempo Real
-                  </h2>
-                  <p className="text-[11.5px] text-on-surface-variant">
-                    Chamados enviados pelos clientes no aplicativo. Inicie conversa no WhatsApp com 1 clique ou resolva o chamado.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    className="h-9 px-3 rounded-[10px] bg-surface-container text-on-surface text-[12px] placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/30"
-                    onChange={(e) => setTicketSearch(e.target.value)}
-                    placeholder="Pesquisar protocolo ou cliente..."
-                    type="text"
-                    value={ticketSearch}
-                  />
-
-                  <select
-                    className="h-9 px-2.5 rounded-[10px] bg-surface-container text-on-surface text-[11.5px] font-bold cursor-pointer"
-                    onChange={(e) => setTicketStatusFilter(e.target.value as any)}
-                    value={ticketStatusFilter}
-                  >
-                    <option value="all">Todos os Chamados</option>
-                    <option value="aberto">Apenas Abertos</option>
-                    <option value="resolvido">Apenas Resolvidos</option>
-                  </select>
-
-                  <button
-                    className="h-9 px-3 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
-                    onClick={handleExportTicketsCSV}
-                    type="button"
-                  >
-                    <AppIcon name="download" className="text-[15px]" />
-                    <span>CSV</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Contadores de Suporte */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-[10px] bg-surface-container-low border border-surface-container flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] font-bold text-on-surface-variant uppercase">Total de Chamados</span>
-                    <span className="text-[20px] font-black text-on-surface block mt-0.5">{tickets.length}</span>
-                  </div>
-                  <AppIcon name="receipt" className="text-[22px] text-on-surface-variant" />
-                </div>
-
-                <div className="p-3 rounded-[10px] bg-error-container/20 border border-error-container/40 flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] font-bold text-error uppercase">Abertos em Espera</span>
-                    <span className="text-[20px] font-black text-error block mt-0.5">
-                      {tickets.filter((t) => t.status === 'aberto').length}
-                    </span>
-                  </div>
-                  <AppIcon name="hourglass_top" className="text-[22px] text-error" />
-                </div>
-
-                <div className="p-3 rounded-[10px] bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] font-bold text-emerald-800 uppercase">Resolvidos</span>
-                    <span className="text-[20px] font-black text-emerald-800 block mt-0.5">
-                      {tickets.filter((t) => t.status === 'resolvido').length}
-                    </span>
-                  </div>
-                  <AppIcon name="check_circle" className="text-[22px] text-emerald-600" />
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                {filteredTickets.length === 0 ? (
-                  <p className="text-[12px] text-on-surface-variant py-6 text-center">Nenhum chamado encontrado com o filtro atual.</p>
-                ) : (
-                  filteredTickets.map((ticket) => (
-                    <div
-                      key={ticket.id}
-                      className="p-3.5 rounded-[10px] bg-surface-container-low border border-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono font-bold text-primary text-[11.5px] px-1.5 py-0.5 rounded-[10px] bg-primary-fixed">
-                            {ticket.code}
-                          </span>
-                          <span className="text-[13px] font-bold text-on-surface">
-                            {ticket.subject}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-[10px] bg-secondary-container text-on-secondary-container text-[9.5px] font-bold">
-                            {ticket.category}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-[10px] text-[9.5px] font-bold ${
-                              ticket.status === 'resolvido'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-error-container text-on-error-container'
-                            }`}
-                          >
-                            {ticket.status === 'resolvido' ? 'Resolvido' : 'Em Aberto'}
-                          </span>
-                        </div>
-                        <p className="text-[11.5px] text-on-surface-variant leading-relaxed">
-                          {ticket.message}
-                        </p>
-                        <span className="text-[10.5px] text-outline block">
-                          Cliente: <strong>{ticket.userName}</strong> ({ticket.userPhone}) · Aberto em: {new Date(ticket.createdAt).toLocaleString('pt-MZ')}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <a
-                          className="h-8 px-2.5 rounded-[10px] bg-emerald-100 text-emerald-800 text-[11.5px] font-bold flex items-center gap-1.5 hover:bg-emerald-200 transition-colors"
-                          href={`https://wa.me/${ticket.userPhone.replace(/\D/g, '')}?text=Olá%20${encodeURIComponent(ticket.userName)},%20suporte%20FinTrack%20sobre%20o%20chamado%20${ticket.code}:%20${encodeURIComponent(ticket.subject)}`}
-                          rel="noopener noreferrer"
-                          target="_blank"
-                        >
-                          <AppIcon name="chat" className="text-[15px]" />
-                          <span>Atender no WhatsApp</span>
-                        </a>
-
-                        {ticket.status !== 'resolvido' && (
-                          <button
-                            className="h-8 px-2.5 rounded-[10px] bg-surface-container hover:bg-surface-container-high text-on-surface text-[11.5px] font-bold cursor-pointer"
-                            onClick={() => handleUpdateTicketStatus(ticket.id, 'resolvido')}
-                            type="button"
-                          >
-                            Marcar Resolvido
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
             </div>
           )}
 
