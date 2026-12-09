@@ -73,7 +73,7 @@ export function BottomNav({
           </motion.span>
         </span>
         <span
-          className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-colors duration-150 ${
+          className={`font-label-sm text-[9.5px] leading-tight mt-0.5 truncate max-w-full transition-colors duration-150 ${
             isActive ? 'text-primary font-bold' : 'text-on-surface-variant'
           }`}
         >
@@ -90,22 +90,23 @@ export function BottomNav({
       aria-label="Navegação principal"
       className="fixed bottom-0 left-0 right-0 md:hidden w-full z-40 pb-safe bg-surface-container-lowest border-t border-surface-container shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
     >
-      <div className="flex items-center justify-between h-16 w-full max-w-[440px] mx-auto px-1.5 relative">
+      <div className="flex items-center justify-between h-16 w-full max-w-[440px] mx-auto px-1 relative">
         {renderTab('dashboard-inicio', 'Início', 'dashboard')}
         {renderTab('transacoes', 'Extrato', 'receipt_long')}
+        {renderTab('orcamentos', 'Metas', 'pie_chart')}
 
         <div className="relative flex-1 flex items-center justify-center h-16 -mt-4">
           <button
             aria-label="Nova Transação"
-            className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 hover:bg-primary-container transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.92] cursor-pointer"
+            className="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg shadow-primary/25 hover:bg-primary-container transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.92] cursor-pointer"
             onClick={onOpenNewTransaction}
             type="button"
           >
-            <AppIcon name="add" className="text-[26px]" />
+            <AppIcon name="add" className="text-[24px]" />
           </button>
         </div>
 
-        {renderTab('orcamentos', 'Metas', 'pie_chart')}
+        {renderTab('notas', 'Notas', 'sticky_note')}
         {renderTab('relatorios', 'Relatórios', 'analytics')}
 
         <button
@@ -146,7 +147,7 @@ export function BottomNav({
             )}
           </motion.span>
           <span
-            className={`font-label-sm text-[10px] leading-tight mt-0.5 transition-colors duration-150 ${
+            className={`font-label-sm text-[9.5px] leading-tight mt-0.5 transition-colors duration-150 ${
               isProfileActive ? 'text-primary font-bold' : 'text-on-surface-variant'
             }`}
           >
