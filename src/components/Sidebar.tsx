@@ -43,11 +43,12 @@ export function Sidebar({
     screen: AppScreen;
     label: string;
     icon: string;
+    isNew?: boolean;
   }> = [
     { screen: 'dashboard-inicio', label: 'Painel Geral', icon: 'dashboard' },
     { screen: 'transacoes', label: 'Extrato & Transações', icon: 'receipt_long' },
     { screen: 'orcamentos', label: 'Metas & Orçamentos', icon: 'pie_chart' },
-    { screen: 'notas', label: 'Notas & Listas', icon: 'sticky_note' },
+    { screen: 'notas', label: 'Notas & Listas', icon: 'sticky_note', isNew: true },
     { screen: 'relatorios', label: 'Relatórios & Análise', icon: 'analytics' },
     { screen: 'perfil', label: 'Meu Perfil & Conta', icon: 'person' },
   ];
@@ -118,6 +119,11 @@ export function Sidebar({
                   filled={isActive}
                 />
                 <span className="truncate flex-1">{item.label}</span>
+                {item.isNew && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold uppercase tracking-wider shrink-0">
+                    Novo
+                  </span>
+                )}
                 {item.screen === 'dashboard-inicio' && unreadNotificationsCount > 0 && (
                   <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary-container text-on-tertiary text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {unreadNotificationsCount}

@@ -343,6 +343,9 @@ export function DashboardScreen({
             >
               <AppIcon name="sticky_note" className="text-[15px] text-primary" />
               <span>Notas</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold uppercase leading-none">
+                Novo
+              </span>
             </button>
             {onOpenWalletSync && (
               <button

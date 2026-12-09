@@ -37,7 +37,7 @@ export function BottomNav({
   const initials = getUserInitials(userName);
   const showAvatarImg = Boolean(avatarUrl) && !imgError;
 
-  const renderTab = (target: AppScreen, label: string, icon: string) => {
+  const renderTab = (target: AppScreen, label: string, icon: string, isNew = false) => {
     const isActive = activeScreen === target;
     return (
       <button
@@ -71,6 +71,11 @@ export function BottomNav({
           >
             <AppIcon name={icon} className="text-[22px]" filled={isActive} />
           </motion.span>
+          {isNew && (
+            <span className="absolute -top-1 -right-2 px-1 py-[1px] rounded-full bg-emerald-600 text-white text-[7.5px] font-black uppercase leading-none tracking-tight shadow-xs z-20">
+              Novo
+            </span>
+          )}
         </span>
         <span
           className={`font-label-sm text-[9.5px] leading-tight mt-0.5 truncate max-w-full transition-colors duration-150 ${
@@ -106,7 +111,7 @@ export function BottomNav({
           </button>
         </div>
 
-        {renderTab('notas', 'Notas', 'sticky_note')}
+        {renderTab('notas', 'Notas', 'sticky_note', true)}
         {renderTab('relatorios', 'Relatórios', 'analytics')}
 
         <button
